@@ -98,7 +98,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         <div className="min-h-screen bg-background font-sans text-foreground">
             {(sidebarOpen || quickActionsOpen) && (
                 <div
-                    className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm lg:hidden"
+                    // A plain scrim: the menus over it are their own surfaces, so no blur here.
+                    className="fixed inset-0 z-40 bg-black/35 lg:hidden"
                     onClick={closeMenus}
                 />
             )}
@@ -114,8 +115,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <div className="flex h-full flex-col">
                     <div className="flex h-20 items-center justify-between border-b border-border px-6">
                         <Link to="/" className="flex items-center gap-3" onClick={closeMenus}>
-                            <img src={`${import.meta.env.BASE_URL}OpenFamily.png`} alt="OpenFamily" className="h-9 w-9 object-contain" />
-                            <span className="text-lg font-semibold tracking-tight">OpenFamily</span>
+                            <img src={`${import.meta.env.BASE_URL}circe-icon.png`} alt="Circe" className="h-9 w-9 object-contain" />
+                            <span className="text-lg font-semibold tracking-tight">Circe</span>
                         </Link>
                         <button
                             type="button"
@@ -209,8 +210,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 aria-label={t('rail.label')}
                 className={cn('fixed left-0 top-0 z-30 hidden h-full w-20 flex-col border-r border-border bg-card', !dock && 'md:flex lg:hidden')}
             >
-                <Link to="/" className="flex h-16 shrink-0 items-center justify-center border-b border-border" aria-label="OpenFamily">
-                    <img src={`${import.meta.env.BASE_URL}OpenFamily.png`} alt="" className="h-8 w-8 object-contain" />
+                <Link to="/" className="flex h-16 shrink-0 items-center justify-center border-b border-border" aria-label="Circe">
+                    <img src={`${import.meta.env.BASE_URL}circe-icon.png`} alt="" className="h-8 w-8 object-contain" />
                 </Link>
                 <div className="flex-1 space-y-1 overflow-y-auto px-2 py-3 scrollbar-hide">
                     {visibleNavigation.map((item) => {
@@ -240,7 +241,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
             <div className={cn(!dock && 'md:pl-20 lg:pl-72', dock && dockSide === 'left' && 'md:pl-28', dock && dockSide === 'right' && 'md:pr-28')}>
                 <DemoBanner />
-                <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+                <header className="glass-bar sticky top-0 z-30">
                     {/* The page takes the width of the screen up to a limit past
                         which lines get too long to read: nothing is gained by
                         leaving half of a wide screen empty. */}
@@ -369,9 +370,11 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 the left or the right edge. */}
             <nav
                 className={cn(
-                    'fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-safe backdrop-blur',
+                    // Liquid Glass control layer (design/liquid-glass.css); the
+                    // radius pairs with md:rounded-glass-inner on the tabs.
+                    'glass-tabbar fixed inset-x-0 bottom-0 z-40 pb-safe',
                     !dock && 'md:hidden',
-                    dock && 'md:rounded-[1.4rem] md:border md:bg-card/95 md:pb-0 md:shadow-surface-hover',
+                    dock && 'md:rounded-glass-outer md:border md:pb-0',
                     dock && dockSide === 'bottom' && 'md:inset-x-auto md:bottom-5 md:left-1/2 md:w-[34rem] md:max-w-[calc(100vw-8rem)] md:-translate-x-1/2',
                     dock && dockSide === 'left' && 'md:inset-x-auto md:bottom-auto md:left-5 md:top-1/2 md:w-[5.5rem] md:-translate-y-1/2',
                     dock && dockSide === 'right' && 'md:inset-x-auto md:bottom-auto md:right-5 md:top-1/2 md:w-[5.5rem] md:-translate-y-1/2',
@@ -397,7 +400,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
                                     'flex flex-col items-center justify-center gap-1 rounded-input px-1 py-2',
-                                    dock && 'md:rounded-[1rem] md:py-2.5',
+                                    dock && 'md:rounded-glass-inner md:py-2.5',
                                     active
                                         ? 'bg-primary-soft text-primary'
                                         : 'text-muted-foreground hover:bg-surface-2 hover:text-foreground'

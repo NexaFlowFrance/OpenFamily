@@ -11,6 +11,19 @@ import { initDeepLinks } from './lib/deepLinks';
 import './i18n';
 import './index.css';
 
+// Liquid Glass low-power fallback for old kiosk tablets (Galaxy Tab A SM-T510):
+// open the app once with ?transparency=reduced (or =full to undo) and the
+// device remembers it. Glass then renders as solid surfaces with no blur.
+try {
+    const requested = new URLSearchParams(window.location.search).get('transparency');
+    if (requested === 'reduced' || requested === 'full') localStorage.setItem('circe_transparency', requested);
+    if (localStorage.getItem('circe_transparency') === 'reduced') {
+        document.documentElement.setAttribute('data-transparency', 'reduced');
+    }
+} catch {
+    // Storage blocked: keep the default material.
+}
+
 // Demo (sub-path Pages) and the native app (no server-side routing) both use
 // HashRouter; the real web app keeps clean BrowserRouter URLs.
 const Router = import.meta.env.VITE_DEMO || isNative() ? HashRouter : BrowserRouter;

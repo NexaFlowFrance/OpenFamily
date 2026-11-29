@@ -104,10 +104,10 @@ sw.addEventListener('push', (event) => {
     try {
         payload = event.data.json();
     } catch {
-        payload = { title: 'OpenFamily', body: event.data.text() };
+        payload = { title: 'Circe', body: event.data.text() };
     }
 
-    const title = payload.title ?? 'OpenFamily';
+    const title = payload.title ?? 'Circe';
     const options = {
         body: payload.body ?? '',
         icon: '/icon-192.png',

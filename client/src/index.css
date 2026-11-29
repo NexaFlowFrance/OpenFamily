@@ -1,4 +1,5 @@
 @import './design/tokens.css';
+@import './design/liquid-glass.css';
 
 /* Fonts are self-hosted from public/fonts, never fetched from Google. A
    self-hosted family organizer must not make every household's browser call a

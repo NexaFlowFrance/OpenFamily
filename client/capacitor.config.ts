@@ -6,7 +6,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // box; HTTPS / Tailscale servers work too.
 const config: CapacitorConfig = {
     appId: 'fr.nexaflow.openfamily',
-    appName: 'OpenFamily',
+    appName: 'Circe',
     webDir: 'dist',
     server: {
         androidScheme: 'http',

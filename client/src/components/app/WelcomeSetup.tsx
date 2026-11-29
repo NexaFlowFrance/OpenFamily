@@ -133,7 +133,7 @@ const WelcomeSetup: React.FC = () => {
                 <div className="rounded-card border border-border bg-card p-6 shadow-surface-hover sm:p-8">
                     <div className="mb-6 flex items-center justify-between gap-4">
                         <div className="flex items-center gap-3">
-                            <img src={`${import.meta.env.BASE_URL}OpenFamily.png`} alt="" className="h-9 w-9 object-contain" />
+                            <img src={`${import.meta.env.BASE_URL}circe-icon.png`} alt="" className="h-9 w-9 object-contain" />
                             {/* Where one is in the setup: a dot per step. */}
                             <ol className="flex items-center gap-1.5" aria-label={t('setup:step', { current: step + 1, total: STEPS.length })}>
                                 {STEPS.map((name, index) => (

@@ -23,10 +23,11 @@ export const Dialog: React.FC<DialogProps> = ({
     return (
         <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
             <DialogPrimitive.Portal>
-                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/35 backdrop-blur-sm animate-fade-in" />
+                {/* No blur on the scrim: the sheet is the glass layer, never glass on glass. */}
+                <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 animate-fade-in" />
                 <DialogPrimitive.Content
                     className={cn(
-                        'fixed inset-x-0 bottom-0 z-50 w-full border border-border bg-card shadow-surface-hover animate-slide-up',
+                        'glass-sheet fixed inset-x-0 bottom-0 z-50 w-full animate-slide-up',
                         'max-h-[90vh] overflow-y-auto rounded-t-[20px] p-0',
                         'sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card',
                         className

@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
                 strategies: 'injectManifest',
                 srcDir: 'src',
                 filename: 'sw.js',
-                includeAssets: ['favicon-32x32.png', 'favicon-16x16.png', 'apple-touch-icon.png', 'OpenFamily.png'],
+                includeAssets: ['favicon-32x32.png', 'favicon-16x16.png', 'apple-touch-icon.png', 'circe-icon.png'],
                 injectManifest: {
                     // The main bundle embeds every locale eagerly and passed the
                     // 2 MiB default precache limit once Japanese was added
@@ -32,15 +32,17 @@ export default defineConfig(({ mode }) => {
                     maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
                 },
                 manifest: {
-                    name: 'OpenFamily',
-                    short_name: 'OpenFamily',
-                    description: 'Application de gestion familiale',
-                    theme_color: '#DC4A60',
+                    name: 'Circe',
+                    short_name: 'Circe',
+                    description: 'Circe household command centre',
+                    theme_color: '#182359',
                     background_color: '#F7F2E9',
                     display: 'standalone',
                     icons: [
                         { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
-                        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+                        { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+                        // Full-bleed Circe artwork: the launcher applies its own mask.
+                        { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
                     ],
                 },
                 devOptions: { enabled: false },

@@ -1,0 +1,142 @@
+/* Circe — Apple Liquid Glass tokens (web / PWA translation).
+   Rules: .agents/skills/ui-design-system/SKILL.md
+
+   - Glass is for FLOATING CONTROL LAYERS ONLY: bottom tab bar / dock, top bar,
+     floating buttons, popovers, sheets and modals.
+   - Content (lists, pantry, calendar cards, notes, forms) stays on solid,
+     high-contrast surfaces (bg-card / bg-background).
+   - Never stack glass on glass: a glass surface sits on content, never on
+     another glass surface, and a scrim under a glass sheet does not blur.
+   - Accents come from the approved Circe icon: twilight indigo, moon silver,
+     and hearth gold (gold is reserved for active states, primary CTAs and focus).
+   - Low-power fallback for the Galaxy Tab A (SM-T510) kiosk: no backdrop-filter. */
+
+:root {
+  /* Circe accent palette (hex for reference, RGB triplets for Tailwind alpha). */
+  --circe-indigo-900-hex: #182359;
+  --circe-indigo-700-hex: #24347a;
+  --circe-silver-hex: #e4e7f2;
+  --circe-gold-hex: #f5b841;
+  --circe-gold-glow-hex: #ffb84d;
+
+  --circe-indigo-900: 24 35 89;
+  --circe-indigo-700: 36 52 122;
+  --circe-silver: 228 231 242;
+  --circe-gold: 245 184 65;
+  --circe-gold-glow: 255 184 77;
+
+  /* Glass material, light appearance. */
+  --glass-tint: 255 255 255;
+  --glass-tint-alpha: 0.62;
+  --glass-sheet-alpha: 0.86;
+  --glass-blur: 22px;
+  --glass-saturate: 180%;
+  --glass-edge: rgba(255, 255, 255, 0.6);
+  --glass-shadow: 0 8px 32px rgba(24, 35, 89, 0.12), 0 1px 2px rgba(24, 35, 89, 0.08);
+
+  /* Concentric corner radii: inner = outer - padding. */
+  --glass-radius-outer: 28px;
+  --glass-padding: 8px;
+  --glass-radius-inner: calc(var(--glass-radius-outer) - var(--glass-padding));
+  --glass-radius-control: 999px;
+}
+
+.dark {
+  /* Dark appearance: indigo-tinted glass with a fainter specular edge. */
+  --glass-tint: 24 35 89;
+  --glass-tint-alpha: 0.55;
+  --glass-sheet-alpha: 0.82;
+  --glass-edge: rgba(255, 255, 255, 0.2);
+  --glass-shadow: 0 10px 36px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Reduced transparency: the OS setting, the kiosk opt-in attribute
+   (`?transparency=reduced`, remembered on the device), or the .glass-solid
+   class on any ancestor. Glass becomes an opaque surface with no blur, so old
+   tablets never run backdrop-filter. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-tint-alpha: 1;
+    --glass-sheet-alpha: 1;
+    --glass-blur: 0px;
+  }
+}
+
+:root[data-transparency='reduced'],
+.glass-solid {
+  --glass-tint-alpha: 1;
+  --glass-sheet-alpha: 1;
+  --glass-blur: 0px;
+}
+
+@layer components {
+  /* Base material. Use one of the role classes below in components. */
+  .glass {
+    background-color: rgb(var(--glass-tint) / var(--glass-tint-alpha));
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-edge);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  }
+
+  /* Top bar: edge-to-edge, so only a bottom hairline and no outer shadow. */
+  .glass-bar {
+    @apply glass;
+    border-width: 0 0 1px 0;
+    box-shadow: inset 0 -1px 0 var(--glass-edge);
+  }
+
+  /* Bottom tab bar on a phone: edge-to-edge, top hairline. */
+  .glass-tabbar {
+    @apply glass;
+    border-width: 1px 0 0 0;
+    box-shadow: inset 0 1px 0 var(--glass-edge);
+  }
+
+  /* Floating dock / capsule nav with concentric children. */
+  .glass-dock {
+    @apply glass;
+    border-radius: var(--glass-radius-outer);
+    padding: var(--glass-padding);
+  }
+
+  .glass-dock-item {
+    border-radius: var(--glass-radius-inner);
+  }
+
+  /* Floating round control (FAB, close button). */
+  .glass-button {
+    @apply glass;
+    border-radius: var(--glass-radius-control);
+  }
+
+  /* Sheets and modals hold forms: near-opaque so text stays high-contrast. */
+  .glass-sheet {
+    @apply glass;
+    background-color: rgb(var(--glass-tint) / var(--glass-sheet-alpha));
+  }
+
+  /* Primary CTA / active state in hearth gold. */
+  .btn-circe-gold {
+    @apply rounded-input font-semibold;
+    background-color: rgb(var(--circe-gold));
+    color: rgb(var(--circe-indigo-900));
+  }
+
+  .btn-circe-gold:hover {
+    background-color: rgb(var(--circe-gold-glow));
+  }
+
+  .focus-circe-gold:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(var(--background)), 0 0 0 4px rgb(var(--circe-gold));
+  }
+}
+
+/* Browsers without backdrop-filter get the solid surface, not a see-through one. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-tint-alpha: 1;
+    --glass-sheet-alpha: 1;
+  }
+}

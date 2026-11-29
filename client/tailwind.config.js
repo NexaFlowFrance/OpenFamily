@@ -64,6 +64,15 @@ export default {
                     DEFAULT: 'rgb(var(--popover) / <alpha-value>)',
                     foreground: 'rgb(var(--popover-foreground) / <alpha-value>)',
                 },
+                // Circe accents from the approved icon (design/liquid-glass.css).
+                // Gold is reserved for active states, primary CTAs and focus.
+                circe: {
+                    indigo: 'rgb(var(--circe-indigo-700) / <alpha-value>)',
+                    'indigo-deep': 'rgb(var(--circe-indigo-900) / <alpha-value>)',
+                    silver: 'rgb(var(--circe-silver) / <alpha-value>)',
+                    gold: 'rgb(var(--circe-gold) / <alpha-value>)',
+                    'gold-glow': 'rgb(var(--circe-gold-glow) / <alpha-value>)',
+                },
                 // Backward compatibility aliases for current pages.
                 nexus: {
                     blue: 'rgb(var(--primary) / <alpha-value>)',
@@ -93,6 +102,9 @@ export default {
                 card: 'var(--radius-card)',
                 input: 'var(--radius-input)',
                 pill: 'var(--radius-pill)',
+                // Concentric Liquid Glass radii: inner = outer - padding.
+                'glass-outer': 'var(--glass-radius-outer)',
+                'glass-inner': 'var(--glass-radius-inner)',
                 nexus: 'var(--radius-input)',
                 'nexus-lg': 'var(--radius-card)',
                 lg: 'var(--radius)',

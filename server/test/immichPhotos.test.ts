@@ -122,9 +122,14 @@ describe('the choice of photos', () => {
     it('keeps the kiosk to chosen albums, several if wanted, searching one at a time (#159)', async () => {
         expect((await choose({ source: 'albums', albumIds: [HOLIDAYS, FAMILY] })).status).toBe(200);
         for (let i = 0; i < 12; i++) expect((await photo()).status).toBe(200);
-        // Never both ids in one search: Immich would only return photos in both albums.
-        expect(searches.every((s) => Array.isArray(s.albumIds) && (s.albumIds as string[]).length === 1)).toBe(true);
-        expect(new Set(searches.map((s) => (s.albumIds as string[])[0]))).toEqual(new Set([HOLIDAYS, FAMILY]));
+        // Never both ids in one search: Immich would only return photos in both
+        // albums. Which album each draw lands on is chance: the share each one
+        // gets is checked with a fixed random source below.
+        expect(searches).toHaveLength(12);
+        for (const search of searches) {
+            expect(search.albumIds).toHaveLength(1);
+            expect([HOLIDAYS, FAMILY]).toContain((search.albumIds as string[])[0]);
+        }
 
         const again = await request(app).get('/api/integrations/immich/albums').set(bearer);
         expect(again.body.data).toMatchObject({ source: 'albums', albumIds: [HOLIDAYS, FAMILY] });

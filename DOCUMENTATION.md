@@ -64,7 +64,7 @@ OpenFamily centralise l'ensemble de l'organisation d'un foyer en un seul outil. 
   - Avec une date d'échéance, la tâche suit cette date : elle revient le lendemain de l'échéance, et l'échéance passe à la suivante (même jour de la semaine, même jour du mois).
   - Une tâche cochée par un enfant et en attente de validation attend le parent.
 - **3 niveaux de priorité** : Basse, Moyenne, Haute
-- **Assignation** à un membre de la famille
+- **Assignation** à un membre de la famille. Un membre relié à un compte (page Famille) est prévenu dans l'application, et par notification push sur ses appareils, quand une tâche lui est confiée. Chacun peut l'éteindre dans Paramètres, Notifications.
 - Suivi de l'avancement et statistiques de complétion
 
 ### 📅 Calendrier / Rendez-vous
@@ -169,6 +169,9 @@ navigateur d'une liseuse, tablette murale.
   les paramètres, avec la date de sa dernière utilisation.
 - **Contenu** : rendez-vous du jour et du lendemain, repas, qui est où, tâches, courses et
   mots de la famille. Les modules que la famille a désactivés n'apparaissent pas.
+  « Aujourd'hui » range ensemble, par heure, les rendez-vous et le planning de la semaine ;
+  « Qui est où » montre, par personne, le planning et les rendez-vous auxquels quelqu'un
+  participe. Le kiosque fait de même.
 - **Rendu** : une page HTML complète produite par le serveur, sans JavaScript, donc lisible
   par un outil qui capture la page dès son chargement et par le navigateur d'une liseuse.
   Elle s'adapte à la taille de l'écran : ce qui ne tient pas est retiré bloc par bloc,

@@ -24,7 +24,11 @@ export interface DisplayAppointment {
     allDay: boolean;
     location: string | null;
     members: DisplayMember[];
+    /** A birthday says nothing of where someone is. */
+    birthday?: boolean;
 }
+
+export interface DisplayPlanningEntry { title: string; start: string; end: string; location: string | null; members: DisplayMember[] }
 
 export interface DisplaySnapshot {
     generatedAt: Date;
@@ -38,7 +42,7 @@ export interface DisplaySnapshot {
     appointmentsToday: DisplayAppointment[];
     appointmentsTomorrow: DisplayAppointment[];
     meals: Array<{ type: string; name: string }>;
-    planning: Array<{ title: string; start: string; end: string; members: DisplayMember[] }>;
+    planning: DisplayPlanningEntry[];
     tasks: Array<{ title: string; assignees: string[] }>;
     tasksTotal: number;
     shopping: Array<{ name: string; quantity: string | null }>;
@@ -78,6 +82,7 @@ const dayAppointments = async (userId: string, day: string): Promise<DisplayAppo
             allDay: Boolean(row.is_all_day),
             location: row.location ? text(row.location) : null,
             members: toMembers(row.family_members_data),
+            birthday: row.kind === 'birthday',
         }))
         // All-day entries first, then by time; something that began on an
         // earlier day sorts with the all-day ones.
@@ -112,7 +117,7 @@ export const loadDisplaySnapshot = async (userId: string, now: Date = new Date()
             ? query(
                 // The same entries the planning shows for this weekday: the weekly
                 // ones, minus the dates they were cancelled for, plus the one-offs.
-                `SELECT se.title, se.start_time, se.end_time, fm.name AS member_name, fm.color AS member_color,
+                `SELECT se.title, se.start_time, se.end_time, se.location, fm.name AS member_name, fm.color AS member_color,
                         COALESCE((
                             SELECT json_agg(json_build_object('name', m.name, 'color', m.color)
                                             ORDER BY (m.id = se.family_member_id) DESC, m.name)
@@ -179,13 +184,15 @@ export const loadDisplaySnapshot = async (userId: string, now: Date = new Date()
             .filter((meal: { name: string }) => meal.name !== '')
             .sort((a: { type: string }, b: { type: string }) => MEAL_ORDER.indexOf(a.type) - MEAL_ORDER.indexOf(b.type)),
         planning: (planning?.rows ?? []).map((row: {
-            title: string; start_time: string; end_time: string; member_name: string; member_color: string; participants: unknown;
-        }) => {
+            title: string; start_time: string; end_time: string; location: string | null;
+            member_name: string; member_color: string; participants: unknown;
+        }): DisplayPlanningEntry => {
             const participants = toMembers(row.participants);
             return {
                 title: row.title,
                 start: text(row.start_time),
                 end: text(row.end_time),
+                location: row.location ? text(row.location) : null,
                 members: participants.length > 0 ? participants : [{ name: row.member_name, color: row.member_color }],
             };
         }),

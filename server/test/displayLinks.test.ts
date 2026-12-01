@@ -193,6 +193,26 @@ describe('the page behind a link', () => {
         }
     });
 
+    it('puts the planning in "Today", and the appointments that take someone somewhere in "Who is where" (#158)', async () => {
+        await seedDay(parent.user.id, 'Ours');
+        // A birthday says nothing of where someone is.
+        await query("UPDATE family_members SET birth_date = $1 WHERE user_id = $2", [`2018-${today.slice(5)}`, parent.user.id]);
+        const link = (await createLink(parent.token, { name: 'Frame', locale: 'en-GB' })).body.data;
+
+        const today_ = (await page(link.token, '?show=schedule')).text;
+        // The office (planning, 09:00) sits between the dentist (09:30) and nothing earlier.
+        expect(today_).toContain('Ours office');
+        expect(today_.indexOf('Ours office')).toBeLessThan(today_.indexOf('Ours dentist'));
+
+        const where = (await page(link.token, '?show=planning')).text;
+        for (const shown of ['Ours office', 'Ours dentist', 'Ours clinic', 'Ours choir']) {
+            expect(where, shown).toContain(shown);
+        }
+        expect(where).not.toMatch(/birthday/i);
+        // Tomorrow's appointments are not where anyone is today.
+        expect(where).not.toContain('Ours swimming');
+    });
+
     it('is a complete page that may not be cached, indexed or scripted', async () => {
         const link = (await createLink(parent.token)).body.data;
         const response = await page(link.token);

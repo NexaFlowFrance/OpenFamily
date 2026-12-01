@@ -15,10 +15,10 @@ import FamilyNotes, { type FamilyNote } from '../components/app/FamilyNotes';
 import KioskScreensaver, { type ScreensaverStyle } from '../components/app/KioskScreensaver';
 
 interface Member { id: string; name: string; color: string }
-interface Appointment { id: string; occurrence_id?: string; title: string; start_time: string; end_time?: string; location?: string; family_members_data?: Member[] }
+interface Appointment { id: string; occurrence_id?: string; title: string; start_time: string; end_time?: string; location?: string; is_all_day?: boolean; kind?: 'birthday'; family_members_data?: Member[] }
 interface Task { id: string; title: string; is_completed: boolean; priority?: string; due_date?: string; points?: number; assigned_to_members?: Member[] }
 interface MealPlan { id: string; date: string; meal_type: string; custom_meal?: string; recipe?: { name: string } }
-interface PlanningEntry { id: string; family_member_name: string; family_member_color: string; schedule_type: string; title: string; day_of_week: number; start_time: string; end_time: string; location?: string }
+interface PlanningEntry { id: string; family_member_id?: string; family_member_name: string; family_member_color: string; participants?: Member[]; excluded_dates?: string[]; schedule_type: string; title: string; day_of_week: number; start_time: string; end_time: string; location?: string }
 interface ShoppingItem { id: string; name: string; quantity?: number; unit?: string; is_checked: boolean }
 
 const MEAL_ORDER = ['Petit-déjeuner', 'Déjeuner', 'Dîner', 'Snack'];
@@ -377,22 +377,62 @@ const Kiosk: React.FC = () => {
         else void document.documentElement.requestFullscreen().catch(() => {});
     };
 
-    const todayAppointments = useMemo(
-        () => [...appointments].sort((a, b) => a.start_time.localeCompare(b.start_time)),
-        [appointments]
-    );
+    const todayPlanning = useMemo(() => {
+        const today = new Date();
+        const day = isoDay(today);
+        const date = ymd(today);
+        return planning
+            // An occurrence skipped for today is not shown.
+            .filter((p) => p.day_of_week === day && !(p.excluded_dates || []).includes(date))
+            .sort((a, b) => a.start_time.localeCompare(b.start_time));
+    }, [planning]);
+    const peopleOf = (p: PlanningEntry): Member[] => (p.participants && p.participants.length > 0
+        ? p.participants
+        : [{ id: p.family_member_id || p.id, name: p.family_member_name, color: p.family_member_color }]);
+
+    // One day, two views (#158): the schedule lists appointments and planning
+    // entries by time; "who's where" lists what has someone somewhere,
+    // planning and appointments alike.
+    const todayAppointments = useMemo(() => {
+        const date = ymd(new Date());
+        const fromPlanning: Appointment[] = isModuleEnabled('planning') ? todayPlanning.map((p) => ({
+            id: `planning-${p.id}`,
+            title: p.title,
+            start_time: `${date}T${p.start_time.slice(0, 8)}`,
+            location: p.location,
+            family_members_data: peopleOf(p),
+        })) : [];
+        return [...appointments, ...fromPlanning].sort((a, b) => a.start_time.localeCompare(b.start_time));
+    }, [appointments, todayPlanning, isModuleEnabled]);
+
+    const whereabouts = useMemo(() => {
+        const rows = todayPlanning.map((p) => ({
+            key: p.id,
+            people: peopleOf(p),
+            title: p.title,
+            sortKey: p.start_time.slice(0, 8),
+            when: `${formatTime(p.start_time)}–${formatTime(p.end_time)}`,
+        }));
+        for (const a of appointments) {
+            const people = a.family_members_data || [];
+            if (people.length === 0 || a.kind === 'birthday') continue;
+            const allDay = Boolean(a.is_all_day) || a.start_time.slice(0, 10) < ymd(new Date());
+            rows.push({
+                key: a.occurrence_id || a.id,
+                people,
+                title: a.title,
+                sortKey: allDay ? '' : a.start_time.slice(11, 19),
+                when: allDay ? t('kiosk:allDay') : a.end_time ? `${formatTime(a.start_time)}–${formatTime(a.end_time)}` : formatTime(a.start_time),
+            });
+        }
+        return rows.sort((x, y) => x.sortKey.localeCompare(y.sortKey));
+    }, [todayPlanning, appointments, t]);
     const pendingTasks = useMemo(() => tasks.filter((t) => !t.is_completed).slice(0, 8), [tasks]);
     const pendingShopping = useMemo(() => shopping.filter((s) => !s.is_checked).slice(0, 6), [shopping]);
     const todayMeals = useMemo(
         () => [...meals].sort((a, b) => MEAL_ORDER.indexOf(a.meal_type) - MEAL_ORDER.indexOf(b.meal_type)),
         [meals]
     );
-    const todayPlanning = useMemo(() => {
-        const day = isoDay(new Date());
-        return planning
-            .filter((p) => p.day_of_week === day)
-            .sort((a, b) => a.start_time.localeCompare(b.start_time));
-    }, [planning]);
     // Keep the fridge glanceable: hide pending-dismissed notes, cap at the 6 most recent
     const visibleNotes = useMemo(
         () => notes.filter((n) => !dismissedNotes.some((d) => d.id === n.id)).slice(0, 6),
@@ -400,6 +440,8 @@ const Kiosk: React.FC = () => {
     );
 
     const clock = formatTime(now);
+    // "3:00 PM" or "午後3:00" needs more room than "15:00".
+    const wordyClock = /[^\d:.\s]/.test(formatTime('2000-01-01T15:00:00'));
     const dateLabel = new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
 
     const mealLabel = (v: string) => t(`meals:mealTypes.${v}`, { defaultValue: v });
@@ -510,8 +552,12 @@ const Kiosk: React.FC = () => {
                     ) : (
                         <div className="divide-y divide-border">
                             {todayAppointments.map((a) => (
-                                <div key={a.occurrence_id || a.id} className="grid grid-cols-[110px_1fr] items-baseline gap-4 py-4">
-                                    <div className="font-serif text-[clamp(1.4rem,2.4vw,2rem)] tabular-nums text-muted-foreground">
+                                <div key={a.occurrence_id || a.id} className="grid grid-cols-[auto_1fr] items-baseline gap-4 py-4">
+                                    {/* One line, and the same width on every row, wider where the clock says AM or PM. */}
+                                    <div
+                                        className="whitespace-nowrap font-serif text-[clamp(1.4rem,2.4vw,2rem)] tabular-nums text-muted-foreground"
+                                        style={{ minWidth: wordyClock ? '4.6em' : '3.2em' }}
+                                    >
                                         {hhmm(a.start_time)}
                                     </div>
                                     <div className="min-w-0">
@@ -560,16 +606,20 @@ const Kiosk: React.FC = () => {
                         <h2 className="mb-4 flex items-center gap-2.5 font-serif text-h2">
                             <Users className="h-6 w-6 text-primary" /> {t('kiosk:whereabouts')}
                         </h2>
-                        {todayPlanning.length === 0 ? (
+                        {whereabouts.length === 0 ? (
                             <p className="py-4 text-center text-body text-muted-foreground">{t('kiosk:empty.whereabouts')}</p>
                         ) : (
                             <ul className="space-y-2.5">
-                                {todayPlanning.map((p) => (
-                                    <li key={p.id} className="flex items-center gap-3">
-                                        <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: p.family_member_color }} />
-                                        <span className="font-medium">{p.family_member_name}</span>
-                                        <span className="min-w-0 flex-1 truncate text-muted-foreground">{p.title}</span>
-                                        <span className="shrink-0 tabular-nums text-muted-foreground">{formatTime(p.start_time)}–{formatTime(p.end_time)}</span>
+                                {whereabouts.map((row) => (
+                                    <li key={row.key} className="flex items-center gap-3">
+                                        <span className="flex shrink-0 items-center -space-x-1">
+                                            {row.people.map((person) => (
+                                                <span key={person.id} className="h-3 w-3 rounded-full ring-2 ring-card" style={{ backgroundColor: person.color }} />
+                                            ))}
+                                        </span>
+                                        <span className="shrink-0 font-medium">{row.people.map((person) => person.name).join(', ')}</span>
+                                        <span className="min-w-0 flex-1 truncate text-muted-foreground">{row.title}</span>
+                                        {row.when && <span className="shrink-0 tabular-nums text-muted-foreground">{row.when}</span>}
                                     </li>
                                 ))}
                             </ul>

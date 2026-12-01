@@ -213,8 +213,24 @@ export const renderDisplayPage = (snapshot: DisplaySnapshot, options: DisplayOpt
         `<section class="sec">${heading(title, count)}${body}</section>`;
     const empty = (message: string): string => `<p class="empty">${escapeHtml(message)}</p>`;
 
+    // One day, two views (#158): "Today" lists the appointments and the
+    // planning entries by time; "Who's where" lists by person what has
+    // someone somewhere, planning and appointments alike.
+    const planningAsAppointments: DisplayAppointment[] = !snapshot.modules.planning ? [] : snapshot.planning.map((entry) => ({
+        title: entry.title,
+        start: `${snapshot.today}T${entry.start.slice(0, 8)}`,
+        // A night shift ends the next morning.
+        end: `${entry.end.slice(0, 8) < entry.start.slice(0, 8) ? snapshot.tomorrow : snapshot.today}T${entry.end.slice(0, 8)}`,
+        allDay: false,
+        location: entry.location,
+        members: entry.members,
+    }));
+    const rank = (item: DisplayAppointment) => (item.allDay || item.start.slice(0, 10) < snapshot.today ? 0 : 1);
+    const todayItems = [...snapshot.appointmentsToday, ...planningAsAppointments]
+        .sort((a, b) => rank(a) - rank(b) || a.start.localeCompare(b.start));
+
     const schedule = (): string => {
-        const today = capped(snapshot.appointmentsToday, TODAY_LIMIT, snapshot.today);
+        const today = capped(todayItems, TODAY_LIMIT, snapshot.today);
         // The heading stays with the first appointment: it is never left alone at the foot of the column.
         const head = `<div class="item">${heading(strings.today)}${today[0] ?? empty(strings.emptySchedule)}</div>`;
         const tomorrow = snapshot.appointmentsTomorrow.length > 0
@@ -229,12 +245,31 @@ export const renderDisplayPage = (snapshot: DisplaySnapshot, options: DisplayOpt
             : snapshot.meals.map((meal) =>
                 `<div class="row"><span class="k">${escapeHtml(strings.mealTypes[meal.type] ?? meal.type)}</span>`
                 + `<span class="v">${escapeHtml(meal.name)}</span></div>`).join('')),
-        planning: () => !snapshot.modules.planning ? '' : section(strings.planning, snapshot.planning.length === 0
-            ? empty(strings.emptyPlanning)
-            : snapshot.planning.map((entry) =>
-                `<div class="row"><span class="k">${entry.members.map(who).join(' ')}</span>`
-                + `<span class="v">${escapeHtml(entry.title)}</span>`
-                + `<span class="x">${escapeHtml(`${time(entry.start)}–${time(entry.end)}`)}</span></div>`).join('')),
+        planning: () => {
+            if (!snapshot.modules.planning) return '';
+            // The appointments that take someone somewhere, with the planning.
+            const rows = [
+                ...snapshot.planning.map((entry) => ({ ...entry, sortKey: entry.start.slice(0, 8), when: `${time(entry.start)}–${time(entry.end)}` })),
+                ...snapshot.appointmentsToday
+                    .filter((item) => item.members.length > 0 && !item.birthday)
+                    .map((item) => {
+                        const wholeDay = item.allDay || item.start.slice(0, 10) < snapshot.today;
+                        return {
+                            title: item.title,
+                            location: item.location,
+                            members: item.members,
+                            sortKey: wholeDay ? '' : item.start.slice(11, 19),
+                            when: wholeDay ? strings.allDay : item.end ? `${time(item.start)}–${time(item.end)}` : time(item.start),
+                        };
+                    }),
+            ].sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+            return section(strings.planning, rows.length === 0
+                ? empty(strings.emptyPlanning)
+                : rows.map((entry) =>
+                    `<div class="row"><span class="k">${entry.members.map(who).join(' ')}</span>`
+                    + `<span class="v">${escapeHtml(entry.title)}${entry.location ? ` · ${escapeHtml(entry.location)}` : ''}</span>`
+                    + `<span class="x">${escapeHtml(entry.when)}</span></div>`).join(''));
+        },
         tasks: () => section(strings.tasks, snapshot.tasks.length === 0
             ? empty(strings.emptyTasks)
             : snapshot.tasks.map((task) =>

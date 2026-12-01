@@ -83,13 +83,38 @@ export const parseImmichPhotoChoice = (source: unknown, albumIds: unknown): Immi
     return { source, albumIds: source === 'albums' ? unique : [] };
 };
 
-/** The body of the random search for a choice. */
-export const immichRandomSearch = (choice: ImmichPhotoChoice): Record<string, unknown> => ({
+/**
+ * The body of one random search. Immich reads several album ids as "in all of
+ * these albums at once" (#159): albums are therefore searched one at a time.
+ */
+export const immichRandomSearch = (choice: ImmichPhotoChoice, albumId?: string): Record<string, unknown> => ({
     size: 1,
     type: 'IMAGE',
     ...(choice.source === 'favorites' ? { isFavorite: true } : {}),
-    ...(choice.source === 'albums' ? { albumIds: choice.albumIds } : {}),
+    ...(choice.source === 'albums' && albumId ? { albumIds: [albumId] } : {}),
 });
+
+/** How many chosen albums are tried for one photo before giving up. */
+export const IMMICH_MAX_ALBUM_TRIES = 8;
+
+/**
+ * The order in which to try the chosen albums: at random, a large album ahead
+ * of a small one in proportion to its size, so that every photo of the choice
+ * has about the same chance (weighted sampling, Efraimidis and Spirakis). An
+ * album known to be empty comes last. Without the sizes, every album weighs
+ * the same.
+ */
+export const albumDrawOrder = (
+    albumIds: string[],
+    counts: Map<string, number> | null,
+    random: () => number = Math.random,
+): string[] => albumIds
+    .map((id) => {
+        const weight = counts ? Math.max(0, counts.get(id) ?? 1) : 1;
+        return { id, key: weight > 0 ? Math.pow(random(), 1 / weight) : -1 };
+    })
+    .sort((a, b) => b.key - a.key)
+    .map((entry) => entry.id);
 
 export interface ImmichAlbum { id: string; name: string; count: number }
 
@@ -129,17 +154,37 @@ export async function fetchImmichRandomPhoto(
     const apiKey = creds.apiKey;
     if (!apiKey) throw new Error('Cle API manquante');
 
-    const randomResp = await safeFetch(`${baseUrl}/api/search/random`, {
-        method: 'POST',
-        headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
-        // An album that is empty or gone gives no photo: never one from outside the choice.
-        body: JSON.stringify(immichRandomSearch(choice)),
-        timeoutMs: IMMICH_TIMEOUT_MS,
-    });
-    if (!randomResp.ok) throw new Error(`Immich API error: ${randomResp.status}`);
+    const randomAsset = async (albumId?: string): Promise<string | undefined> => {
+        const randomResp = await safeFetch(`${baseUrl}/api/search/random`, {
+            method: 'POST',
+            headers: { 'x-api-key': apiKey, 'Content-Type': 'application/json' },
+            body: JSON.stringify(immichRandomSearch(choice, albumId)),
+            timeoutMs: IMMICH_TIMEOUT_MS,
+        });
+        if (!randomResp.ok) throw new Error(`Immich API error: ${randomResp.status}`);
+        const assets = await randomResp.json() as { id?: unknown }[];
+        const id = Array.isArray(assets) && assets.length > 0 ? assets[0]?.id : undefined;
+        return typeof id === 'string' && UUID.test(id) ? id : undefined;
+    };
 
-    const assets = await randomResp.json() as { id?: string }[];
-    const assetId = Array.isArray(assets) && assets.length > 0 ? assets[0]?.id : undefined;
+    let assetId: string | undefined;
+    if (choice.source === 'albums') {
+        // One album at a time, drawn by size. An album that is empty, holds
+        // only videos or is gone gives nothing, and the next one is tried:
+        // never a photo from outside the choice.
+        let counts: Map<string, number> | null = null;
+        try {
+            counts = new Map((await listImmichAlbums(baseUrl, encryptedCredentials)).map((album) => [album.id, album.count]));
+        } catch {
+            // Without the sizes, every album weighs the same.
+        }
+        for (const albumId of albumDrawOrder(choice.albumIds, counts).slice(0, IMMICH_MAX_ALBUM_TRIES)) {
+            assetId = await randomAsset(albumId);
+            if (assetId) break;
+        }
+    } else {
+        assetId = await randomAsset();
+    }
     if (!assetId) throw new Error('Aucune photo disponible');
 
     const thumbResp = await safeFetch(`${baseUrl}/api/assets/${assetId}/thumbnail?size=preview`, {

@@ -261,5 +261,9 @@
     "textLarge": "Gran",
     "navDockLeft": "Barra a l'esquerra",
     "navDockRight": "Barra a la dreta"
+  },
+  "notifPrefs": {
+    "title": "Avisa'm quan",
+    "taskAssigned": "Se m'assigna una tasca"
   }
 }

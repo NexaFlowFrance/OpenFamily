@@ -263,5 +263,9 @@
     "textLarge": "Крупный",
     "navDockLeft": "Панель слева",
     "navDockRight": "Панель справа"
+  },
+  "notifPrefs": {
+    "title": "Сообщать мне, когда",
+    "taskAssigned": "Мне поручают задачу"
   }
 }

@@ -261,5 +261,9 @@
     "textLarge": "大",
     "navDockLeft": "导航栏在左侧",
     "navDockRight": "导航栏在右侧"
+  },
+  "notifPrefs": {
+    "title": "通知我",
+    "taskAssigned": "有任务分配给我时"
   }
 }

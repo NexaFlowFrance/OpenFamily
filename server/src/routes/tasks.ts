@@ -5,6 +5,7 @@ import { toNullIfEmpty } from '../lib/normalize';
 import { broadcast } from '../lib/broadcaster';
 import { getFamilyCategories } from './categories';
 import { reopenRecurringTasks } from '../lib/taskRecurrence';
+import { notifyTaskAssignees } from '../lib/taskAssignment';
 
 /**
  * A task's category: empty means none; anything else must be one of the
@@ -131,6 +132,8 @@ router.post('/', async (req: AuthRequest, res) => {
 
         const [enriched] = await enrichTasksWithMembers([result.rows[0]], req.userId!);
         broadcast(req.userId!, { type: 'update', entity: 'tasks', action: 'created' });
+        // The people it was given to hear of it (#160).
+        await notifyTaskAssignees(result.rows[0], assignedTo, req.actualUserId, req.userId!);
         res.json({ success: true, data: enriched });
     } catch (error) {
         if (error instanceof Error && error.message === 'INVALID_MEMBER') {
@@ -295,6 +298,12 @@ router.put('/:id', async (req: AuthRequest, res) => {
 
         const [enriched] = await enrichTasksWithMembers([result.rows[0]], req.userId!);
         broadcast(req.userId!, { type: 'update', entity: 'tasks', action: 'updated' });
+        // Only the people added to the task hear of it, not those already on it.
+        if (assigned_to !== undefined) {
+            const before: string[] = Array.isArray(existing.assigned_to) ? existing.assigned_to : [];
+            const after: string[] = Array.isArray(result.rows[0].assigned_to) ? result.rows[0].assigned_to : [];
+            await notifyTaskAssignees(result.rows[0], after.filter((id) => !before.includes(id)), req.actualUserId, req.userId!);
+        }
         if (rewardsChanged) {
             broadcast(req.userId!, { type: 'update', entity: 'rewards', action: 'updated' });
         }

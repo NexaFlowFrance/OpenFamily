@@ -135,6 +135,38 @@ router.put('/language', authMiddleware, async (req: AuthRequest, res) => {
     }
 });
 
+// What the signed-in account wants to be told about. Today: a task given to
+// it (#160). Each account chooses for itself.
+// GET/PUT /api/auth/notification-preferences - { "task_assigned": true }
+router.get('/notification-preferences', authMiddleware, async (req: AuthRequest, res) => {
+    try {
+        const result = await query('SELECT notify_task_assigned FROM users WHERE id = $1', [req.actualUserId]);
+        if (result.rows.length === 0) return res.status(404).json({ success: false, error: 'User not found' });
+        return res.json({ success: true, data: { task_assigned: result.rows[0].notify_task_assigned !== false } });
+    } catch (error) {
+        console.error('Get notification preferences error:', error);
+        return res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+router.put('/notification-preferences', authMiddleware, async (req: AuthRequest, res) => {
+    const { task_assigned } = (req.body ?? {}) as { task_assigned?: unknown };
+    if (typeof task_assigned !== 'boolean') {
+        return res.status(400).json({ success: false, error: 'task_assigned must be true or false' });
+    }
+    try {
+        const result = await query(
+            'UPDATE users SET notify_task_assigned = $1 WHERE id = $2 RETURNING notify_task_assigned',
+            [task_assigned, req.actualUserId]
+        );
+        if (result.rows.length === 0) return res.status(404).json({ success: false, error: 'User not found' });
+        return res.json({ success: true, data: { task_assigned: result.rows[0].notify_task_assigned } });
+    } catch (error) {
+        console.error('Update notification preferences error:', error);
+        return res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
 // Update the authenticated member's regional display preferences.
 // week_start_day uses ISO numbering (Monday = 1 ... Sunday = 7); null = automatic.
 // PUT /api/auth/regional-preferences - body: { "week_start_day": 1..7 | null }

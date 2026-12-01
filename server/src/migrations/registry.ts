@@ -382,4 +382,12 @@ export const coreMigrations: readonly Migration[] = [
             'ALTER TABLE appointments ADD COLUMN recurrence_weekdays INTEGER[]',
         ],
     },
+    {
+        // Being told when a task is given to you (#160): on unless the person
+        // turns it off in Settings. It is a choice of the account, not of the family.
+        id: 'core/0018-notify-task-assigned',
+        statements: [
+            'ALTER TABLE users ADD COLUMN notify_task_assigned BOOLEAN NOT NULL DEFAULT true',
+        ],
+    },
 ];

@@ -261,5 +261,9 @@
     "textLarge": "Grande",
     "navDockLeft": "Barra à esquerda",
     "navDockRight": "Barra à direita"
+  },
+  "notifPrefs": {
+    "title": "Avise-me quando",
+    "taskAssigned": "Uma tarefa for atribuída a mim"
   }
 }

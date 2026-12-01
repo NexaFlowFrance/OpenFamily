@@ -6,6 +6,7 @@ import { Download, Upload, CheckCircle, AlertCircle, Loader2, Bell, BellOff, Glo
 import { Card, CardContent, Button, Input, Select } from '../components/ui';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 import RegionalPreferences from '../components/app/RegionalPreferences';
+import NotificationPreferences from '../components/app/NotificationPreferences';
 import SignInCard from '../components/app/SignInCard';
 import DisplayLinksCard from '../components/app/DisplayLinksCard';
 import AppearanceCard from '../components/app/AppearanceCard';
@@ -1076,6 +1077,8 @@ const Settings: React.FC = () => {
                                     {t('settings:notif.active')}
                                 </p>
                             )}
+
+                            <NotificationPreferences />
                         </div>
                     </div>
                 </CardContent>

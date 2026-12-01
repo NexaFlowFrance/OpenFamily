@@ -261,5 +261,9 @@
     "title": "Webhook",
     "urlLabel": "呼び出すアドレス",
     "urlPlaceholder": "http://192.168.1.10:8123/api/webhook/abc123"
+  },
+  "notifPrefs": {
+    "title": "通知するタイミング",
+    "taskAssigned": "タスクが自分に割り当てられたとき"
   }
 }

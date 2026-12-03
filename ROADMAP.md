@@ -162,6 +162,14 @@ can shift based on feedback: issues and discussions are welcome.
   chosen albums.
 - **Japanese** *(v2.3)*: the interface, the server's texts and the guides,
   contributed by Hyd3-14; dates in Chinese and Japanese order.
+- **Nextcloud calendars, one by one** *(v2.4)*: choose which calendars are
+  imported, and the family members their events are for. An idea of
+  marianpaul.
+- **Told when a task is yours** *(v2.4)*: the person a task is given to gets
+  a notice in the app and on their devices; each account can turn it off.
+- **One day, two views on the kiosk** *(v2.4)*: "Today" lists appointments
+  and planning together; "Who's where" lists them by person.
+- **Argentine peso** *(v2.4)*, contributed by jmartinez-rs.
 
 ## Under consideration
 

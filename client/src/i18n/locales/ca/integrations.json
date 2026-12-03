@@ -129,5 +129,14 @@
     "unreachable": "Ara mateix no es pot accedir a Immich.",
     "gone_one": "Un àlbum triat ja no existeix a Immich.",
     "gone_other": "{{count}} àlbums triats ja no existeixen a Immich."
+  },
+  "nextcloudCalendars": {
+    "title": "Calendaris a importar",
+    "hint": "Tria quins calendaris arriben a OpenFamily i per a qui són els seus esdeveniments. Els esdeveniments ja importats sense ningú els reben a la propera sincronització; les persones canviades a mà es mantenen.",
+    "for": "Per a",
+    "none": "Aquest compte no té cap calendari.",
+    "saved": "Desat. S'aplica a la propera sincronització.",
+    "error": "No s'ha pogut desar. Torna-ho a provar.",
+    "unreachable": "Ara mateix no es pot accedir a Nextcloud."
   }
 }

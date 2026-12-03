@@ -92,7 +92,7 @@ Sur un téléphone :
 | **Tandoor** | 🌿 Recettes, planning des repas | Import via l'API Django REST (planning : bouton « Importer depuis Tandoor » du planning des repas) |
 | **Home Assistant** | 🏠 Courses | Sync liste de courses via WebSocket |
 | **Grocy** | 🥦 Courses & stock | Synchronisation liste de courses et stock |
-| **Nextcloud** | ☁️ Calendrier | Import CalDAV avec découverte automatique |
+| **Nextcloud** | ☁️ Calendrier | Import CalDAV avec découverte automatique ; choix des agendas importés, et des membres à qui leurs événements reviennent |
 
 > 🎬 Merci à **[Makernix](https://www.youtube.com/@Makernix)** : c'est lors d'un échange direct avec lui que l'idée des intégrations tierces a émergé.
 

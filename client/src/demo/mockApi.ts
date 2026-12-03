@@ -801,6 +801,12 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     if (path === '/api/integrations' && method === 'POST') return ok(create('integrations', { display_name: body.type, base_url: body.base_url, status: 'connected', last_synced_at: new Date().toISOString(), last_error: null, ...body }));
     if (seg[1] === 'integrations' && seg[3] === 'sync') return ok({});
     if (path === '/api/auth/notification-preferences') return ok({ task_assigned: method === 'PUT' ? body.task_assigned !== false : true });
+    if (path === '/api/integrations/nextcloud/calendars' && method === 'GET') return ok([
+        { href: '/remote.php/dav/calendars/demo/personal/', name: 'Personal', color: '#0082c9', enabled: true, member_ids: [] },
+        { href: '/remote.php/dav/calendars/demo/school/', name: 'School', color: '#16a34a', enabled: true, member_ids: [] },
+        { href: '/remote.php/dav/calendars/demo/contact_birthdays/', name: 'Contact birthdays', color: null, enabled: false, member_ids: [] },
+    ]);
+    if (path === '/api/integrations/nextcloud/calendars' && method === 'PUT') return ok(body.calendars ?? []);
     if (path === '/api/integrations/immich/albums') return ok({ albums: [{ id: '11111111-1111-4111-8111-111111111111', name: 'Holidays', count: 42 }, { id: '22222222-2222-4222-8222-222222222222', name: 'Family', count: 128 }], source: 'all', albumIds: [] });
     if (path === '/api/integrations/immich/photos' && method === 'PUT') return ok({ source: body.source ?? 'all', albumIds: body.albumIds ?? [] });
     if (seg[1] === 'integrations' && seg.length === 3 && method === 'DELETE') { remove('integrations', seg[2]); return ok({}); }

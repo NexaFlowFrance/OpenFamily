@@ -102,7 +102,7 @@ Connect OpenFamily to the rest of your self-hosted setup from the Integrations p
 | **Tandoor** | 🌿 Recipes, meal plan | Import via the Django REST API (meal plan: "Import from Tandoor" button on the meal planning page) |
 | **Home Assistant** | 🏠 Shopping | Shopping-list sync over WebSocket (modern `todo` entities + legacy) |
 | **Grocy** | 🥦 Shopping & stock | Shopping list and stock synchronization |
-| **Nextcloud** | ☁️ Calendar | CalDAV import with auto-discovery and per-UID deduplication |
+| **Nextcloud** | ☁️ Calendar | CalDAV import with auto-discovery and per-UID deduplication; choose which calendars come in, and who their events are for |
 
 > 🎬 Thanks to **[Makernix](https://www.youtube.com/@Makernix)**: the idea of connecting
 > OpenFamily to the self-hosted family ecosystem (Mealie, Grocy, Home Assistant, Nextcloud)

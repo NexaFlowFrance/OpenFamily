@@ -129,5 +129,14 @@
     "unreachable": "No se puede acceder a Immich en este momento.",
     "gone_one": "Un álbum elegido ya no existe en Immich.",
     "gone_other": "{{count}} álbumes elegidos ya no existen en Immich."
+  },
+  "nextcloudCalendars": {
+    "title": "Calendarios que importar",
+    "hint": "Elige qué calendarios llegan a OpenFamily y para quién son sus eventos. Los eventos ya importados sin nadie los reciben en la próxima sincronización; las personas cambiadas a mano se mantienen.",
+    "for": "Para",
+    "none": "Esta cuenta no tiene ningún calendario.",
+    "saved": "Guardado. Se aplica en la próxima sincronización.",
+    "error": "No se pudo guardar. Inténtalo de nuevo.",
+    "unreachable": "No se puede acceder a Nextcloud en este momento."
   }
 }

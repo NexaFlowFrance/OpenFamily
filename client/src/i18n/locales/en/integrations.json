@@ -129,5 +129,14 @@
     "unreachable": "Immich cannot be reached right now.",
     "gone_one": "One chosen album no longer exists in Immich.",
     "gone_other": "{{count}} chosen albums no longer exist in Immich."
+  },
+  "nextcloudCalendars": {
+    "title": "Calendars to import",
+    "hint": "Choose which calendars come into OpenFamily, and who their events are for. Events already imported without anyone get them at the next sync; people you changed by hand stay.",
+    "for": "For",
+    "none": "This account has no calendar.",
+    "saved": "Saved. It applies at the next sync.",
+    "error": "Could not be saved. Try again.",
+    "unreachable": "Nextcloud cannot be reached right now."
   }
 }

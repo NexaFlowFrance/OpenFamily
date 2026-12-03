@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { cn } from '../lib/utils';
 import { intlLocale } from '../i18n/format';
 import ImmichPhotosPanel from '../components/app/ImmichPhotosPanel';
+import NextcloudCalendarsPanel from '../components/app/NextcloudCalendarsPanel';
 
 // What connects to OpenFamily from the other side: set up in another app or
 // in Settings, not on this page. Listed here so that the page says everything
@@ -342,6 +343,7 @@ const Integrations: React.FC = () => {
                                     </div>
                                 </div>
                                 {item.id === 'immich' && <ImmichPhotosPanel />}
+                                {item.id === 'nextcloud' && <NextcloudCalendarsPanel />}
                                 </div>
                             );
                         })}

@@ -100,7 +100,7 @@ OpenFamily 是 **Cozi 和 FamilyWall 等应用的自托管替代方案**：将�
 | **Tandoor** | 🌿 食谱 | 通过 Django REST API 导入 |
 | **Home Assistant** | 🏠 购物 | 通过 WebSocket 同步购物清单（现代 `todo` 实体和旧版实体） |
 | **Grocy** | 🥦 购物与库存 | 同步购物清单和库存 |
-| **Nextcloud** | ☁️ 日历 | 通过自动发现和按 UID 去重导入 CalDAV |
+| **Nextcloud** | ☁️ 日历 | 通过自动发现和按 UID 去重导入 CalDAV；可选择要导入的日历，以及其中事件属于哪些成员 |
 
 > 🎬 感谢 **[Makernix](https://www.youtube.com/@Makernix)**：将 OpenFamily 与自托管家庭生态系统
 > （Mealie、Grocy、Home Assistant、Nextcloud）连接起来的想法，来自与他的一次直接交流。

@@ -59,6 +59,7 @@ const CURRENCIES = [
     { code: 'RUB', label: 'Russian Ruble (₽)' },
     { code: 'INR', label: 'Indian Rupee (₹)' },
     { code: 'BRL', label: 'Brazilian Real (R$)' },
+    { code: 'ARS', label: 'Argentine Peso ($)' },
 ];
 
 type AiProvider = 'ollama' | 'openai' | 'anthropic' | 'gemini';

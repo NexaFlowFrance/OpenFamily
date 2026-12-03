@@ -9,7 +9,9 @@ import {
     testHomeAssistantConnection, syncHomeAssistant, parseTodoEntityIds, MAX_TODO_ENTITIES, TOO_MANY_TODO_ENTITIES,
 } from '../services/integrations/homeassistant';
 import { testGrocyConnection, syncGrocy } from '../services/integrations/grocy';
-import { testNextcloudConnection, syncNextcloud } from '../services/integrations/nextcloud';
+import {
+    testNextcloudConnection, syncNextcloud, listNextcloudCalendars, nextcloudCalendarSettings, parseNextcloudCalendarSettings,
+} from '../services/integrations/nextcloud';
 import {
     testImmichConnection, syncImmich, fetchImmichRandomPhoto, listImmichAlbums, immichPhotoChoice, parseImmichPhotoChoice,
 } from '../services/integrations/immich';
@@ -103,6 +105,71 @@ router.put('/immich/photos', requireParent, async (req: AuthRequest, res) => {
             return res.status(404).json({ success: false, error: 'Aucune integration Immich configuree' });
         }
         res.json({ success: true, data: immichPhotoChoice(result.rows[0].config) });
+    } catch {
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+// GET /api/integrations/nextcloud/calendars - the calendars of the connected
+// account, each with what the family chose for it (#118): whether to import it,
+// and the family members its events are for.
+router.get('/nextcloud/calendars', requireParent, async (req: AuthRequest, res) => {
+    try {
+        const result = await query(
+            `SELECT base_url, encrypted_credentials, config FROM integrations
+             WHERE family_id = $1 AND type = 'nextcloud'`,
+            [req.userId]
+        );
+        const integ = result.rows[0] as { base_url: string; encrypted_credentials: string | null; config: unknown } | undefined;
+        if (!integ || !integ.encrypted_credentials) {
+            return res.status(404).json({ success: false, error: 'Aucune integration Nextcloud configuree' });
+        }
+        await assertSafeIntegrationUrl(integ.base_url);
+        const calendars = await listNextcloudCalendars(integ.base_url, integ.encrypted_credentials);
+        const settings = nextcloudCalendarSettings(integ.config);
+        // A member removed from the family since is left out, so that saving
+        // the list as it comes back does not fail.
+        const members = new Set((await query('SELECT id FROM family_members WHERE user_id = $1', [req.userId]))
+            .rows.map((row: { id: string }) => row.id));
+        res.json({
+            success: true,
+            data: calendars.map((calendar) => ({
+                ...calendar,
+                enabled: settings.get(calendar.href)?.enabled ?? true,
+                member_ids: (settings.get(calendar.href)?.member_ids ?? []).filter((id) => members.has(id)),
+            })),
+        });
+    } catch (e) {
+        if (e instanceof UnsafeUrlError) {
+            return res.status(400).json({ success: false, error: e.message });
+        }
+        res.status(502).json({ success: false, error: 'Nextcloud indisponible' });
+    }
+});
+
+// PUT /api/integrations/nextcloud/calendars - body: { calendars: [{ href, enabled, member_ids }] }
+router.put('/nextcloud/calendars', requireParent, async (req: AuthRequest, res) => {
+    const settings = parseNextcloudCalendarSettings((req.body ?? {}).calendars);
+    if (!settings) return res.status(400).json({ success: false, error: 'invalid_calendar_settings' });
+    try {
+        const asked = [...new Set(settings.flatMap((setting) => setting.member_ids))];
+        if (asked.length > 0) {
+            const found = await query('SELECT id FROM family_members WHERE user_id = $1 AND id = ANY($2::uuid[])', [req.userId, asked]);
+            if (found.rows.length !== asked.length) {
+                return res.status(400).json({ success: false, error: 'Family member not found' });
+            }
+        }
+        const result = await query(
+            `UPDATE integrations
+             SET config = COALESCE(config, '{}'::jsonb) || $2::jsonb, updated_at = NOW()
+             WHERE family_id = $1 AND type = 'nextcloud'
+             RETURNING config`,
+            [req.userId, JSON.stringify({ calendars: settings })]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ success: false, error: 'Aucune integration Nextcloud configuree' });
+        }
+        res.json({ success: true, data: [...nextcloudCalendarSettings(result.rows[0].config).values()] });
     } catch {
         res.status(500).json({ success: false, error: 'Internal server error' });
     }
@@ -321,8 +388,9 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
                display_name = EXCLUDED.display_name,
                base_url = EXCLUDED.base_url,
                encrypted_credentials = COALESCE(EXCLUDED.encrypted_credentials, integrations.encrypted_credentials),
-               -- Connecting Immich again (a new key) keeps the choice of photos.
-               config = CASE WHEN EXCLUDED.type = 'immich'
+               -- Connecting Immich or Nextcloud again (a new key) keeps the
+               -- choice of photos, or of calendars and their people.
+               config = CASE WHEN EXCLUDED.type IN ('immich', 'nextcloud')
                              THEN COALESCE(integrations.config, '{}'::jsonb) || EXCLUDED.config
                              ELSE EXCLUDED.config END,
                status = 'connected',

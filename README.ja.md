@@ -102,7 +102,7 @@ OpenFamily は **Cozi や FamilyWall のようなアプリのセルフホスト�
 | **Tandoor** | 🌿 レシピ、献立 | Django REST API 経由の取り込み（献立: 献立ページの「Tandoor から取り込む」ボタン） |
 | **Home Assistant** | 🏠 買い物 | WebSocket 経由の買い物リスト同期（モダンな `todo` エンティティとレガシー形式） |
 | **Grocy** | 🥦 買い物と在庫 | 買い物リストと在庫の同期 |
-| **Nextcloud** | ☁️ カレンダー | 自動発見と UID 単位の重複排除つき CalDAV 取り込み |
+| **Nextcloud** | ☁️ カレンダー | 自動発見と UID 単位の重複排除つき CalDAV 取り込み。取り込むカレンダーと、その予定の対象メンバーを選べます |
 
 > 🎬 **[Makernix](https://www.youtube.com/@Makernix)** さんに感謝:
 > OpenFamily をセルフホストの家族向けエコシステム（Mealie、Grocy、Home Assistant、Nextcloud）と

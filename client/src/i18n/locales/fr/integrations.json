@@ -129,5 +129,14 @@
     "unreachable": "Immich est injoignable pour le moment.",
     "gone_one": "Un album choisi n'existe plus dans Immich.",
     "gone_other": "{{count}} albums choisis n'existent plus dans Immich."
+  },
+  "nextcloudCalendars": {
+    "title": "Agendas à importer",
+    "hint": "Choisissez les agendas qui arrivent dans OpenFamily, et pour qui sont leurs événements. Les événements déjà importés sans personne les reçoivent à la prochaine synchronisation ; les personnes changées à la main restent.",
+    "for": "Pour",
+    "none": "Ce compte n'a aucun agenda.",
+    "saved": "Enregistré. Appliqué à la prochaine synchronisation.",
+    "error": "Enregistrement impossible. Réessayez.",
+    "unreachable": "Nextcloud est injoignable pour le moment."
   }
 }

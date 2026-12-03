@@ -128,5 +128,14 @@
     "error": "保存失败，请重试。",
     "unreachable": "目前无法连接 Immich。",
     "gone_other": "有 {{count}} 个已选相册在 Immich 中已不存在。"
+  },
+  "nextcloudCalendars": {
+    "title": "要导入的日历",
+    "hint": "选择哪些日历导入 OpenFamily，以及其中的事件属于谁。已导入且未指定成员的事件会在下次同步时获得成员；手动修改过的成员保持不变。",
+    "for": "属于",
+    "none": "此账户没有日历。",
+    "saved": "已保存，下次同步时生效。",
+    "error": "保存失败，请重试。",
+    "unreachable": "目前无法连接 Nextcloud。"
   }
 }

@@ -129,5 +129,14 @@
     "unreachable": "Immich ist gerade nicht erreichbar.",
     "gone_one": "Ein gewähltes Album gibt es in Immich nicht mehr.",
     "gone_other": "{{count}} gewählte Alben gibt es in Immich nicht mehr."
+  },
+  "nextcloudCalendars": {
+    "title": "Zu importierende Kalender",
+    "hint": "Wähle, welche Kalender in OpenFamily kommen und für wen ihre Termine sind. Bereits importierte Termine ohne Person bekommen sie bei der nächsten Synchronisierung; von Hand geänderte Personen bleiben.",
+    "for": "Für",
+    "none": "Dieses Konto hat keinen Kalender.",
+    "saved": "Gespeichert. Gilt ab der nächsten Synchronisierung.",
+    "error": "Speichern nicht möglich. Versuche es erneut.",
+    "unreachable": "Nextcloud ist gerade nicht erreichbar."
   }
 }

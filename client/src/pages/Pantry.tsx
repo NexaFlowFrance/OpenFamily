@@ -4,6 +4,7 @@ import { differenceInCalendarDays, format } from 'date-fns';
 import { Archive, Edit2, Minus, Package, Plus, Refrigerator, ScanBarcode, Search, ShoppingCart, Snowflake, Trash2 } from 'lucide-react';
 import { Button, Card, CardContent, CardHeader, CardTitle, DatePicker, Dialog, Input, Select, useToast } from '../components/ui';
 import BarcodeScanner, { canScanBarcodes } from '../components/app/BarcodeScanner';
+import HomeboxSearch from '../components/app/HomeboxSearch';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { api, ApiError } from '../lib/api';
 import { dateLocale, datePattern } from '../i18n/format';
@@ -59,7 +60,7 @@ const daysLeft = (item: PantryItem): number | null =>
     (item.expires_on ? differenceInCalendarDays(new Date(`${item.expires_on.slice(0, 10)}T00:00:00`), new Date()) : null);
 
 const Pantry: React.FC = () => {
-    const { t } = useTranslation(['pantry', 'common']);
+    const { t } = useTranslation(['pantry', 'integrations', 'common']);
     const { showToast } = useToast();
     const [items, setItems] = useState<PantryItem[]>([]);
     const [loading, setLoading] = useState(true);
@@ -71,6 +72,8 @@ const Pantry: React.FC = () => {
     const [scanning, setScanning] = useState(false);
     const [editing, setEditing] = useState<PantryItem | null>(null);
     const [editForm, setEditForm] = useState<FormState>(EMPTY_FORM);
+    // The family's Homebox, when it has one, holds what is kept outside the pantry.
+    const [homebox, setHomebox] = useState(false);
     // Asked once: the answer does not change while the page is open. The demo
     // has no server to look a barcode up, and its host forbids the camera.
     const scanner = useMemo(() => !import.meta.env.VITE_DEMO && canScanBarcodes(), []);
@@ -88,6 +91,11 @@ const Pantry: React.FC = () => {
     };
 
     useEffect(() => { void load(); }, []);
+    useEffect(() => {
+        api.get<{ success: boolean; data: Array<{ type: string }> }>('/api/integrations')
+            .then((res) => setHomebox(Boolean(res.success && Array.isArray(res.data) && res.data.some((i) => i.type === 'homebox'))))
+            .catch(() => setHomebox(false));
+    }, []);
     useWebSocketUpdates('pantry', () => { void load(); });
 
     const bodyOf = (state: FormState) => ({
@@ -404,6 +412,18 @@ const Pantry: React.FC = () => {
 
             </div>
             </div>
+
+            {homebox && (
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('integrations:homeboxSearch.pantryTitle')}</CardTitle>
+                        <p className="text-caption text-muted-foreground">{t('integrations:homeboxSearch.pantryHint')}</p>
+                    </CardHeader>
+                    <CardContent>
+                        <HomeboxSearch id="pantry-homebox" />
+                    </CardContent>
+                </Card>
+            )}
 
             <Dialog
                 open={Boolean(editing)}

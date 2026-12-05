@@ -146,5 +146,19 @@
     "saved": "Gespeichert. Gilt ab der nächsten Synchronisierung.",
     "error": "Speichern nicht möglich. Versuche es erneut.",
     "unreachable": "Nextcloud ist gerade nicht erreichbar."
+  },
+  "homeboxSearch": {
+    "title": "In Homebox suchen",
+    "hint": "Finden Sie heraus, wo etwas aufbewahrt wird und wie viele noch da sind.",
+    "pantryTitle": "Anderswo im Haus",
+    "pantryHint": "Im Homebox-Inventar suchen: Werkzeug, Ersatzteile, Geräte.",
+    "label": "Homebox durchsuchen",
+    "placeholder": "Z. B. Bohrmaschine, Glühbirnen",
+    "search": "Suchen",
+    "searching": "Suche läuft…",
+    "empty": "Nichts in Homebox passt zu „{{query}}“.",
+    "unreachable": "Homebox ist gerade nicht erreichbar.",
+    "quantity": "Menge: {{value}}",
+    "open": "In Homebox öffnen"
   }
 }

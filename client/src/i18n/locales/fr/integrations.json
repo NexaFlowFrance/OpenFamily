@@ -146,5 +146,19 @@
     "saved": "Enregistré. Appliqué à la prochaine synchronisation.",
     "error": "Enregistrement impossible. Réessayez.",
     "unreachable": "Nextcloud est injoignable pour le moment."
+  },
+  "homeboxSearch": {
+    "title": "Chercher dans Homebox",
+    "hint": "Retrouvez où une chose est rangée, et combien il en reste.",
+    "pantryTitle": "Ailleurs dans la maison",
+    "pantryHint": "Cherchez dans l’inventaire Homebox : outils, pièces de rechange, appareils.",
+    "label": "Chercher dans Homebox",
+    "placeholder": "Ex. perceuse, ampoules",
+    "search": "Chercher",
+    "searching": "Recherche…",
+    "empty": "Rien dans Homebox ne correspond à « {{query}} ».",
+    "unreachable": "Homebox est injoignable pour le moment.",
+    "quantity": "Qté : {{value}}",
+    "open": "Ouvrir dans Homebox"
   }
 }

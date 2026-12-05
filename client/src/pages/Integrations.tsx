@@ -10,6 +10,7 @@ import { cn } from '../lib/utils';
 import { intlLocale } from '../i18n/format';
 import ImmichPhotosPanel from '../components/app/ImmichPhotosPanel';
 import NextcloudCalendarsPanel from '../components/app/NextcloudCalendarsPanel';
+import HomeboxSearch from '../components/app/HomeboxSearch';
 
 // What connects to OpenFamily from the other side: set up in another app or
 // in Settings, not on this page. Listed here so that the page says everything
@@ -357,6 +358,13 @@ const Integrations: React.FC = () => {
                                 </div>
                                 {item.id === 'immich' && <ImmichPhotosPanel />}
                                 {item.id === 'nextcloud' && <NextcloudCalendarsPanel />}
+                                {item.id === 'homebox' && (
+                                    <div className="border-t border-border bg-surface-2/40 px-5 py-4">
+                                        <p className="text-caption font-semibold text-foreground">{t('integrations:homeboxSearch.title')}</p>
+                                        <p className="mt-0.5 mb-3 text-micro text-muted-foreground">{t('integrations:homeboxSearch.hint')}</p>
+                                        <HomeboxSearch id="integrations-homebox" />
+                                    </div>
+                                )}
                                 </div>
                             );
                         })}

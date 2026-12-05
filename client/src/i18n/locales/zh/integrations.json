@@ -145,5 +145,19 @@
     "saved": "已保存，下次同步时生效。",
     "error": "保存失败，请重试。",
     "unreachable": "目前无法连接 Nextcloud。"
+  },
+  "homeboxSearch": {
+    "title": "在 Homebox 中查找",
+    "hint": "查找物品放在哪里，以及还剩多少。",
+    "pantryTitle": "家中其他地方",
+    "pantryHint": "搜索 Homebox 库存：工具、备件、家电。",
+    "label": "搜索 Homebox",
+    "placeholder": "例如：电钻、灯泡",
+    "search": "搜索",
+    "searching": "正在搜索…",
+    "empty": "Homebox 中没有与“{{query}}”匹配的物品。",
+    "unreachable": "目前无法连接 Homebox。",
+    "quantity": "数量：{{value}}",
+    "open": "在 Homebox 中打开"
   }
 }

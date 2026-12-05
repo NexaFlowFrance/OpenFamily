@@ -5,6 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { app, query, registerWithPassword, resetState, startSuite, stopSuite } from './helpers';
 import { syncHomebox, testHomeboxConnection } from '../src/services/integrations/homebox';
 import { encryptCredentials } from '../src/utils/crypto';
+import { issueAccessToken } from '../src/lib/authTokens';
 
 // Homebox maintenance and warranty end dates as calendar appointments, read
 // from a stand-in for Homebox's REST API (/api/v1).
@@ -19,6 +20,10 @@ interface Entity {
     warrantyExpires?: string;
     lifetimeWarranty?: boolean;
     warrantyDetails?: string;
+    description?: string;
+    quantity?: number;
+    location?: string;
+    tags?: string[];
 }
 
 interface Maintenance {
@@ -34,6 +39,7 @@ interface Maintenance {
 let entities: Entity[];
 let maintenance: Maintenance[];
 let failEntity: string | null;
+let failSearch: boolean;
 let paths: string[];
 let homebox: http.Server;
 let baseUrl: string;
@@ -61,11 +67,18 @@ beforeAll(async () => {
         if (url.pathname === '/api/v1/entities') {
             const page = Number(url.searchParams.get('page') ?? 1);
             const pageSize = Number(url.searchParams.get('pageSize') ?? 50);
-            const items = entities.slice((page - 1) * pageSize, page * pageSize).map((entity) => ({
-                id: entity.id, name: entity.name, archived: Boolean(entity.archived),
+            const q = (url.searchParams.get('q') ?? '').toLowerCase();
+            if (q && failSearch) return reply(res, 500, { error: 'boom' });
+            const found = q ? entities.filter((entity) => entity.name.toLowerCase().includes(q)) : entities;
+            const items = found.slice((page - 1) * pageSize, page * pageSize).map((entity) => ({
+                id: entity.id, assetId: '000-001', name: entity.name, description: entity.description ?? '',
+                quantity: entity.quantity ?? 1, insured: false, purchasePrice: 0, soldDate: '',
+                archived: Boolean(entity.archived),
                 entityType: { isLocation: Boolean(entity.isLocation) },
+                location: entity.location ? { id: `loc-${entity.location}`, name: entity.location } : null,
+                tags: (entity.tags ?? []).map((name) => ({ id: `tag-${name}`, name, color: '' })),
             }));
-            return reply(res, 200, { items, page, pageSize, total: entities.length });
+            return reply(res, 200, { items, page, pageSize, total: found.length });
         }
         const one = /^\/api\/v1\/entities\/([^/]+)$/.exec(url.pathname);
         if (one) {
@@ -89,6 +102,7 @@ beforeEach(async () => {
     await resetState();
     paths = [];
     failEntity = null;
+    failSearch = false;
     entities = [
         { id: 'drill', name: 'Drill', warrantyExpires: '2099-04-30', warrantyDetails: 'Receipt in the drawer' },
         { id: 'kettle', name: 'Kettle', warrantyExpires: '2001-01-01' },
@@ -224,5 +238,104 @@ describe('disconnecting Homebox', () => {
         const response = await request(app).delete(`/api/integrations/${created.rows[0].id}`).set('Authorization', `Bearer ${token}`);
         expect(response.status).toBe(200);
         expect(await calendar()).toEqual([]);
+    });
+});
+
+
+describe('searching Homebox', () => {
+    const connect = (url = baseUrl, key = KEY) => query(
+        `INSERT INTO integrations (family_id, type, display_name, base_url, encrypted_credentials, config, status)
+         VALUES ($1, 'homebox', 'Homebox', $2, $3, '{}'::jsonb, 'connected')`,
+        [userId, url, encryptCredentials({ apiKey: key })]
+    );
+    const search = (q: string | null, as = token) => {
+        const req = request(app).get(`/api/integrations/homebox/search${q === null ? '' : `?q=${encodeURIComponent(q)}`}`);
+        return as ? req.set('Authorization', `Bearer ${as}`) : req;
+    };
+
+    beforeEach(() => {
+        entities = [
+            { id: 'drill', name: 'Cordless drill', description: '  18 V, two batteries ', quantity: 2, location: 'Garage', tags: ['Tools', 'Power'] },
+            { id: 'bits', name: 'Drill bits', quantity: 1 },
+            { id: 'old-drill', name: 'Old drill', archived: true },
+            { id: 'drill-shelf', name: 'Drill shelf', isLocation: true },
+            { id: 'kettle', name: 'Kettle', location: 'Kitchen' },
+        ];
+    });
+
+    it('answers the matching items, trimmed, with a link into Homebox', async () => {
+        await connect();
+        const response = await search('  drill ');
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual({
+            success: true,
+            data: [
+                {
+                    id: 'drill', name: 'Cordless drill', description: '18 V, two batteries', quantity: 2,
+                    location: 'Garage', tags: ['Tools', 'Power'], url: `${baseUrl}/item/drill`,
+                },
+                { id: 'bits', name: 'Drill bits', description: '', quantity: 1, location: null, tags: [], url: `${baseUrl}/item/bits` },
+            ],
+        });
+        // Asked once, with the words as typed (trimmed) and a page of 20.
+        expect(paths).toEqual(['/api/v1/entities?q=drill&pageSize=20']);
+        expect(JSON.stringify(response.body)).not.toContain(KEY);
+    });
+
+    it('passes the words on encoded', async () => {
+        await connect();
+        await search('saw & glue?');
+        expect(paths).toEqual(['/api/v1/entities?q=saw%20%26%20glue%3F&pageSize=20']);
+    });
+
+    it('is open to every member of the family, children too', async () => {
+        await connect();
+        const created = await query(
+            `INSERT INTO users (email, name, role, family_owner_id) VALUES ('child@example.org', 'Mia', 'enfant', $1)
+             RETURNING id, family_owner_id, token_version`,
+            [userId]
+        );
+        const child = issueAccessToken(created.rows[0]);
+        const response = await search('kettle', child);
+        expect(response.status).toBe(200);
+        expect(response.body.data.map((item: { id: string }) => item.id)).toEqual(['kettle']);
+    });
+
+    it('wants words to look for', async () => {
+        await connect();
+        for (const q of [null, '', '   ', 'x'.repeat(101)]) {
+            expect((await search(q)).status, String(q)).toBe(400);
+        }
+        expect((await search('x'.repeat(100))).status).toBe(200);
+        expect(paths.filter((path) => path.startsWith('/api/v1/entities'))).toHaveLength(1);
+    });
+
+    it('says when the family has no Homebox', async () => {
+        const response = await search('drill');
+        expect(response.status).toBe(404);
+        expect(paths).toEqual([]);
+    });
+
+    it('refuses an address it may not call', async () => {
+        await connect('ftp://homebox.example.org');
+        expect((await search('drill')).status).toBe(400);
+    });
+
+    it('says when Homebox fails or refuses the key', async () => {
+        await connect();
+        failSearch = true;
+        const failing = await search('drill');
+        expect(failing.status).toBe(502);
+        expect(failing.body).toEqual({ success: false, error: 'Homebox indisponible' });
+
+        failSearch = false;
+        await query("UPDATE integrations SET encrypted_credentials = $2 WHERE family_id = $1", [userId, encryptCredentials({ apiKey: 'wrong' })]);
+        expect((await search('drill')).status).toBe(502);
+    });
+
+    it('needs a signed-in account', async () => {
+        await connect();
+        expect((await search('drill', '')).status).toBe(401);
+        expect(paths).toEqual([]);
     });
 });

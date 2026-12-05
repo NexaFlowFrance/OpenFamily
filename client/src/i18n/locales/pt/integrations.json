@@ -146,5 +146,19 @@
     "saved": "Salvo. Vale a partir da próxima sincronização.",
     "error": "Não foi possível salvar. Tente de novo.",
     "unreachable": "Não é possível acessar o Nextcloud no momento."
+  },
+  "homeboxSearch": {
+    "title": "Procurar no Homebox",
+    "hint": "Veja onde algo está guardado e quantos há.",
+    "pantryTitle": "Noutros sítios da casa",
+    "pantryHint": "Pesquise no inventário do Homebox: ferramentas, peças de substituição, eletrodomésticos.",
+    "label": "Pesquisar no Homebox",
+    "placeholder": "Ex.: berbequim, lâmpadas",
+    "search": "Pesquisar",
+    "searching": "A pesquisar…",
+    "empty": "Nada no Homebox corresponde a “{{query}}”.",
+    "unreachable": "Não é possível contactar o Homebox neste momento.",
+    "quantity": "Qtd.: {{value}}",
+    "open": "Abrir no Homebox"
   }
 }

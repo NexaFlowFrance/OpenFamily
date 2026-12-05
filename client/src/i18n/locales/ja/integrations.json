@@ -145,5 +145,19 @@
     "saved": "保存しました。次回の同期から反映されます。",
     "error": "保存できませんでした。もう一度お試しください。",
     "unreachable": "現在 Nextcloud に接続できません。"
+  },
+  "homeboxSearch": {
+    "title": "Homebox で探す",
+    "hint": "物のしまい場所と残りの数を調べます。",
+    "pantryTitle": "家のほかの場所",
+    "pantryHint": "Homebox の在庫を検索：工具、交換部品、家電。",
+    "label": "Homebox を検索",
+    "placeholder": "例：ドリル、電球",
+    "search": "検索",
+    "searching": "検索中…",
+    "empty": "「{{query}}」に一致するものは Homebox にありません。",
+    "unreachable": "現在 Homebox に接続できません。",
+    "quantity": "数量：{{value}}",
+    "open": "Homebox で開く"
   }
 }

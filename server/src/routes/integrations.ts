@@ -9,7 +9,7 @@ import {
     testHomeAssistantConnection, syncHomeAssistant, parseTodoEntityIds, MAX_TODO_ENTITIES, TOO_MANY_TODO_ENTITIES,
 } from '../services/integrations/homeassistant';
 import { testGrocyConnection, syncGrocy } from '../services/integrations/grocy';
-import { testHomeboxConnection, syncHomebox, removeHomeboxEvents } from '../services/integrations/homebox';
+import { testHomeboxConnection, syncHomebox, removeHomeboxEvents, searchHomeboxItems } from '../services/integrations/homebox';
 import {
     testNextcloudConnection, syncNextcloud, listNextcloudCalendars, nextcloudCalendarSettings, parseNextcloudCalendarSettings,
 } from '../services/integrations/nextcloud';
@@ -61,6 +61,36 @@ router.get('/immich/photo', async (req: AuthRequest, res) => {
             return res.status(400).json({ success: false, error: e.message });
         }
         res.status(502).json({ success: false, error: 'Immich indisponible' });
+    }
+});
+
+// GET /api/integrations/homebox/search?q=drill - items of the family's Homebox
+// that match, for any member of the family (the key never reaches the browser).
+const MAX_HOMEBOX_QUERY = 100;
+router.get('/homebox/search', async (req: AuthRequest, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (!q || q.length > MAX_HOMEBOX_QUERY) {
+        return res.status(400).json({ success: false, error: `q (1 a ${MAX_HOMEBOX_QUERY} caracteres) est requis` });
+    }
+    try {
+        const result = await query(
+            `SELECT base_url, encrypted_credentials FROM integrations
+             WHERE family_id = $1 AND type = 'homebox'`,
+            [req.userId]
+        );
+        const integ = result.rows[0] as { base_url: string; encrypted_credentials: string | null } | undefined;
+        if (!integ || !integ.encrypted_credentials) {
+            return res.status(404).json({ success: false, error: 'Aucune integration Homebox configuree' });
+        }
+        await assertSafeIntegrationUrl(integ.base_url);
+        const apiKey = decryptCredentials(integ.encrypted_credentials).apiKey ?? '';
+        const items = await searchHomeboxItems(integ.base_url, apiKey, q);
+        res.json({ success: true, data: items });
+    } catch (e) {
+        if (e instanceof UnsafeUrlError) {
+            return res.status(400).json({ success: false, error: e.message });
+        }
+        res.status(502).json({ success: false, error: 'Homebox indisponible' });
     }
 });
 

@@ -146,5 +146,19 @@
     "saved": "Saved. It applies at the next sync.",
     "error": "Could not be saved. Try again.",
     "unreachable": "Nextcloud cannot be reached right now."
+  },
+  "homeboxSearch": {
+    "title": "Find in Homebox",
+    "hint": "Look up where something is kept, and how many there are.",
+    "pantryTitle": "Elsewhere in the house",
+    "pantryHint": "Search the Homebox inventory: tools, spare parts, appliances.",
+    "label": "Search Homebox",
+    "placeholder": "E.g. drill, light bulbs",
+    "search": "Search",
+    "searching": "Searching…",
+    "empty": "Nothing in Homebox matches “{{query}}”.",
+    "unreachable": "Homebox cannot be reached right now.",
+    "quantity": "Qty: {{value}}",
+    "open": "Open in Homebox"
   }
 }

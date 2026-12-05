@@ -148,6 +148,46 @@ export async function testHomeboxConnection(baseUrl: string, apiKey: string): Pr
     }
 }
 
+/** One item found by a search, as the browser gets it: no key, a link into Homebox. */
+export interface HomeboxSearchResult {
+    id: string;
+    name: string;
+    description: string;
+    quantity: number | null;
+    location: string | null;
+    tags: string[];
+    url: string;
+}
+
+/** How many items a search answers at most. */
+export const HOMEBOX_SEARCH_SIZE = 20;
+
+interface HomeboxSearchEntity extends HomeboxEntitySummary {
+    description?: string;
+    quantity?: number;
+    location?: { name?: string } | null;
+    tags?: Array<{ name?: string }> | null;
+}
+
+/** Items of the inventory that match `q` (Homebox does the matching), without archived ones and locations. */
+export async function searchHomeboxItems(baseUrl: string, apiKey: string, q: string): Promise<HomeboxSearchResult[]> {
+    const result = await homeboxFetch(baseUrl, apiKey, `/entities?q=${encodeURIComponent(q)}&pageSize=${HOMEBOX_SEARCH_SIZE}`) as {
+        items?: HomeboxSearchEntity[];
+    };
+    const items = Array.isArray(result.items) ? result.items : [];
+    return items
+        .filter((entity) => !entity.archived && !entity.entityType?.isLocation)
+        .map((entity) => ({
+            id: entity.id,
+            name: entity.name,
+            description: entity.description?.trim() ?? '',
+            quantity: typeof entity.quantity === 'number' ? entity.quantity : null,
+            location: entity.location?.name || null,
+            tags: Array.isArray(entity.tags) ? entity.tags.map((tag) => tag.name).filter((name): name is string => Boolean(name)) : [],
+            url: itemLink(baseUrl, entity.id),
+        }));
+}
+
 /** Every item of the inventory (not the locations), page after page, up to MAX_HOMEBOX_ITEMS. */
 const listItems = async (baseUrl: string, apiKey: string): Promise<HomeboxEntitySummary[]> => {
     const items: HomeboxEntitySummary[] = [];

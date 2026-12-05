@@ -146,5 +146,19 @@
     "saved": "Desat. S'aplica a la propera sincronització.",
     "error": "No s'ha pogut desar. Torna-ho a provar.",
     "unreachable": "Ara mateix no es pot accedir a Nextcloud."
+  },
+  "homeboxSearch": {
+    "title": "Cercar a Homebox",
+    "hint": "Trobeu on es guarda una cosa i quantes en queden.",
+    "pantryTitle": "En altres llocs de la casa",
+    "pantryHint": "Cerqueu a l’inventari de Homebox: eines, recanvis, electrodomèstics.",
+    "label": "Cercar a Homebox",
+    "placeholder": "P. ex.: trepant, bombetes",
+    "search": "Cerca",
+    "searching": "Cercant…",
+    "empty": "Res a Homebox coincideix amb «{{query}}».",
+    "unreachable": "Ara mateix no es pot contactar amb Homebox.",
+    "quantity": "Quant.: {{value}}",
+    "open": "Obre a Homebox"
   }
 }

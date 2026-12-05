@@ -64,6 +64,14 @@
       "keyLabel": "APIキー",
       "keyPlaceholder": "Grocy > Manage > API keys から取得"
     },
+    "homebox": {
+      "tagline": "家財の管理",
+      "description": "Homebox のメンテナンス予定と保証終了日をカレンダーに追加します。",
+      "urlLabel": "インスタンス URL",
+      "urlPlaceholder": "https://homebox.mydomain.com",
+      "keyLabel": "APIキー",
+      "keyPlaceholder": "Homebox で作成した APIキー"
+    },
     "nextcloud": {
       "tagline": "パーソナルクラウド",
       "description": "Nextcloud カレンダーのイベントを予定に取り込みます。",

@@ -64,6 +64,14 @@
       "keyLabel": "API-Schlüssel",
       "keyPlaceholder": "Aus Grocy > Verwalten > API-Schlüssel"
     },
+    "homebox": {
+      "tagline": "Haushaltsinventar",
+      "description": "Übernimm Wartungstermine und Garantieenden aus Homebox in deinen Kalender.",
+      "urlLabel": "Instanz-URL",
+      "urlPlaceholder": "https://homebox.meinedomain.de",
+      "keyLabel": "API-Schlüssel",
+      "keyPlaceholder": "Ein in Homebox erstellter API-Schlüssel"
+    },
     "nextcloud": {
       "tagline": "Persönliche Cloud",
       "description": "Importiere die Termine aus deinem Nextcloud-Kalender in deine Termine.",

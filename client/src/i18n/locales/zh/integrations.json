@@ -64,6 +64,14 @@
       "keyLabel": "API 密钥",
       "keyPlaceholder": "在 Grocy > 管理 > API 密钥中获取"
     },
+    "homebox": {
+      "tagline": "家庭物品清单",
+      "description": "把 Homebox 中的维护计划和保修到期日放进日历。",
+      "urlLabel": "实例 URL",
+      "urlPlaceholder": "https://homebox.mydomain.com",
+      "keyLabel": "API 密钥",
+      "keyPlaceholder": "在 Homebox 中创建的 API 密钥"
+    },
     "nextcloud": {
       "tagline": "个人云",
       "description": "将 Nextcloud 日历事件导入你的日程。",

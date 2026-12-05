@@ -64,6 +64,14 @@
       "keyLabel": "API key",
       "keyPlaceholder": "From Grocy > Manage > API keys"
     },
+    "homebox": {
+      "tagline": "Home inventory",
+      "description": "Put Homebox maintenance and warranty end dates in your calendar.",
+      "urlLabel": "Instance URL",
+      "urlPlaceholder": "https://homebox.mydomain.com",
+      "keyLabel": "API key",
+      "keyPlaceholder": "An API key created in Homebox"
+    },
     "nextcloud": {
       "tagline": "Personal cloud",
       "description": "Import your Nextcloud calendar events into your appointments.",

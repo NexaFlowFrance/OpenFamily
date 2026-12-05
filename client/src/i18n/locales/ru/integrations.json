@@ -64,6 +64,14 @@
       "keyLabel": "API-ключ",
       "keyPlaceholder": "Grocy > Управление > API-ключи"
     },
+    "homebox": {
+      "tagline": "Домашний инвентарь",
+      "description": "Добавляйте в календарь обслуживание и окончание гарантий из Homebox.",
+      "urlLabel": "Адрес экземпляра",
+      "urlPlaceholder": "https://homebox.mydomain.com",
+      "keyLabel": "API-ключ",
+      "keyPlaceholder": "API-ключ, созданный в Homebox"
+    },
     "nextcloud": {
       "tagline": "Персональное облако",
       "description": "Импортируйте события календаря Nextcloud в семейный календарь.",

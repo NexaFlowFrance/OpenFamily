@@ -64,6 +64,14 @@
       "keyLabel": "Clé API",
       "keyPlaceholder": "Depuis Grocy > Gestion > Clés API"
     },
+    "homebox": {
+      "tagline": "Inventaire de la maison",
+      "description": "Ajoutez à votre calendrier l'entretien prévu et les fins de garantie de Homebox.",
+      "urlLabel": "URL de l'instance",
+      "urlPlaceholder": "https://homebox.mondomaine.com",
+      "keyLabel": "Clé API",
+      "keyPlaceholder": "Une clé API créée dans Homebox"
+    },
     "nextcloud": {
       "tagline": "Cloud personnel",
       "description": "Importez vos événements de calendrier Nextcloud dans vos rendez-vous.",

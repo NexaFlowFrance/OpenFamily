@@ -4,7 +4,7 @@ import { api } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
-import { CheckCircle2, AlertCircle, RefreshCw, Unplug, Plug, X, Clock, CalendarDays, ExternalLink, House, KeyRound, MonitorSmartphone, Sparkles, Webhook, ChevronRight } from 'lucide-react';
+import { CheckCircle2, AlertCircle, RefreshCw, Unplug, Plug, X, Clock, CalendarDays, ExternalLink, House, KeyRound, MonitorSmartphone, Sparkles, Webhook, ChevronRight, Package } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../lib/utils';
 import { intlLocale } from '../i18n/format';
@@ -65,6 +65,8 @@ function BrandIcon({ id, size = 20 }: { id: string; size?: number }) {
             />
         );
     }
+    // Homebox has no Simple Icons entry: a plain box stands in.
+    if (id === 'homebox') return <Package size={size} color="#5B7F67" aria-hidden="true" style={{ flexShrink: 0 }} />;
     const icon = BRAND_SVG[id];
     if (!icon) return null;
     return (
@@ -148,6 +150,17 @@ const Integrations: React.FC = () => {
             fields: [
                 { key: 'base_url', label: t('integrations:catalog.grocy.urlLabel'), placeholder: t('integrations:catalog.grocy.urlPlaceholder'), type: 'url' },
                 { key: 'apiKey', label: t('integrations:catalog.grocy.keyLabel'), placeholder: t('integrations:catalog.grocy.keyPlaceholder'), type: 'password' },
+            ],
+        },
+        {
+            id: 'homebox',
+            name: 'Homebox',
+            tagline: t('integrations:catalog.homebox.tagline'),
+            description: t('integrations:catalog.homebox.description'),
+            syncs: [t('integrations:syncs.appointments')],
+            fields: [
+                { key: 'base_url', label: t('integrations:catalog.homebox.urlLabel'), placeholder: t('integrations:catalog.homebox.urlPlaceholder'), type: 'url' },
+                { key: 'apiKey', label: t('integrations:catalog.homebox.keyLabel'), placeholder: t('integrations:catalog.homebox.keyPlaceholder'), type: 'password' },
             ],
         },
         {

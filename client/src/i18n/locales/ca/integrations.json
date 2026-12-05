@@ -64,6 +64,14 @@
       "keyLabel": "Clau de l'API",
       "keyPlaceholder": "de Grocy > gestionar > API keys"
     },
+    "homebox": {
+      "tagline": "Inventari de la llar",
+      "description": "Porta al calendari el manteniment i les fins de garantia de Homebox.",
+      "urlLabel": "URL de la instància",
+      "urlPlaceholder": "https://homebox.elmeudomini.com",
+      "keyLabel": "Clau de l'API",
+      "keyPlaceholder": "Una clau API creada a Homebox"
+    },
     "nextcloud": {
       "tagline": "Núvol personal",
       "description": "Importa els esdeveniments del calendari de Nextcloud a les teves cites.",

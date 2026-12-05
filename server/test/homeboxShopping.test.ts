@@ -19,6 +19,7 @@ interface Received {
 
 let received: Received[];
 let failCreate: boolean;
+let createDelayMs: number;
 let homebox: http.Server;
 let baseUrl: string;
 let userId: string;
@@ -39,7 +40,8 @@ beforeAll(async () => {
             if (req.headers.authorization !== `Bearer ${KEY}`) return reply(401, { error: 'unauthorized' });
             if (req.method === 'POST' && req.url === '/api/v1/entities') {
                 if (failCreate) return reply(500, { error: 'boom' });
-                return reply(201, { id: `entity-${received.length}`, name: body.name, quantity: body.quantity ?? 1 });
+                const answer = () => reply(201, { id: `entity-${received.length}`, name: body.name, quantity: body.quantity ?? 1 });
+                return createDelayMs ? void setTimeout(answer, createDelayMs) : answer();
             }
             return reply(404, { error: 'not found' });
         });
@@ -75,6 +77,7 @@ beforeEach(async () => {
     await resetState();
     received = [];
     failCreate = false;
+    createDelayMs = 0;
     const registered = await registerWithPassword('parent@example.org');
     userId = registered.user.id;
     token = registered.token;
@@ -100,11 +103,23 @@ describe('adding a bought item to Homebox', () => {
         expect(listed.body.data[0].homebox_entity_id).toBe('entity-1');
     });
 
-    it('leaves the quantity to Homebox when it has a unit, and sends no notes as empty', async () => {
+    it('writes an amount that is not a count into the description, and Homebox counts one', async () => {
         await connect(userId);
-        const id = await addItem(userId, { name: 'Flour', quantity: 500, unit: 'g' });
+        const flour = await addItem(userId, { name: 'Flour', quantity: 500, unit: 'g', notes: 'Type 55' });
+        const milk = await addItem(userId, { name: 'Milk', quantity: 1.5 });
+        expect((await send(flour)).status).toBe(200);
+        expect((await send(milk)).status).toBe(200);
+        expect(received.map((entry) => entry.body)).toEqual([
+            { name: 'Flour', description: '500 g\n\nType 55' },
+            { name: 'Milk', description: '1.5' },
+        ]);
+    });
+
+    it('sends no quantity and an empty description when the item has neither', async () => {
+        await connect(userId);
+        const id = await addItem(userId, { name: 'Soap' });
         expect((await send(id)).status).toBe(200);
-        expect(received[0].body).toEqual({ name: 'Flour', description: '' });
+        expect(received[0].body).toEqual({ name: 'Soap', description: '' });
     });
 
     it('refuses an item not bought yet', async () => {
@@ -121,6 +136,16 @@ describe('adding a bought item to Homebox', () => {
         expect((await send(id)).status).toBe(409);
         expect(received).toHaveLength(1);
         expect(await storedId(id)).toBe('entity-1');
+    });
+
+    it('creates one Homebox item when two clicks arrive at once', async () => {
+        await connect(userId);
+        const id = await addItem(userId);
+        createDelayMs = 200;
+        const statuses = (await Promise.all([send(id), send(id)])).map((response) => response.status).sort();
+        expect(statuses).toEqual([200, 409]);
+        expect(received.filter((entry) => entry.method === 'POST')).toHaveLength(1);
+        expect(await storedId(id)).toMatch(/^entity-/);
     });
 
     it('does not reach the item of another family', async () => {

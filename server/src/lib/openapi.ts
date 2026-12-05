@@ -148,6 +148,21 @@ export const buildOpenApiDocument = (): Record<string, unknown> => ({
             },
         },
         ...prefixed('/api/shopping', collection('Shopping', 'an item', 'items', 'ShoppingItem', 'ShoppingItemInput')),
+        '/api/shopping/{id}/homebox': {
+            post: {
+                summary: 'Add a bought item to Homebox',
+                tags: ['Shopping'],
+                description: 'Creates the item in the family\'s Homebox inventory (name, notes, and the quantity when it has no unit) and keeps its id. Only a checked item, and only once.',
+                parameters: [idParam],
+                responses: {
+                    200: ok('The item, with `homebox_entity_id` and `homebox_url`, its page in Homebox.', ref('ShoppingItem')),
+                    400: { description: 'The address of Homebox is not allowed.' },
+                    ...errors(401, 403, 404),
+                    409: { description: 'The item is not checked, or is already in Homebox.' },
+                    502: { description: 'Homebox could not be reached, or refused the item. Nothing is stored.' },
+                },
+            },
+        },
         '/api/shopping/checked/clear': {
             delete: {
                 summary: 'Remove every checked item',
@@ -313,6 +328,7 @@ export const buildOpenApiDocument = (): Record<string, unknown> => ({
                     price: nullable('string'),
                     notes: nullable('string'),
                     is_checked: { type: 'boolean' },
+                    homebox_entity_id: nullable('string', { description: 'The Homebox item it was added as (POST /api/shopping/{id}/homebox).' }),
                     created_at: { type: 'string', format: 'date-time' },
                 },
             },

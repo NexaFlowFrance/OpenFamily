@@ -78,7 +78,8 @@
     "applyTemplateFailed": "No se puede aplicar esta plantilla.",
     "selectTemplateDelete": "Selecciona una plantilla para eliminarla.",
     "deleteTemplateFailed": "No se puede eliminar esta plantilla.",
-    "updateFailed": "No se pudo actualizar el artículo"
+    "updateFailed": "No se pudo actualizar el artículo",
+    "homeboxFailed": "No se pudo añadir este artículo a Homebox."
   },
   "catalog": {
     "bread": "Pan",
@@ -136,5 +137,9 @@
     "increase": "Aumentar",
     "unset": "Definir una cantidad",
     "done": "Hecho"
+  },
+  "homebox": {
+    "add": "Añadir a Homebox",
+    "open": "En Homebox"
   }
 }

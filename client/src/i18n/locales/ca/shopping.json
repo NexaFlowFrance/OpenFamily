@@ -78,7 +78,8 @@
     "applyTemplateFailed": "No s'ha pogut aplicar aquesta plantilla.",
     "selectTemplateDelete": "Selecciona una plantilla per suprimir.",
     "deleteTemplateFailed": "No s'ha pogut suprimir aquesta plantilla.",
-    "updateFailed": "no s’ha pogut actualitzar el element"
+    "updateFailed": "no s’ha pogut actualitzar el element",
+    "homeboxFailed": "No s'ha pogut afegir aquest element a Homebox."
   },
   "catalog": {
     "bread": "Pa",
@@ -136,5 +137,9 @@
     "increase": "Augmenta",
     "unset": "Defineix una quantitat",
     "done": "Fet"
+  },
+  "homebox": {
+    "add": "Afegeix a Homebox",
+    "open": "A Homebox"
   }
 }

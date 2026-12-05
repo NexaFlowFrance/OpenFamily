@@ -78,7 +78,8 @@
     "applyTemplateFailed": "Impossible d'appliquer ce template.",
     "selectTemplateDelete": "Sélectionnez un template à supprimer.",
     "deleteTemplateFailed": "Impossible de supprimer ce template.",
-    "updateFailed": "Impossible de mettre à jour l'article"
+    "updateFailed": "Impossible de mettre à jour l'article",
+    "homeboxFailed": "Impossible d'ajouter cet article à Homebox."
   },
   "catalog": {
     "bread": "Pain",
@@ -136,5 +137,9 @@
     "increase": "Augmenter",
     "unset": "Ajouter une quantité",
     "done": "Terminé"
+  },
+  "homebox": {
+    "add": "Ajouter à Homebox",
+    "open": "Dans Homebox"
   }
 }

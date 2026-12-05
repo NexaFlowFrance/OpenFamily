@@ -78,7 +78,8 @@
     "applyTemplateFailed": "このテンプレートを適用できませんでした。",
     "selectTemplateDelete": "削除するテンプレートを選んでください。",
     "deleteTemplateFailed": "このテンプレートを削除できませんでした。",
-    "updateFailed": "アイテムを更新できませんでした"
+    "updateFailed": "アイテムを更新できませんでした",
+    "homeboxFailed": "このアイテムを Homebox に追加できませんでした。"
   },
   "catalog": {
     "bread": "パン",
@@ -136,5 +137,9 @@
     "increase": "増やす",
     "unset": "数量を設定",
     "done": "完了"
+  },
+  "homebox": {
+    "add": "Homebox に追加",
+    "open": "Homebox で表示"
   }
 }

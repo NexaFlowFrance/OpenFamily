@@ -78,7 +78,8 @@
     "applyTemplateFailed": "无法应用此模板。",
     "selectTemplateDelete": "请选择要删除的模板。",
     "deleteTemplateFailed": "无法删除此模板。",
-    "updateFailed": "无法更新该商品"
+    "updateFailed": "无法更新该商品",
+    "homeboxFailed": "无法将此项目添加到 Homebox。"
   },
   "catalog": {
     "bread": "面包",
@@ -136,5 +137,9 @@
     "increase": "增加",
     "unset": "设置数量",
     "done": "完成"
+  },
+  "homebox": {
+    "add": "添加到 Homebox",
+    "open": "在 Homebox 中"
   }
 }

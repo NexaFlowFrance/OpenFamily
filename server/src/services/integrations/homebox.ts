@@ -87,16 +87,51 @@ const dayOf = (value: unknown): string | null => {
     return DAY.test(day) && day > '0001-01-01' ? day : null;
 };
 
-const homeboxFetch = async (baseUrl: string, apiKey: string, path: string): Promise<unknown> => {
+/** A GET, or with `send` a write of that JSON body. */
+const homeboxFetch = async (
+    baseUrl: string,
+    apiKey: string,
+    path: string,
+    send?: { method: 'POST'; body: unknown }
+): Promise<unknown> => {
+    const headers: Record<string, string> = { Accept: 'application/json' };
+    if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+    if (send) headers['Content-Type'] = 'application/json';
     const resp = await safeFetch(`${baseUrl}/api/v1${path}`, {
-        headers: apiKey ? { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' } : { Accept: 'application/json' },
+        method: send?.method ?? 'GET',
+        body: send ? JSON.stringify(send.body) : undefined,
+        headers,
         timeoutMs: HOMEBOX_TIMEOUT_MS,
     });
     if (!resp.ok) throw new Error(`Homebox API error: ${resp.status}`);
     return resp.json();
 };
 
-const itemLink = (baseUrl: string, id: string): string => `${baseUrl}/item/${id}`;
+export const itemLink = (baseUrl: string, id: string): string => `${baseUrl}/item/${id}`;
+
+/** Homebox refuses a name over 255 characters and a description over 1000. */
+const MAX_NAME = 255;
+const MAX_DESCRIPTION = 1000;
+
+/**
+ * Adds an item to the inventory, with no location: Homebox does not need one,
+ * and the family puts it away there. Answers its id and its page.
+ */
+export async function createHomeboxItem(
+    baseUrl: string,
+    apiKey: string,
+    item: { name: string; description?: string | null; quantity?: number | null }
+): Promise<{ id: string; url: string }> {
+    const body: Record<string, unknown> = {
+        name: item.name.slice(0, MAX_NAME),
+        description: (item.description ?? '').slice(0, MAX_DESCRIPTION),
+    };
+    // Left out, Homebox counts one.
+    if (item.quantity && item.quantity > 0) body.quantity = item.quantity;
+    const created = await homeboxFetch(baseUrl, apiKey, '/entities', { method: 'POST', body }) as { id?: unknown };
+    if (typeof created?.id !== 'string' || !created.id) throw new Error('Homebox API error: no id');
+    return { id: created.id, url: itemLink(baseUrl, created.id) };
+}
 
 export async function testHomeboxConnection(baseUrl: string, apiKey: string): Promise<{ success: boolean; message: string }> {
     if (!apiKey) return { success: false, message: 'Cle API manquante' };

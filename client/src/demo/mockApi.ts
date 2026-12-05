@@ -394,6 +394,10 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         for (const it of items) create('shopping', { is_checked: false, ...it });
         return ok({});
     }
+    if (seg[1] === 'shopping' && seg[3] === 'homebox' && method === 'POST') {
+        const added = update('shopping', seg[2], { homebox_entity_id: `demo-${seg[2]}` });
+        return ok(added ? { ...added, homebox_url: '#' } : null);
+    }
     if (seg[1] === 'shopping' && seg[2] === 'templates' && method === 'DELETE') { remove('shoppingTemplates', seg[3]); return ok({}); }
     if (seg[1] === 'shopping' && seg.length === 3) {
         if (method === 'PUT') return ok(update('shopping', seg[2], body));

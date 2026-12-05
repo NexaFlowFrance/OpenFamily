@@ -67,7 +67,7 @@ const IMPORT_COLUMNS: Record<string, ReadonlySet<string>> = {
     ]),
     shopping_items: new Set([
         'id', 'name', 'category', 'quantity', 'unit', 'price', 'is_checked',
-        'notes', 'created_at', 'updated_at',
+        'notes', 'homebox_entity_id', 'created_at', 'updated_at',
     ]),
     shopping_list_templates: new Set([
         'id', 'name', 'items', 'created_at', 'updated_at',

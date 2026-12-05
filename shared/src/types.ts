@@ -48,6 +48,8 @@ export interface ShoppingItem extends BaseEntity {
     price?: number;
     is_checked: boolean;
     notes?: string;
+    /** The Homebox item it was added as, once bought. */
+    homebox_entity_id?: string | null;
 }
 
 // Shopping List Template

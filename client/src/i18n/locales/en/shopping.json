@@ -78,7 +78,8 @@
     "applyTemplateFailed": "Unable to apply this template.",
     "selectTemplateDelete": "Select a template to delete.",
     "deleteTemplateFailed": "Unable to delete this template.",
-    "updateFailed": "Could not update the item"
+    "updateFailed": "Could not update the item",
+    "homeboxFailed": "Unable to add this item to Homebox."
   },
   "catalog": {
     "bread": "Bread",
@@ -136,5 +137,9 @@
     "increase": "Increase",
     "unset": "Set a quantity",
     "done": "Done"
+  },
+  "homebox": {
+    "add": "Add to Homebox",
+    "open": "In Homebox"
   }
 }

@@ -149,15 +149,15 @@
   },
   "homeboxSearch": {
     "title": "Cercar a Homebox",
-    "hint": "Trobeu on es guarda una cosa i quantes en queden.",
+    "hint": "Troba on es guarda una cosa i quantes en queden.",
     "pantryTitle": "En altres llocs de la casa",
-    "pantryHint": "Cerqueu a l’inventari de Homebox: eines, recanvis, electrodomèstics.",
+    "pantryHint": "Cerca a l’inventari de Homebox: eines, recanvis, electrodomèstics.",
     "label": "Cercar a Homebox",
     "placeholder": "P. ex.: trepant, bombetes",
     "search": "Cerca",
     "searching": "Cercant…",
     "empty": "Res a Homebox coincideix amb «{{query}}».",
-    "unreachable": "Ara mateix no es pot contactar amb Homebox.",
+    "unreachable": "Ara mateix no es pot accedir a Homebox.",
     "quantity": "Quant.: {{value}}",
     "open": "Obre a Homebox"
   }

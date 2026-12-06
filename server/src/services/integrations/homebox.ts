@@ -165,7 +165,8 @@ export const HOMEBOX_SEARCH_SIZE = 20;
 interface HomeboxSearchEntity extends HomeboxEntitySummary {
     description?: string;
     quantity?: number;
-    location?: { name?: string } | null;
+    /** What holds it: a location, or the item it is kept in. A list answers this, not `location`. */
+    parent?: { name?: string } | null;
     tags?: Array<{ name?: string }> | null;
 }
 
@@ -182,7 +183,7 @@ export async function searchHomeboxItems(baseUrl: string, apiKey: string, q: str
             name: entity.name,
             description: entity.description?.trim() ?? '',
             quantity: typeof entity.quantity === 'number' ? entity.quantity : null,
-            location: entity.location?.name || null,
+            location: entity.parent?.name || null,
             tags: Array.isArray(entity.tags) ? entity.tags.map((tag) => tag.name).filter((name): name is string => Boolean(name)) : [],
             url: itemLink(baseUrl, entity.id),
         }));

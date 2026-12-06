@@ -768,10 +768,14 @@ const ShoppingList: React.FC = () => {
                                                     href={`${homeboxBase}/item/${item.homebox_entity_id}`}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
+                                                    title={t('shopping:homebox.open')}
+                                                    aria-label={t('shopping:homebox.open')}
                                                     className="flex min-h-8 flex-shrink-0 items-center gap-1 text-micro text-primary hover:underline"
                                                 >
                                                     <ExternalLink className="h-3.5 w-3.5" />
-                                                    {t('shopping:homebox.open')}
+                                                    {/* A phone has no room for the sentence next to the name. */}
+                                                    <span className="sm:hidden">Homebox</span>
+                                                    <span className="hidden sm:inline">{t('shopping:homebox.open')}</span>
                                                 </a>
                                             ) : homeboxBase ? (
                                                 <Button
@@ -779,10 +783,13 @@ const ShoppingList: React.FC = () => {
                                                     size="sm"
                                                     disabled={addingToHomebox === item.id}
                                                     onClick={() => addToHomebox(item)}
+                                                    title={t('shopping:homebox.add')}
+                                                    aria-label={t('shopping:homebox.add')}
                                                     className="flex-shrink-0 text-micro"
                                                 >
                                                     <PackagePlus className="mr-1 h-3.5 w-3.5" />
-                                                    {t('shopping:homebox.add')}
+                                                    <span className="sm:hidden">Homebox</span>
+                                                    <span className="hidden sm:inline">{t('shopping:homebox.add')}</span>
                                                 </Button>
                                             ) : null}
                                         </div>

@@ -150,14 +150,14 @@
   "homeboxSearch": {
     "title": "Procurar no Homebox",
     "hint": "Veja onde algo está guardado e quantos há.",
-    "pantryTitle": "Noutros sítios da casa",
-    "pantryHint": "Pesquise no inventário do Homebox: ferramentas, peças de substituição, eletrodomésticos.",
+    "pantryTitle": "Em outros lugares da casa",
+    "pantryHint": "Pesquise no inventário do Homebox: ferramentas, peças de reposição, eletrodomésticos.",
     "label": "Pesquisar no Homebox",
-    "placeholder": "Ex.: berbequim, lâmpadas",
+    "placeholder": "Ex.: furadeira, lâmpadas",
     "search": "Pesquisar",
-    "searching": "A pesquisar…",
+    "searching": "Pesquisando…",
     "empty": "Nada no Homebox corresponde a “{{query}}”.",
-    "unreachable": "Não é possível contactar o Homebox neste momento.",
+    "unreachable": "Não é possível acessar o Homebox no momento.",
     "quantity": "Qtd.: {{value}}",
     "open": "Abrir no Homebox"
   }

@@ -75,7 +75,8 @@ beforeAll(async () => {
                 quantity: entity.quantity ?? 1, insured: false, purchasePrice: 0, soldDate: '',
                 archived: Boolean(entity.archived),
                 entityType: { isLocation: Boolean(entity.isLocation) },
-                location: entity.location ? { id: `loc-${entity.location}`, name: entity.location } : null,
+                // Like Homebox 0.27: a list names what holds the item as `parent`, and has no `location`.
+                ...(entity.location ? { parent: { id: `loc-${entity.location}`, name: entity.location, entityType: { isLocation: true } } } : {}),
                 tags: (entity.tags ?? []).map((name) => ({ id: `tag-${name}`, name, color: '' })),
             }));
             return reply(res, 200, { items, page, pageSize, total: found.length });

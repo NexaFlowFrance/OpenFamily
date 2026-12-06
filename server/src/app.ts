@@ -66,6 +66,9 @@ const outboundRateLimiter = rateLimit({
     max: 30,
     standardHeaders: true,
     legacyHeaders: false,
+    // Reading the list of the family's integrations asks nobody outside, and
+    // several pages read it to know what to offer: it does not count.
+    skip: (req) => req.method === 'GET' && req.baseUrl === '/api/integrations' && req.path === '/',
     message: {
         success: false,
         error: 'Too many requests. Please try again later.'

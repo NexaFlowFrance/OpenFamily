@@ -115,5 +115,47 @@
     "deleteRecurring": "Diesen wiederkehrenden Posten löschen?",
     "deleteEntry": "Diesen Posten löschen?"
   },
-  "classic": "Klassisch"
+  "classic": "Klassisch",
+  "accounts": {
+    "title": "Konten",
+    "total": "Gesamt",
+    "today": "Heute",
+    "onDate": "Am {{date}}",
+    "emptyHint": "Füge dein Bankkonto, dein Erspartes oder dein Bargeld hinzu, um Monat für Monat zu sehen, was jedes enthält.",
+    "add": "Konto hinzufügen",
+    "transfer": "Umbuchung",
+    "transfers": "Umbuchungen diesen Monat",
+    "delete": "Dieses Konto löschen",
+    "confirmDelete": "Dieses Konto löschen? Seine Umbuchungen werden ebenfalls gelöscht. Was darauf erfasst wurde, bleibt im Budget.",
+    "confirmDeleteTransfer": "Diese Umbuchung löschen?",
+    "kinds": {
+      "checking": "Girokonto",
+      "savings": "Erspartes",
+      "cash": "Bargeld",
+      "other": "Sonstiges"
+    },
+    "sheets": {
+      "new": "Neues Konto",
+      "edit": "Konto bearbeiten",
+      "transfer": "Umbuchung zwischen Konten"
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "z. B. Gemeinschaftskonto",
+      "kind": "Art",
+      "balance": "Kontostand ({{currency}})",
+      "openingDate": "Kontostand bekannt am",
+      "openingHint": "Nur was ab diesem Datum erfasst wird, verändert den Kontostand.",
+      "from": "Von",
+      "to": "Nach",
+      "note": "Notiz (optional)",
+      "account": "Konto",
+      "noAccount": "Kein Konto"
+    },
+    "errors": {
+      "name": "Gib dem Konto einen Namen.",
+      "balance": "Gib einen gültigen Kontostand ein.",
+      "sameAccount": "Wähle zwei verschiedene Konten."
+    }
+  }
 }

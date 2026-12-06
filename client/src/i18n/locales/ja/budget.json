@@ -115,5 +115,47 @@
     "deleteRecurring": "この定期項目を削除しますか？",
     "deleteEntry": "この項目を削除しますか？"
   },
-  "classic": "クラシック"
+  "classic": "クラシック",
+  "accounts": {
+    "title": "口座",
+    "total": "合計",
+    "today": "今日",
+    "onDate": "{{date}} 時点",
+    "emptyHint": "銀行口座、貯蓄、現金を追加すると、それぞれの残高を月ごとに追えます。",
+    "add": "口座を追加",
+    "transfer": "振替",
+    "transfers": "今月の振替",
+    "delete": "この口座を削除",
+    "confirmDelete": "この口座を削除しますか？振替も削除されます。この口座に記録した収支は予算に残ります。",
+    "confirmDeleteTransfer": "この振替を削除しますか？",
+    "kinds": {
+      "checking": "普通口座",
+      "savings": "貯蓄",
+      "cash": "現金",
+      "other": "その他"
+    },
+    "sheets": {
+      "new": "新しい口座",
+      "edit": "口座を編集",
+      "transfer": "口座間の振替"
+    },
+    "fields": {
+      "name": "名前",
+      "namePlaceholder": "例：共同口座",
+      "kind": "種類",
+      "balance": "残高（{{currency}}）",
+      "openingDate": "残高の確認日",
+      "openingHint": "この日以降に記録した収支だけが残高に反映されます。",
+      "from": "振替元",
+      "to": "振替先",
+      "note": "メモ（任意）",
+      "account": "口座",
+      "noAccount": "口座なし"
+    },
+    "errors": {
+      "name": "口座に名前を付けてください。",
+      "balance": "正しい残高を入力してください。",
+      "sameAccount": "異なる 2 つの口座を選んでください。"
+    }
+  }
 }

@@ -390,4 +390,40 @@ export const coreMigrations: readonly Migration[] = [
             'ALTER TABLE users ADD COLUMN notify_task_assigned BOOLEAN NOT NULL DEFAULT true',
         ],
     },
+    {
+        // The family's accounts (#167): bank account, savings, cash. An account
+        // starts from a balance known on a date. A budget item, one-off or
+        // recurring, can be put on an account, and money can be moved from one
+        // account to another. Deleting an account leaves its items in the budget.
+        id: 'core/0019-budget-accounts',
+        statements: [
+            `CREATE TABLE budget_accounts (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                name VARCHAR(80) NOT NULL,
+                kind VARCHAR(20) NOT NULL DEFAULT 'checking',
+                initial_balance DECIMAL(12, 2) NOT NULL DEFAULT 0,
+                opening_date DATE NOT NULL DEFAULT CURRENT_DATE,
+                position INTEGER NOT NULL DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )`,
+            'CREATE INDEX idx_budget_accounts_user ON budget_accounts(user_id)',
+            'ALTER TABLE budget_entries ADD COLUMN account_id UUID REFERENCES budget_accounts(id) ON DELETE SET NULL',
+            'ALTER TABLE recurring_expenses ADD COLUMN account_id UUID REFERENCES budget_accounts(id) ON DELETE SET NULL',
+            'CREATE INDEX idx_budget_entries_account ON budget_entries(account_id) WHERE account_id IS NOT NULL',
+            `CREATE TABLE budget_transfers (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                from_account_id UUID NOT NULL REFERENCES budget_accounts(id) ON DELETE CASCADE,
+                to_account_id UUID NOT NULL REFERENCES budget_accounts(id) ON DELETE CASCADE,
+                amount DECIMAL(12, 2) NOT NULL CHECK (amount > 0),
+                date DATE NOT NULL,
+                note TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                CHECK (from_account_id <> to_account_id)
+            )`,
+            'CREATE INDEX idx_budget_transfers_user ON budget_transfers(user_id, date)',
+        ],
+    },
 ];

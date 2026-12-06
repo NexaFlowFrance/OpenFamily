@@ -39,6 +39,8 @@ export interface DemoStore {
     budgetEntries: Record<string, unknown>[];
     budgetRecurring: Record<string, unknown>[];
     budgetLimits: Record<string, unknown>[];
+    budgetAccounts: Record<string, unknown>[];
+    budgetTransfers: Record<string, unknown>[];
     notifications: Record<string, unknown>[];
     notes: Record<string, unknown>[];
     pantry: Record<string, unknown>[];
@@ -145,11 +147,19 @@ export function createSeed(): DemoStore {
             { id: 'mp6', date: isoDate(addDays(monday, 5)), meal_type: 'Snack', recipe_id: 'r2', recipe: { id: 'r2', name: 'Apple Pie' } },
         ],
         budgetEntries: [
-            { id: 'b1', category: 'Alimentation', amount: 84.3, description: 'Weekly groceries', date: isoDate(dayInMonth(3)), is_expense: true },
-            { id: 'b2', category: 'Transport', amount: 60, description: 'Fuel', date: isoDate(dayInMonth(6)), is_expense: true },
-            { id: 'b3', category: 'Loisirs', amount: 32, description: 'Cinema', date: isoDate(dayInMonth(9)), is_expense: true },
-            { id: 'b4', category: 'Enfants', amount: 45, description: 'School supplies', date: isoDate(dayInMonth(11)), is_expense: true },
-            { id: 'b5', category: 'Autre', amount: 1500, description: 'Bonus', date: isoDate(dayInMonth(1)), is_expense: false },
+            { id: 'b1', category: 'Alimentation', amount: 84.3, description: 'Weekly groceries', date: isoDate(dayInMonth(3)), is_expense: true, account_id: 'acc1' },
+            { id: 'b2', category: 'Transport', amount: 60, description: 'Fuel', date: isoDate(dayInMonth(6)), is_expense: true, account_id: 'acc1' },
+            { id: 'b3', category: 'Loisirs', amount: 32, description: 'Cinema', date: isoDate(dayInMonth(9)), is_expense: true, account_id: 'acc3' },
+            { id: 'b4', category: 'Enfants', amount: 45, description: 'School supplies', date: isoDate(dayInMonth(11)), is_expense: true, account_id: 'acc1' },
+            { id: 'b5', category: 'Autre', amount: 1500, description: 'Bonus', date: isoDate(dayInMonth(1)), is_expense: false, account_id: 'acc1' },
+        ],
+        budgetAccounts: [
+            { id: 'acc1', name: 'Joint account', kind: 'checking', initial_balance: 2400, opening_date: isoDate(dayInMonth(1)) },
+            { id: 'acc2', name: 'Savings', kind: 'savings', initial_balance: 8200, opening_date: isoDate(dayInMonth(1)) },
+            { id: 'acc3', name: 'Cash', kind: 'cash', initial_balance: 80, opening_date: isoDate(dayInMonth(1)) },
+        ],
+        budgetTransfers: [
+            { id: 'tr1', from_account_id: 'acc1', to_account_id: 'acc2', amount: 200, date: isoDate(dayInMonth(2)), note: 'Monthly savings' },
         ],
         budgetRecurring: [
             { id: 'rc1', label: 'Rent', amount: 950, category: 'Logement', debit_day: 5, is_active: true, is_pointed: true },

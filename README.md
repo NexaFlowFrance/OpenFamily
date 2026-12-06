@@ -56,7 +56,7 @@ budget, all in one place, on your own server.
 | 🗓️ **Weekly planning** | Work hours and school timetables per family member |
 | 🍳 **Recipes** | Family library, advanced filters, prep/cook times |
 | 🍽️ **Meal planner** | Weekly view, PDF export, linked recipes |
-| 💰 **Budget** | Monthly tracking, **charts**, **per-category limits with alerts**, recurring debits |
+| 💰 **Budget** | Monthly tracking, **charts**, **per-category limits with alerts**, recurring debits, **accounts with their balance** and transfers between them |
 | 👨‍👩‍👧‍👦 **Family** | Member profiles, health info, emergency contacts |
 | 🔄 **Real-time sync** | Instant updates across every device (WebSocket) |
 | 🔔 **Notifications** | Appointment reminders, task alerts (Web Push VAPID) + in-app |

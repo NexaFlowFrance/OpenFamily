@@ -111,5 +111,47 @@
     "deleteRecurring": "删除这条定期记录？",
     "deleteEntry": "删除这条记录？"
   },
-  "classic": "经典"
+  "classic": "经典",
+  "accounts": {
+    "title": "账户",
+    "total": "合计",
+    "today": "今天",
+    "onDate": "截至 {{date}}",
+    "emptyHint": "添加银行账户、储蓄或现金，逐月了解每个账户里有多少钱。",
+    "add": "添加账户",
+    "transfer": "转账",
+    "transfers": "本月转账",
+    "delete": "删除此账户",
+    "confirmDelete": "删除此账户？其转账记录也会被删除。记在该账户上的收支仍保留在预算中。",
+    "confirmDeleteTransfer": "删除这笔转账？",
+    "kinds": {
+      "checking": "活期账户",
+      "savings": "储蓄",
+      "cash": "现金",
+      "other": "其他"
+    },
+    "sheets": {
+      "new": "新账户",
+      "edit": "编辑账户",
+      "transfer": "账户间转账"
+    },
+    "fields": {
+      "name": "名称",
+      "namePlaceholder": "例如：共同账户",
+      "kind": "类型",
+      "balance": "余额（{{currency}}）",
+      "openingDate": "余额确认日期",
+      "openingHint": "只有从该日期起记录的收支才会改变余额。",
+      "from": "转出账户",
+      "to": "转入账户",
+      "note": "备注（可选）",
+      "account": "账户",
+      "noAccount": "不指定账户"
+    },
+    "errors": {
+      "name": "请为账户命名。",
+      "balance": "请输入有效的余额。",
+      "sameAccount": "请选择两个不同的账户。"
+    }
+  }
 }

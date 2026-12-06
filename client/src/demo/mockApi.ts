@@ -220,6 +220,26 @@ function recurringForMonth(month: number, year: number): Json[] {
         });
 }
 
+// The accounts with what each holds on a day: its first balance, then what was
+// put on it and moved since (the demo's recurring items are on no account).
+function budgetAccounts(asOf: string) {
+    const cents = (v: unknown) => Math.round(num(v) * 100);
+    const within = (date: unknown, account: Json) => String(date).slice(0, 10) >= String(account.opening_date) && String(date).slice(0, 10) <= asOf;
+    const accounts = (store.budgetAccounts as Json[]).map((account) => {
+        let balance = cents(account.initial_balance);
+        for (const e of store.budgetEntries as Json[]) {
+            if (e.account_id === account.id && within(e.date, account)) balance += cents(e.amount) * (e.is_expense === false ? 1 : -1);
+        }
+        for (const t of store.budgetTransfers as Json[]) {
+            if (!within(t.date, account)) continue;
+            if (t.to_account_id === account.id) balance += cents(t.amount);
+            if (t.from_account_id === account.id) balance -= cents(t.amount);
+        }
+        return { ...account, initial_balance: num(account.initial_balance), balance: balance / 100 };
+    });
+    return { as_of: asOf, accounts, total: accounts.reduce((sum, a) => sum + Math.round(a.balance * 100), 0) / 100 };
+}
+
 function budgetForecast(month: number, year: number) {
     const entries = entriesForMonth(month, year);
     const income = entries.filter((e) => !e.is_expense).reduce((s, e) => s + num(e.amount), 0);
@@ -714,6 +734,29 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         if (method === 'PUT') return ok(update('budgetRecurring', seg[3], body));
         if (method === 'DELETE') { remove('budgetRecurring', seg[3]); return ok({}); }
     }
+    if (path === '/api/budget/accounts' && method === 'GET') return ok(budgetAccounts(q.as_of || new Date().toISOString().slice(0, 10)));
+    if (path === '/api/budget/accounts' && method === 'POST') {
+        const item = { id: uid(), kind: 'checking', initial_balance: 0, opening_date: new Date().toISOString().slice(0, 10), ...body };
+        (store.budgetAccounts as Json[]).push(item);
+        return ok({ id: item.id });
+    }
+    if (seg[1] === 'budget' && seg[2] === 'accounts' && seg.length === 4) {
+        if (method === 'PUT') return ok(update('budgetAccounts', seg[3], body));
+        if (method === 'DELETE') {
+            remove('budgetAccounts', seg[3]);
+            store.budgetTransfers = (store.budgetTransfers as Json[]).filter((t) => t.from_account_id !== seg[3] && t.to_account_id !== seg[3]) as never;
+            for (const e of [...(store.budgetEntries as Json[]), ...(store.budgetRecurring as Json[])]) if (e.account_id === seg[3]) e.account_id = null;
+            return ok({});
+        }
+    }
+    if (path === '/api/budget/transfers' && method === 'GET') {
+        const name = (id: unknown) => (store.budgetAccounts as Json[]).find((a) => a.id === id)?.name ?? '';
+        return ok((store.budgetTransfers as Json[])
+            .filter((t) => (!q.start_date || String(t.date) >= q.start_date) && (!q.end_date || String(t.date) <= q.end_date))
+            .map((t) => ({ ...t, from_account_name: name(t.from_account_id), to_account_name: name(t.to_account_id) })));
+    }
+    if (path === '/api/budget/transfers' && method === 'POST') return ok(create('budgetTransfers', body));
+    if (seg[1] === 'budget' && seg[2] === 'transfers' && seg.length === 4 && method === 'DELETE') { remove('budgetTransfers', seg[3]); return ok({}); }
     if (path === '/api/budget/entries' && method === 'GET') {
         let list = store.budgetEntries as Json[];
         if (q.start_date) list = list.filter((e) => (e.date as string) >= q.start_date);

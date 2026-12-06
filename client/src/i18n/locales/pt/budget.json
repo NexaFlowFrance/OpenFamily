@@ -115,5 +115,47 @@
     "deleteRecurring": "Excluir este lançamento recorrente?",
     "deleteEntry": "Tem certeza que deseja excluir este registro?"
   },
-  "classic": "Clássico"
+  "classic": "Clássico",
+  "accounts": {
+    "title": "Contas",
+    "total": "Total",
+    "today": "Hoje",
+    "onDate": "Em {{date}}",
+    "emptyHint": "Adicione sua conta bancária, sua poupança ou seu dinheiro em espécie para acompanhar o que há em cada um, mês a mês.",
+    "add": "Adicionar uma conta",
+    "transfer": "Transferência",
+    "transfers": "Transferências do mês",
+    "delete": "Excluir esta conta",
+    "confirmDelete": "Excluir esta conta? As transferências dela também são excluídas. O que foi registrado nela continua no orçamento.",
+    "confirmDeleteTransfer": "Excluir esta transferência?",
+    "kinds": {
+      "checking": "Conta corrente",
+      "savings": "Poupança",
+      "cash": "Dinheiro",
+      "other": "Outra"
+    },
+    "sheets": {
+      "new": "Nova conta",
+      "edit": "Editar a conta",
+      "transfer": "Transferência entre contas"
+    },
+    "fields": {
+      "name": "Nome",
+      "namePlaceholder": "ex.: Conta conjunta",
+      "kind": "Tipo",
+      "balance": "Saldo ({{currency}})",
+      "openingDate": "Saldo conhecido em",
+      "openingHint": "Só o que é registrado a partir dessa data altera o saldo.",
+      "from": "De",
+      "to": "Para",
+      "note": "Nota (opcional)",
+      "account": "Conta",
+      "noAccount": "Nenhuma conta"
+    },
+    "errors": {
+      "name": "Dê um nome à conta.",
+      "balance": "Informe um saldo válido.",
+      "sameAccount": "Escolha duas contas diferentes."
+    }
+  }
 }

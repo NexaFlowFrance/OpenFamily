@@ -115,5 +115,47 @@
     "deleteRecurring": "Supprimer cette écriture récurrente ?",
     "deleteEntry": "Supprimer cette entrée ?"
   },
-  "classic": "Classique"
+  "classic": "Classique",
+  "accounts": {
+    "title": "Comptes",
+    "total": "Total",
+    "today": "Aujourd'hui",
+    "onDate": "Au {{date}}",
+    "emptyHint": "Ajoutez votre compte bancaire, votre épargne ou vos espèces pour suivre ce que chacun contient, mois après mois.",
+    "add": "Ajouter un compte",
+    "transfer": "Virement",
+    "transfers": "Virements du mois",
+    "delete": "Supprimer ce compte",
+    "confirmDelete": "Supprimer ce compte ? Ses virements sont supprimés aussi. Ce qui y était enregistré reste dans le budget.",
+    "confirmDeleteTransfer": "Supprimer ce virement ?",
+    "kinds": {
+      "checking": "Compte courant",
+      "savings": "Épargne",
+      "cash": "Espèces",
+      "other": "Autre"
+    },
+    "sheets": {
+      "new": "Nouveau compte",
+      "edit": "Modifier le compte",
+      "transfer": "Virement entre comptes"
+    },
+    "fields": {
+      "name": "Nom",
+      "namePlaceholder": "ex. Compte joint",
+      "kind": "Type",
+      "balance": "Solde ({{currency}})",
+      "openingDate": "Solde connu le",
+      "openingHint": "Seul ce qui est enregistré à partir de cette date fait bouger le solde.",
+      "from": "Depuis",
+      "to": "Vers",
+      "note": "Note (facultatif)",
+      "account": "Compte",
+      "noAccount": "Aucun compte"
+    },
+    "errors": {
+      "name": "Donnez un nom au compte.",
+      "balance": "Saisissez un solde valide.",
+      "sameAccount": "Choisissez deux comptes différents."
+    }
+  }
 }

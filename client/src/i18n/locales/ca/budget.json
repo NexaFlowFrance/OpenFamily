@@ -115,5 +115,47 @@
     "deleteRecurring": "Vols suprimir aquest moviment recurrent?",
     "deleteEntry": "Vols suprimir aquest moviment?"
   },
-  "classic": "Clàssic"
+  "classic": "Clàssic",
+  "accounts": {
+    "title": "Comptes",
+    "total": "Total",
+    "today": "Avui",
+    "onDate": "A {{date}}",
+    "emptyHint": "Afegeix el teu compte bancari, els teus estalvis o els teus diners en efectiu per seguir què hi ha a cadascun, mes a mes.",
+    "add": "Afegeix un compte",
+    "transfer": "Transferència",
+    "transfers": "Transferències del mes",
+    "delete": "Elimina aquest compte",
+    "confirmDelete": "Vols eliminar aquest compte? Les seves transferències també s'eliminen. El que s'hi va registrar es manté al pressupost.",
+    "confirmDeleteTransfer": "Vols eliminar aquesta transferència?",
+    "kinds": {
+      "checking": "Compte corrent",
+      "savings": "Estalvis",
+      "cash": "Efectiu",
+      "other": "Altre"
+    },
+    "sheets": {
+      "new": "Compte nou",
+      "edit": "Edita el compte",
+      "transfer": "Transferència entre comptes"
+    },
+    "fields": {
+      "name": "Nom",
+      "namePlaceholder": "p. ex. Compte conjunt",
+      "kind": "Tipus",
+      "balance": "Saldo ({{currency}})",
+      "openingDate": "Saldo conegut el",
+      "openingHint": "Només el que es registra a partir d'aquesta data canvia el saldo.",
+      "from": "Des de",
+      "to": "Cap a",
+      "note": "Nota (opcional)",
+      "account": "Compte",
+      "noAccount": "Cap compte"
+    },
+    "errors": {
+      "name": "Posa un nom al compte.",
+      "balance": "Introdueix un saldo vàlid.",
+      "sameAccount": "Tria dos comptes diferents."
+    }
+  }
 }

@@ -115,5 +115,47 @@
     "deleteRecurring": "Delete this recurring entry?",
     "deleteEntry": "Delete this entry?"
   },
-  "classic": "Classic"
+  "classic": "Classic",
+  "accounts": {
+    "title": "Accounts",
+    "total": "Total",
+    "today": "Today",
+    "onDate": "On {{date}}",
+    "emptyHint": "Add your bank account, your savings or your cash to follow what each one holds, month after month.",
+    "add": "Add an account",
+    "transfer": "Transfer",
+    "transfers": "Transfers this month",
+    "delete": "Delete this account",
+    "confirmDelete": "Delete this account? Its transfers are deleted too. What was recorded on it stays in the budget.",
+    "confirmDeleteTransfer": "Delete this transfer?",
+    "kinds": {
+      "checking": "Current account",
+      "savings": "Savings",
+      "cash": "Cash",
+      "other": "Other"
+    },
+    "sheets": {
+      "new": "New account",
+      "edit": "Edit account",
+      "transfer": "Transfer between accounts"
+    },
+    "fields": {
+      "name": "Name",
+      "namePlaceholder": "e.g. Joint account",
+      "kind": "Type",
+      "balance": "Balance ({{currency}})",
+      "openingDate": "Balance known on",
+      "openingHint": "Only what is recorded from that date on changes the balance.",
+      "from": "From",
+      "to": "To",
+      "note": "Note (optional)",
+      "account": "Account",
+      "noAccount": "No account"
+    },
+    "errors": {
+      "name": "Give the account a name.",
+      "balance": "Enter a valid balance.",
+      "sameAccount": "Choose two different accounts."
+    }
+  }
 }

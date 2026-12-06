@@ -103,6 +103,7 @@ OpenFamily centralise l'ensemble de l'organisation d'un foyer en un seul outil. 
 - **Statistiques visuelles** avec graphiques (Recharts)
 - Assignation des dépenses à un membre de la famille
 - Vue mensuelle avec comparaison budget prévu vs réel
+- **Comptes** (compte courant, épargne, espèces) avec leur solde, mois après mois, et **virements** entre comptes
 
 ### 👨‍👩‍👧‍👦 Gestion de la famille
 - Profil détaillé pour chaque membre : nom, date de naissance, couleur, avatar
@@ -456,6 +457,8 @@ OpenFamily utilise **PostgreSQL 16** avec le schéma suivant :
 | `meal_plans` | Planning des repas (lié aux recettes) |
 | `budget_entries` | Revenus et dépenses |
 | `budget_limits` | Limites mensuelles par catégorie |
+| `budget_accounts` | Comptes du foyer (solde de départ et date à laquelle il est connu) |
+| `budget_transfers` | Virements entre comptes |
 | `notifications` | Notifications internes |
 | `push_subscriptions` | Abonnements push (Web Push / VAPID) |
 | `family_invites` | Invitations à rejoindre une famille (jeton, rôle, expiration) |

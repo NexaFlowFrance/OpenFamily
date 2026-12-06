@@ -11,6 +11,7 @@ import {
     formatDateOnly,
     expandRecurringTransactions,
 } from '../lib/budgetRecurrence';
+import { accountOfRequest } from '../lib/budgetAccounts';
 
 const router = Router();
 router.use(authMiddleware);
@@ -290,9 +291,11 @@ router.get('/entries', async (req: AuthRequest, res) => {
                       AND a.linked_budget_entry_id = be.id
                     LIMIT 1) as linked_calendar_event_id,
                    fm.name as assigned_to_name,
-                   fm.color as assigned_to_color
+                   fm.color as assigned_to_color,
+                   ba.name as account_name
             FROM budget_entries be
             LEFT JOIN family_members fm ON be.assigned_to = fm.id AND fm.user_id = be.user_id
+            LEFT JOIN budget_accounts ba ON ba.id = be.account_id
             WHERE be.user_id = $1`;
         const params: any[] = [req.userId];
 
@@ -349,10 +352,15 @@ router.post('/entries', requireParent, async (req: AuthRequest, res) => {
             return res.status(400).json({ success: false, error: 'Member not found' });
         }
 
+        const account = await accountOfRequest(req.body, req.userId!);
+        if (account === false) {
+            return res.status(400).json({ success: false, error: 'Account not found' });
+        }
+
         const result = await query(
-            `INSERT INTO budget_entries (user_id, category, amount, description, date, is_expense, assigned_to)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-            [req.userId, category, parsedAmount, toNullIfEmpty(description), date, Boolean(is_expense), assignedTo]
+            `INSERT INTO budget_entries (user_id, category, amount, description, date, is_expense, assigned_to, account_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+            [req.userId, category, parsedAmount, toNullIfEmpty(description), date, Boolean(is_expense), assignedTo, account ?? null]
         );
 
         await syncBudgetEntryCalendar(
@@ -402,6 +410,12 @@ router.put('/entries/:id', requireParent, async (req: AuthRequest, res) => {
             return res.status(400).json({ success: false, error: 'Member not found' });
         }
 
+        // The account only changes when the request names one, or says none.
+        const account = await accountOfRequest(req.body, req.userId!);
+        if (account === false) {
+            return res.status(400).json({ success: false, error: 'Account not found' });
+        }
+
         const result = await query(
             `UPDATE budget_entries
        SET category = COALESCE($1, category),
@@ -409,7 +423,8 @@ router.put('/entries/:id', requireParent, async (req: AuthRequest, res) => {
            description = COALESCE($3, description),
            date = COALESCE($4, date),
            is_expense = COALESCE($5, is_expense),
-           assigned_to = $6
+           assigned_to = $6,
+           account_id = CASE WHEN $9::boolean THEN $10::uuid ELSE account_id END
        WHERE id = $7 AND user_id = $8 RETURNING *`,
             [
                 toNullIfEmpty(category),
@@ -420,6 +435,8 @@ router.put('/entries/:id', requireParent, async (req: AuthRequest, res) => {
                 assignedToValue !== undefined ? assignedToValue : null,
                 id,
                 req.userId,
+                account !== undefined,
+                account ?? null,
             ]
         );
 
@@ -1125,6 +1142,11 @@ router.post('/recurring', requireParent, async (req: AuthRequest, res) => {
             });
         }
 
+        const account = await accountOfRequest(req.body, req.userId!);
+        if (account === false) {
+            return res.status(400).json({ success: false, error: 'Account not found' });
+        }
+
         const result = await query(
             `INSERT INTO recurring_expenses (
                 user_id,
@@ -1136,9 +1158,10 @@ router.post('/recurring', requireParent, async (req: AuthRequest, res) => {
                 recurrence_frequency,
                 recurrence_interval,
                 recurrence_until,
-                is_expense
+                is_expense,
+                account_id
              )
-             VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9::date, $10)
+             VALUES ($1, $2, $3, $4, $5, $6::date, $7, $8, $9::date, $10, $11)
              RETURNING *`,
             [
                 req.userId,
@@ -1151,6 +1174,7 @@ router.post('/recurring', requireParent, async (req: AuthRequest, res) => {
                 interval,
                 untilValue,
                 is_expense === undefined ? true : Boolean(is_expense),
+                account ?? null,
             ]
         );
 
@@ -1231,6 +1255,11 @@ router.put('/recurring/:id', requireParent, async (req: AuthRequest, res) => {
             });
         }
 
+        const account = await accountOfRequest(req.body, req.userId!);
+        if (account === false) {
+            return res.status(400).json({ success: false, error: 'Account not found' });
+        }
+
         const result = await query(
             `UPDATE recurring_expenses
              SET label = $1,
@@ -1243,6 +1272,7 @@ router.put('/recurring/:id', requireParent, async (req: AuthRequest, res) => {
                  recurrence_until = $8::date,
                  is_expense = $9,
                  is_active = $10,
+                 account_id = CASE WHEN $13::boolean THEN $14::uuid ELSE account_id END,
                  updated_at = NOW()
              WHERE id = $11 AND user_id = $12
              RETURNING *`,
@@ -1261,6 +1291,8 @@ router.put('/recurring/:id', requireParent, async (req: AuthRequest, res) => {
                     : existing.is_active,
                 id,
                 req.userId,
+                account !== undefined,
+                account ?? null,
             ]
         );
 

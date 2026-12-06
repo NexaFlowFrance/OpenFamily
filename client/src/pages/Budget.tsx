@@ -6,9 +6,11 @@ import { formatCurrency } from '../lib/utils';
 import {
     Plus, ChevronLeft, ChevronRight, Check, RefreshCw,
     Trash2, Edit2, TrendingUp, TrendingDown, Wallet, Eye,
-    X, Calendar, AlertTriangle, Lock
+    Calendar, AlertTriangle, Lock
 } from 'lucide-react';
 import KakeiboView from './budget/KakeiboView';
+import AccountsPanel, { type BudgetAccounts, type BudgetTransfer } from './budget/AccountsPanel';
+import { Field, Sheet } from './budget/Sheet';
 import {
     PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip,
     ResponsiveContainer, Legend,
@@ -39,6 +41,7 @@ interface RecurringTransaction {
     is_pointed: boolean;
     pointed_at?: string | null;
     linked_calendar_event_id?: string | null;
+    account_id?: string | null;
 }
 
 interface BudgetEntry {
@@ -49,6 +52,7 @@ interface BudgetEntry {
     date: string;
     is_expense: boolean;
     linked_calendar_event_id?: string | null;
+    account_id?: string | null;
 }
 
 interface Forecast {
@@ -107,57 +111,6 @@ const toNumber = (v: unknown): number => {
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-const Sheet: React.FC<{ open: boolean; onClose: () => void; title: string; children: React.ReactNode }> = ({
-    open, onClose, title, children
-}) => {
-    if (!open) return null;
-    return (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end" onClick={onClose}>
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-            <div
-                className="relative bg-background rounded-t-2xl shadow-2xl max-h-[90vh] overflow-y-auto"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <div className="flex items-center justify-between p-4 border-b border-border">
-                    <h2 className="text-lg font-semibold">{title}</h2>
-                    <button onClick={onClose} className="p-2 rounded-full hover:bg-surface-2 transition-colors">
-                        <X className="w-5 h-5" />
-                    </button>
-                </div>
-                <div className="p-4">{children}</div>
-            </div>
-        </div>
-    );
-};
-
-const Field: React.FC<{
-    label: string;
-    type?: string;
-    value: string;
-    onChange: (v: string) => void;
-    placeholder?: string;
-    required?: boolean;
-    min?: string;
-    max?: string;
-    step?: string;
-}> = ({ label, type = 'text', value, onChange, placeholder, required, min, max, step }) => (
-    <div>
-        <label className="block text-sm font-medium text-foreground mb-1">{label}</label>
-        <input
-            type={type}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={placeholder}
-            required={required}
-            min={min}
-            max={max}
-            step={step}
-            className="w-full px-3 py-2.5 rounded-xl border border-border bg-surface-1 text-foreground text-base
-                       focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
-        />
-    </div>
-);
-
 const CategorySelect: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
     const { t } = useTranslation('budget');
     // Family-customizable list (Settings → Categories). If the current value is no
@@ -213,6 +166,8 @@ const Budget: React.FC = () => {
     const [stats, setStats] = useState<BudgetStatistics | null>(null);
     const [monthly, setMonthly] = useState<MonthlyStat[]>([]);
     const [limits, setLimits] = useState<BudgetLimit[]>([]);
+    const [accounts, setAccounts] = useState<BudgetAccounts | null>(null);
+    const [transfers, setTransfers] = useState<BudgetTransfer[]>([]);
 
     const [sheetTransaction, setSheetTransaction] = useState(false);
     const [sheetLimit, setSheetLimit] = useState(false);
@@ -228,6 +183,7 @@ const Budget: React.FC = () => {
         recurrence_frequency: 'none' as 'none' | RecurringTransaction['recurrence_frequency'],
         recurrence_interval: '1',
         recurrence_until: '',
+        account_id: '',
     });
     const [limitForm, setLimitForm] = useState({ category: 'Alimentation', monthly_limit: '' });
     const [formError, setFormError] = useState('');
@@ -287,8 +243,39 @@ const Budget: React.FC = () => {
         }
     }, [currentMonth, currentYear, startOfMonth, endOfMonth]);
 
-    useEffect(() => { void loadAll(); }, [loadAll]);
-    useWebSocketUpdates('budget', () => { void loadAll(); });
+    // What each account holds: today for the current month, at the end of the
+    // month for another one. Loaded apart, so that the budget still shows if
+    // this fails.
+    const loadAccounts = useCallback(async () => {
+        const now = new Date();
+        const thisMonth = now.getMonth() + 1 === currentMonth && now.getFullYear() === currentYear;
+        try {
+            const [accountsRes, transfersRes] = await Promise.all([
+                api.get<{ success: boolean; data: BudgetAccounts }>(
+                    `/api/budget/accounts?as_of=${thisMonth ? format(now, 'yyyy-MM-dd') : endOfMonth()}`
+                ),
+                api.get<{ success: boolean; data: BudgetTransfer[] }>(
+                    `/api/budget/transfers?start_date=${startOfMonth()}&end_date=${endOfMonth()}`
+                ),
+            ]);
+            if (accountsRes.success) setAccounts(accountsRes.data);
+            if (transfersRes.success) setTransfers(transfersRes.data.map((x) => ({ ...x, amount: toNumber(x.amount) })));
+        } catch (err) {
+            console.error('Budget accounts load error', err);
+        }
+    }, [currentMonth, currentYear, startOfMonth, endOfMonth]);
+
+    const reload = useCallback(() => { void loadAll(); void loadAccounts(); }, [loadAll, loadAccounts]);
+    useEffect(() => { reload(); }, [reload]);
+    useWebSocketUpdates('budget', reload);
+
+    const accountList = accounts?.accounts ?? [];
+    const accountName = (id?: string | null) => accountList.find((a) => a.id === id)?.name;
+    // A new item goes on the account used last, when it is still there.
+    const lastAccount = () => {
+        const id = localStorage.getItem('of_budget_account') ?? '';
+        return accountList.some((a) => a.id === id) ? id : '';
+    };
 
     const navigateMonth = (dir: -1 | 1) => {
         let m = currentMonth + dir;
@@ -334,6 +321,7 @@ const Budget: React.FC = () => {
             recurrence_frequency: 'none',
             recurrence_interval: '1',
             recurrence_until: '',
+            account_id: lastAccount(),
         });
         setFormError('');
         setSheetTransaction(true);
@@ -352,6 +340,7 @@ const Budget: React.FC = () => {
             recurrence_frequency: r.recurrence_frequency,
             recurrence_interval: r.recurrence_interval.toString(),
             recurrence_until: r.recurrence_until ?? '',
+            account_id: r.account_id ?? '',
         });
         setFormError('');
         setSheetTransaction(true);
@@ -370,6 +359,7 @@ const Budget: React.FC = () => {
             recurrence_frequency: 'none',
             recurrence_interval: '1',
             recurrence_until: '',
+            account_id: entry.account_id ?? '',
         });
         setFormError('');
         setSheetTransaction(true);
@@ -418,6 +408,10 @@ const Budget: React.FC = () => {
             return;
         }
 
+        // Sent only by a family that has accounts.
+        const accountOfForm = accountList.length > 0 ? { account_id: transactionForm.account_id || null } : {};
+        if (accountList.length > 0) localStorage.setItem('of_budget_account', transactionForm.account_id);
+
         try {
             if (isRecurring) {
                 const payload = {
@@ -430,6 +424,7 @@ const Budget: React.FC = () => {
                     recurrence_until: transactionForm.recurrence_until || null,
                     is_expense: transactionForm.is_expense,
                     add_to_calendar: transactionAddToCalendar,
+                    ...accountOfForm,
                 };
 
                 if (editingRecurring) {
@@ -448,6 +443,7 @@ const Budget: React.FC = () => {
                     date: transactionForm.date,
                     is_expense: transactionForm.is_expense,
                     add_to_calendar: transactionAddToCalendar,
+                    ...accountOfForm,
                 };
 
                 if (editingEntry) {
@@ -458,7 +454,7 @@ const Budget: React.FC = () => {
             }
 
             setSheetTransaction(false);
-            void loadAll();
+            reload();
         } catch (err) {
             setFormError(err instanceof Error ? err.message : t('budget:errors.save'));
         }
@@ -466,12 +462,12 @@ const Budget: React.FC = () => {
 
     const handleDeleteRecurring = async (id: string) => {
         if (!confirm(t('budget:confirm.deleteRecurring'))) return;
-        try { await api.delete(`/api/budget/recurring/${id}`); void loadAll(); } catch { /* ignore */ }
+        try { await api.delete(`/api/budget/recurring/${id}`); reload(); } catch { /* ignore */ }
     };
 
     const handleDeleteEntry = async (id: string) => {
         if (!confirm(t('budget:confirm.deleteEntry'))) return;
-        try { await api.delete(`/api/budget/entries/${id}`); void loadAll(); } catch { /* ignore */ }
+        try { await api.delete(`/api/budget/entries/${id}`); reload(); } catch { /* ignore */ }
     };
 
     const openLimitSheet = (category?: string) => {
@@ -770,6 +766,8 @@ const Budget: React.FC = () => {
                     </p>
                 </div>
 
+                <AccountsPanel data={accounts} transfers={transfers} currency={currency} canEdit={canEdit} onChanged={reload} />
+
                 {/* Prévisionnel */}
                 {forecast && (
                     forecast.upcomingRecurringExpenses > 0 ||
@@ -921,6 +919,7 @@ const Budget: React.FC = () => {
                                     entry={entry}
                                     currency={currency}
                                     canEdit={canEdit}
+                                    account={accountName(entry.account_id)}
                                     onEdit={openEditEntry}
                                     onDelete={handleDeleteEntry}
                                 />
@@ -955,6 +954,7 @@ const Budget: React.FC = () => {
                                     entry={entry}
                                     currency={currency}
                                     canEdit={canEdit}
+                                    account={accountName(entry.account_id)}
                                     onEdit={openEditEntry}
                                     onDelete={handleDeleteEntry}
                                 />
@@ -1029,6 +1029,21 @@ const Budget: React.FC = () => {
                         min="0.01"
                         required
                     />
+
+                    {accountList.length > 0 && (
+                        <div>
+                            <label className="block text-sm font-medium text-foreground mb-1">{t('budget:accounts.fields.account')}</label>
+                            <select
+                                value={transactionForm.account_id}
+                                onChange={(e) => setTransactionForm((f) => ({ ...f, account_id: e.target.value }))}
+                                className="w-full px-3 py-2.5 rounded-xl border border-border bg-surface-1 text-foreground text-base
+                                           focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition"
+                            >
+                                <option value="">{t('budget:accounts.fields.noAccount')}</option>
+                                {accountList.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                            </select>
+                        </div>
+                    )}
 
                     <CategorySelect
                         value={transactionForm.category}
@@ -1210,9 +1225,10 @@ const EntryRow: React.FC<{
     entry: BudgetEntry;
     currency: string;
     canEdit?: boolean;
+    account?: string;
     onEdit: (e: BudgetEntry) => void;
     onDelete: (id: string) => void;
-}> = ({ entry, currency, canEdit = true, onEdit, onDelete }) => {
+}> = ({ entry, currency, canEdit = true, account, onEdit, onDelete }) => {
     const { t } = useTranslation('budget');
     const categoryLabel = (v: string) => t(`categories.${v}`, { defaultValue: v });
     // parseISO treats date-only strings ("yyyy-MM-dd") as local midnight,
@@ -1233,6 +1249,12 @@ const EntryRow: React.FC<{
                         </>
                     )}
                     <span className="whitespace-nowrap text-xs text-muted-foreground">{dateStr}</span>
+                    {account && (
+                        <>
+                            <span className="text-xs text-muted-foreground">·</span>
+                            <span className="break-words text-xs text-muted-foreground">{account}</span>
+                        </>
+                    )}
                 </div>
             </div>
             <span className={`text-base font-bold flex-shrink-0 ${entry.is_expense ? 'text-danger' : 'text-success'}`}>

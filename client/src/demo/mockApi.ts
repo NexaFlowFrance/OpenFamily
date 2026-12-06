@@ -854,6 +854,15 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         { href: '/remote.php/dav/calendars/demo/contact_birthdays/', name: 'Contact birthdays', color: null, enabled: false, member_ids: [] },
     ]);
     if (path === '/api/integrations/nextcloud/calendars' && method === 'PUT') return ok(body.calendars ?? []);
+    if (path === '/api/integrations/homebox/search' && method === 'GET') {
+        const words = (q.q ?? '').trim().toLowerCase();
+        const inventory = [
+            { id: 'demo-drill', name: 'Cordless drill', description: '18 V, two batteries', quantity: 1, location: 'Garage', tags: ['Tools'], url: '#' },
+            { id: 'demo-ladder', name: 'Step ladder', description: '', quantity: 1, location: 'Garage', tags: [], url: '#' },
+            { id: 'demo-tent', name: 'Tent', description: '4 people', quantity: 1, location: 'Attic', tags: ['Camping'], url: '#' },
+        ];
+        return ok(inventory.filter((item) => `${item.name} ${item.description} ${item.location}`.toLowerCase().includes(words)));
+    }
     if (path === '/api/integrations/immich/albums') return ok({ albums: [{ id: '11111111-1111-4111-8111-111111111111', name: 'Holidays', count: 42 }, { id: '22222222-2222-4222-8222-222222222222', name: 'Family', count: 128 }], source: 'all', albumIds: [] });
     if (path === '/api/integrations/immich/photos' && method === 'PUT') return ok({ source: body.source ?? 'all', albumIds: body.albumIds ?? [] });
     if (seg[1] === 'integrations' && seg.length === 3 && method === 'DELETE') { remove('integrations', seg[2]); return ok({}); }

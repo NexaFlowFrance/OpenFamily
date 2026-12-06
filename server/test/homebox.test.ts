@@ -125,7 +125,7 @@ const sync = (key = KEY) => syncHomebox('integration-id', userId, baseUrl, encry
 
 const calendar = async () =>
     (await query(
-        `SELECT title, description, start_time::text AS start, end_time::text AS "end", is_all_day, external_uid
+        `SELECT title, description, start_time::text AS start, end_time::text AS "end", is_all_day, caldav_uid
          FROM appointments WHERE user_id = $1 ORDER BY start_time, title`,
         [userId]
     )).rows;
@@ -136,11 +136,11 @@ describe('syncing Homebox into the calendar', () => {
         expect(await calendar()).toEqual([
             {
                 title: 'Drill: Replace brushes', description: `Carbon brushes\n\n${baseUrl}/item/drill`,
-                start: '2099-01-15 00:00:00', end: '2099-01-15 23:59:00', is_all_day: true, external_uid: 'homebox:maintenance:m1',
+                start: '2099-01-15 00:00:00', end: '2099-01-15 23:59:00', is_all_day: true, caldav_uid: 'homebox:maintenance:m1',
             },
             {
                 title: 'Warranty ends: Drill', description: `Receipt in the drawer\n\n${baseUrl}/item/drill`,
-                start: '2099-04-30 00:00:00', end: '2099-04-30 23:59:00', is_all_day: true, external_uid: 'homebox:warranty:drill',
+                start: '2099-04-30 00:00:00', end: '2099-04-30 23:59:00', is_all_day: true, caldav_uid: 'homebox:warranty:drill',
             },
         ]);
         expect(paths).toContain('/api/v1/maintenance?status=scheduled');
@@ -154,7 +154,7 @@ describe('syncing Homebox into the calendar', () => {
 
     it('leaves out done maintenance, lifetime and past warranties, archived items and locations', async () => {
         await sync();
-        const uids = (await calendar()).map((row) => row.external_uid);
+        const uids = (await calendar()).map((row) => row.caldav_uid);
         expect(uids).not.toContain('homebox:maintenance:m2');
         for (const id of ['kettle', 'safe', 'old-tv', 'garage', 'sofa']) expect(uids).not.toContain(`homebox:warranty:${id}`);
         expect(paths).not.toContain('/api/v1/entities/old-tv');
@@ -188,7 +188,7 @@ describe('syncing Homebox into the calendar', () => {
 
     it('leaves the other appointments alone', async () => {
         await query(
-            `INSERT INTO appointments (title, start_time, end_time, user_id, external_uid)
+            `INSERT INTO appointments (title, start_time, end_time, user_id, caldav_uid)
              VALUES ('Dentist', '2099-01-01 09:00', '2099-01-01 10:00', $1, NULL),
                     ('Imported', '2099-01-02 09:00', '2099-01-02 10:00', $1, 'event@example.org')`,
             [userId]
@@ -198,6 +198,26 @@ describe('syncing Homebox into the calendar', () => {
         maintenance = [];
         await sync();
         expect((await calendar()).map((row) => row.title)).toEqual(['Dentist', 'Imported']);
+    });
+
+    it('keeps one appointment per date after the family data is restored', async () => {
+        await sync();
+        const synced = await calendar();
+        // An import keeps caldav_uid but not the fingerprint, and gives new ids.
+        const rows = await query(
+            `SELECT title, start_time, end_time, is_all_day, caldav_uid FROM appointments WHERE user_id = $1`,
+            [userId]
+        );
+        await query('DELETE FROM appointments WHERE user_id = $1', [userId]);
+        for (const row of rows.rows) {
+            await query(
+                `INSERT INTO appointments (title, start_time, end_time, is_all_day, caldav_uid, user_id)
+                 VALUES ($1, $2, $3, $4, $5, $6)`,
+                [row.title, row.start_time, row.end_time, row.is_all_day, row.caldav_uid, userId]
+            );
+        }
+        await sync();
+        expect(await calendar()).toEqual(synced);
     });
 
     it('changes nothing when a read fails', async () => {

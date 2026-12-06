@@ -17,7 +17,7 @@ const PAGE_SIZE = 100;
 export const MAX_HOMEBOX_ITEMS = 2000;
 const LOOKUPS_AT_ONCE = 4;
 
-/** Marks the appointments a sync owns. One-off .ics imports share the column, never this prefix. */
+/** Marks the appointments a sync owns, in caldav_uid: Nextcloud and .ics imports share the column, never this prefix. A family export keeps the column, so a restore does not duplicate them. */
 export const HOMEBOX_UID_PREFIX = 'homebox:';
 
 const MAINTENANCE_TITLE: Record<Language, (item: string, task: string) => string> = {
@@ -250,12 +250,12 @@ const fingerprint = (event: HomeboxEvent): string =>
 /** Brings the family's Homebox appointments in line with `events`: adds, updates, removes. */
 export async function storeHomeboxEvents(userId: string, events: HomeboxEvent[]): Promise<{ created: number; updated: number; removed: number }> {
     const existing = await query(
-        `SELECT id, external_uid, external_hash FROM appointments
-         WHERE user_id = $1 AND subscription_id IS NULL AND external_uid LIKE $2`,
+        `SELECT id, caldav_uid, external_hash FROM appointments
+         WHERE user_id = $1 AND subscription_id IS NULL AND caldav_uid LIKE $2`,
         [userId, `${HOMEBOX_UID_PREFIX}%`]
     );
     const byUid = new Map<string, { id: string; hash: string | null }>(
-        existing.rows.map((row: { id: string; external_uid: string; external_hash: string | null }) => [row.external_uid, { id: row.id, hash: row.external_hash }])
+        existing.rows.map((row: { id: string; caldav_uid: string; external_hash: string | null }) => [row.caldav_uid, { id: row.id, hash: row.external_hash }])
     );
 
     const result = { created: 0, updated: 0, removed: 0 };
@@ -277,7 +277,7 @@ export async function storeHomeboxEvents(userId: string, events: HomeboxEvent[])
             result.updated += 1;
         } else {
             await query(
-                `INSERT INTO appointments (title, description, start_time, end_time, external_hash, is_all_day, user_id, external_uid)
+                `INSERT INTO appointments (title, description, start_time, end_time, external_hash, is_all_day, user_id, caldav_uid)
                  VALUES ($1, $2, $3, $4, $5, true, $6, $7)`,
                 [...fields, userId, event.uid]
             );
@@ -287,7 +287,7 @@ export async function storeHomeboxEvents(userId: string, events: HomeboxEvent[])
 
     const removed = await query(
         `DELETE FROM appointments
-         WHERE user_id = $1 AND subscription_id IS NULL AND external_uid LIKE $2 AND NOT (external_uid = ANY($3::text[]))`,
+         WHERE user_id = $1 AND subscription_id IS NULL AND caldav_uid LIKE $2 AND NOT (caldav_uid = ANY($3::text[]))`,
         [userId, `${HOMEBOX_UID_PREFIX}%`, [...seen]]
     );
     result.removed = removed.rowCount ?? 0;
@@ -297,7 +297,7 @@ export async function storeHomeboxEvents(userId: string, events: HomeboxEvent[])
 /** Disconnecting Homebox takes its appointments out of the calendar. */
 export async function removeHomeboxEvents(userId: string): Promise<number> {
     const removed = await query(
-        'DELETE FROM appointments WHERE user_id = $1 AND subscription_id IS NULL AND external_uid LIKE $2',
+        'DELETE FROM appointments WHERE user_id = $1 AND subscription_id IS NULL AND caldav_uid LIKE $2',
         [userId, `${HOMEBOX_UID_PREFIX}%`]
     );
     return removed.rowCount ?? 0;

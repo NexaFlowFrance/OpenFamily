@@ -64,6 +64,14 @@
       "keyLabel": "Clave API",
       "keyPlaceholder": "Desde Grocy > Gestionar > Claves API"
     },
+    "homebox": {
+      "tagline": "Inventario del hogar",
+      "description": "Lleva al calendario el mantenimiento y los fines de garantía de Homebox.",
+      "urlLabel": "URL de la instancia",
+      "urlPlaceholder": "https://homebox.midominio.com",
+      "keyLabel": "Clave API",
+      "keyPlaceholder": "Una clave API creada en Homebox"
+    },
     "nextcloud": {
       "tagline": "Nube personal",
       "description": "Importa eventos de Nextcloud a tu calendario.",
@@ -138,5 +146,19 @@
     "saved": "Guardado. Se aplica en la próxima sincronización.",
     "error": "No se pudo guardar. Inténtalo de nuevo.",
     "unreachable": "No se puede acceder a Nextcloud en este momento."
+  },
+  "homeboxSearch": {
+    "title": "Buscar en Homebox",
+    "hint": "Encuentra dónde se guarda algo y cuántos quedan.",
+    "pantryTitle": "En otras partes de la casa",
+    "pantryHint": "Busca en el inventario de Homebox: herramientas, recambios, electrodomésticos.",
+    "label": "Buscar en Homebox",
+    "placeholder": "Ej.: taladro, bombillas",
+    "search": "Buscar",
+    "searching": "Buscando…",
+    "empty": "Nada en Homebox coincide con «{{query}}».",
+    "unreachable": "No se puede contactar con Homebox en este momento.",
+    "quantity": "Cant.: {{value}}",
+    "open": "Abrir en Homebox"
   }
 }

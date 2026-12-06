@@ -78,7 +78,8 @@
     "applyTemplateFailed": "Não foi possível aplicar este modelo.",
     "selectTemplateDelete": "Selecione um modelo para excluir.",
     "deleteTemplateFailed": "Não foi possível excluir este modelo.",
-    "updateFailed": "Não foi possível atualizar o item"
+    "updateFailed": "Não foi possível atualizar o item",
+    "homeboxFailed": "Não foi possível adicionar este item ao Homebox."
   },
   "quantity": {
     "edit": "Alterar quantidade",
@@ -136,5 +137,9 @@
     "showerGel": "Sabonete líquido",
     "tissues": "Lenços de papel",
     "plasters": "Curativos"
+  },
+  "homebox": {
+    "add": "Adicionar ao Homebox",
+    "open": "No Homebox"
   }
 }

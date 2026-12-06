@@ -5,7 +5,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
 import { formatCurrency } from '../lib/utils';
 import { intlLocale } from '../i18n/format';
-import { Plus, Trash2, Check, ShoppingBag, Save, ListChecks, Store, ChevronLeft, Minus } from 'lucide-react';
+import { Plus, Trash2, Check, ShoppingBag, Save, ListChecks, Store, ChevronLeft, Minus, PackagePlus, ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
@@ -26,6 +26,7 @@ interface ShoppingItem {
     price?: number;
     is_checked: boolean;
     notes?: string;
+    homebox_entity_id?: string | null;
 }
 
 interface ShoppingTemplate {
@@ -78,9 +79,16 @@ const ShoppingList: React.FC = () => {
     // Which item's quantity is being edited inline, and the value being typed.
     const [editingQuantityId, setEditingQuantityId] = useState<string | null>(null);
     const [quantityDraft, setQuantityDraft] = useState('');
+    // The family's Homebox address, when it is connected: bought items can go
+    // into its inventory, and link to their page there (<base>/item/<id>).
+    const [homeboxBase, setHomeboxBase] = useState<string | null>(null);
+    const [addingToHomebox, setAddingToHomebox] = useState<string | null>(null);
 
     useEffect(() => {
         void Promise.all([loadItems(), loadTemplates()]).finally(() => setLoading(false));
+        api.get<{ success: boolean; data: Array<{ type: string; base_url: string }> }>('/api/integrations')
+            .then((response) => setHomeboxBase(response.data?.find((i) => i.type === 'homebox')?.base_url ?? null))
+            .catch(() => setHomeboxBase(null));
     }, []);
 
     // If the family's custom list doesn't contain the form's current category
@@ -232,6 +240,22 @@ const ShoppingList: React.FC = () => {
             const next = Math.max(0, Math.round((base + delta) * 100) / 100);
             return next === 0 ? '' : String(next);
         });
+    };
+
+    const addToHomebox = async (item: ShoppingItem) => {
+        setError('');
+        setAddingToHomebox(item.id);
+        try {
+            const response = await api.post<{ success: boolean; data: ShoppingItem }>(`/api/shopping/${item.id}/homebox`, {});
+            if (response.success) {
+                setItems((prev) => prev.map((c) => (c.id === item.id ? response.data : c)));
+            }
+        } catch (err) {
+            console.error('Failed to add to Homebox:', err);
+            setError(t('shopping:errors.homeboxFailed'));
+        } finally {
+            setAddingToHomebox(null);
+        }
     };
 
     const clearCheckedItems = async () => {
@@ -738,7 +762,36 @@ const ShoppingList: React.FC = () => {
                                                     <Check className="h-3 w-3 text-white" />
                                                 </span>
                                             </button>
-                                            <p className="line-through text-caption text-muted-foreground">{item.name}</p>
+                                            <p className="min-w-0 flex-1 truncate line-through text-caption text-muted-foreground">{item.name}</p>
+                                            {homeboxBase && item.homebox_entity_id ? (
+                                                <a
+                                                    href={`${homeboxBase}/item/${item.homebox_entity_id}`}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    title={t('shopping:homebox.open')}
+                                                    aria-label={t('shopping:homebox.open')}
+                                                    className="flex min-h-8 flex-shrink-0 items-center gap-1 text-micro text-primary hover:underline"
+                                                >
+                                                    <ExternalLink className="h-3.5 w-3.5" />
+                                                    {/* A phone has no room for the sentence next to the name. */}
+                                                    <span className="sm:hidden">Homebox</span>
+                                                    <span className="hidden sm:inline">{t('shopping:homebox.open')}</span>
+                                                </a>
+                                            ) : homeboxBase ? (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    disabled={addingToHomebox === item.id}
+                                                    onClick={() => addToHomebox(item)}
+                                                    title={t('shopping:homebox.add')}
+                                                    aria-label={t('shopping:homebox.add')}
+                                                    className="flex-shrink-0 text-micro"
+                                                >
+                                                    <PackagePlus className="mr-1 h-3.5 w-3.5" />
+                                                    <span className="sm:hidden">Homebox</span>
+                                                    <span className="hidden sm:inline">{t('shopping:homebox.add')}</span>
+                                                </Button>
+                                            ) : null}
                                         </div>
                                     ))}
                                 </div>

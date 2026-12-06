@@ -426,4 +426,12 @@ export const coreMigrations: readonly Migration[] = [
             'CREATE INDEX idx_budget_transfers_user ON budget_transfers(user_id, date)',
         ],
     },
+    {
+        // A bought item added to the family's Homebox inventory: the id of the
+        // entity it became there, so it is added once and can be linked to.
+        id: 'core/0020-shopping-homebox-entity',
+        statements: [
+            'ALTER TABLE shopping_items ADD COLUMN homebox_entity_id TEXT',
+        ],
+    },
 ];

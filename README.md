@@ -102,6 +102,7 @@ Connect OpenFamily to the rest of your self-hosted setup from the Integrations p
 | **Tandoor** | 🌿 Recipes, meal plan | Import via the Django REST API (meal plan: "Import from Tandoor" button on the meal planning page) |
 | **Home Assistant** | 🏠 Shopping | Shopping-list sync over WebSocket (modern `todo` entities + legacy) |
 | **Grocy** | 🥦 Shopping & stock | Shopping list and stock synchronization |
+| **Homebox** | 📦 Home inventory | Scheduled maintenance and warranty ends in the calendar, inventory search, and a bought item added to the inventory with one button (Homebox 0.26 or later) |
 | **Nextcloud** | ☁️ Calendar | CalDAV import with auto-discovery and per-UID deduplication; choose which calendars come in, and who their events are for |
 
 > 🎬 Thanks to **[Makernix](https://www.youtube.com/@Makernix)**: the idea of connecting

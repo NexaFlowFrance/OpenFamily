@@ -86,7 +86,8 @@
     "applyTemplateFailed": "Не удалось применить шаблон.",
     "selectTemplateDelete": "Выберите шаблон для удаления.",
     "deleteTemplateFailed": "Не удалось удалить шаблон.",
-    "updateFailed": "Не удалось обновить товар"
+    "updateFailed": "Не удалось обновить товар",
+    "homeboxFailed": "Не удалось добавить этот товар в Homebox."
   },
   "catalog": {
     "bread": "Хлеб",
@@ -144,5 +145,9 @@
     "increase": "Увеличить",
     "unset": "Указать количество",
     "done": "Готово"
+  },
+  "homebox": {
+    "add": "Добавить в Homebox",
+    "open": "В Homebox"
   }
 }

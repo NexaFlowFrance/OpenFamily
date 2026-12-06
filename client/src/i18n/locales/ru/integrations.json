@@ -64,6 +64,14 @@
       "keyLabel": "API-ключ",
       "keyPlaceholder": "Grocy > Управление > API-ключи"
     },
+    "homebox": {
+      "tagline": "Домашний инвентарь",
+      "description": "Добавляйте в календарь обслуживание и окончание гарантий из Homebox.",
+      "urlLabel": "Адрес экземпляра",
+      "urlPlaceholder": "https://homebox.mydomain.com",
+      "keyLabel": "API-ключ",
+      "keyPlaceholder": "API-ключ, созданный в Homebox"
+    },
     "nextcloud": {
       "tagline": "Персональное облако",
       "description": "Импортируйте события календаря Nextcloud в семейный календарь.",
@@ -140,5 +148,19 @@
     "saved": "Сохранено. Применится при следующей синхронизации.",
     "error": "Не удалось сохранить. Попробуйте ещё раз.",
     "unreachable": "Nextcloud сейчас недоступен."
+  },
+  "homeboxSearch": {
+    "title": "Поиск в Homebox",
+    "hint": "Узнайте, где что лежит и сколько осталось.",
+    "pantryTitle": "В других местах дома",
+    "pantryHint": "Поиск по инвентарю Homebox: инструменты, запчасти, техника.",
+    "label": "Поиск в Homebox",
+    "placeholder": "Например: дрель, лампочки",
+    "search": "Найти",
+    "searching": "Поиск…",
+    "empty": "В Homebox ничего не найдено по запросу «{{query}}».",
+    "unreachable": "Homebox сейчас недоступен.",
+    "quantity": "Кол-во: {{value}}",
+    "open": "Открыть в Homebox"
   }
 }

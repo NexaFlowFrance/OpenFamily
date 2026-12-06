@@ -3,6 +3,9 @@ import { getClient, query } from '../db';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { toNullIfEmpty, toOptionalNumber } from '../lib/normalize';
 import { broadcast } from '../lib/broadcaster';
+import { decryptCredentials } from '../utils/crypto';
+import { assertSafeIntegrationUrl, UnsafeUrlError } from '../utils/urlGuard';
+import { createHomeboxItem, itemLink } from '../services/integrations/homebox';
 
 const router = Router();
 
@@ -139,6 +142,86 @@ router.delete('/:id', async (req: AuthRequest, res) => {
     } catch (error) {
         console.error('Delete shopping item error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+// POST /api/shopping/:id/homebox - adds a bought (ticked) item to the
+// family's Homebox inventory, once. The Homebox key never reaches the browser.
+router.post('/:id/homebox', async (req: AuthRequest, res) => {
+    const client = await getClient();
+    try {
+        // The item stays locked until its Homebox id is stored: a second click
+        // at the same moment waits here, then finds it already added.
+        await client.query('BEGIN');
+        const found = await client.query(
+            'SELECT * FROM shopping_items WHERE id = $1 AND user_id = $2 FOR UPDATE',
+            [req.params.id, req.userId]
+        );
+        const item = found.rows[0];
+        if (!item) {
+            await client.query('ROLLBACK');
+            return res.status(404).json({ success: false, error: 'Item not found' });
+        }
+        if (!item.is_checked) {
+            await client.query('ROLLBACK');
+            return res.status(409).json({ success: false, error: 'Item not bought yet' });
+        }
+        if (item.homebox_entity_id) {
+            await client.query('ROLLBACK');
+            return res.status(409).json({ success: false, error: 'Item already in Homebox' });
+        }
+
+        const integration = await client.query(
+            `SELECT base_url, encrypted_credentials FROM integrations
+             WHERE family_id = $1 AND type = 'homebox'`,
+            [req.userId]
+        );
+        const integ = integration.rows[0] as { base_url: string; encrypted_credentials: string | null } | undefined;
+        if (!integ || !integ.encrypted_credentials) {
+            await client.query('ROLLBACK');
+            return res.status(404).json({ success: false, error: 'Aucune integration Homebox configuree' });
+        }
+
+        // Re-validate the stored URL at use time (DNS answers can change).
+        await assertSafeIntegrationUrl(integ.base_url);
+
+        let created: { id: string; url: string };
+        try {
+            const { apiKey } = decryptCredentials(integ.encrypted_credentials);
+            // Homebox counts whole things. Any other amount (500 g, 1.5 L)
+            // goes into the description instead, and Homebox counts one.
+            const amount = item.quantity === null ? null : Number(item.quantity);
+            const counted = amount !== null && !item.unit && Number.isInteger(amount);
+            const written = amount !== null && !counted ? [amount, item.unit].filter(Boolean).join(' ') : null;
+            created = await createHomeboxItem(integ.base_url, apiKey ?? '', {
+                name: item.name,
+                description: [written, item.notes].filter(Boolean).join('\n\n'),
+                quantity: counted ? amount : null,
+            });
+        } catch (e) {
+            await client.query('ROLLBACK');
+            console.error('Add to Homebox error:', e instanceof Error ? e.message : e);
+            return res.status(502).json({ success: false, error: 'Homebox indisponible' });
+        }
+
+        const updated = await client.query(
+            `UPDATE shopping_items SET homebox_entity_id = $1, updated_at = CURRENT_TIMESTAMP
+             WHERE id = $2 AND user_id = $3 RETURNING *`,
+            [created.id, item.id, req.userId]
+        );
+        await client.query('COMMIT');
+
+        broadcast(req.userId!, { type: 'update', entity: 'shopping', action: 'updated' });
+        res.json({ success: true, data: { ...updated.rows[0], homebox_url: itemLink(integ.base_url, created.id) } });
+    } catch (error) {
+        await client.query('ROLLBACK').catch(() => undefined);
+        if (error instanceof UnsafeUrlError) {
+            return res.status(400).json({ success: false, error: error.message });
+        }
+        console.error('Add to Homebox error:', error);
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    } finally {
+        client.release();
     }
 });
 

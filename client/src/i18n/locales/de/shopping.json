@@ -78,7 +78,8 @@
     "applyTemplateFailed": "Diese Vorlage konnte nicht angewendet werden.",
     "selectTemplateDelete": "Wähle eine Vorlage zum Löschen aus.",
     "deleteTemplateFailed": "Diese Vorlage konnte nicht gelöscht werden.",
-    "updateFailed": "Der Artikel konnte nicht aktualisiert werden"
+    "updateFailed": "Der Artikel konnte nicht aktualisiert werden",
+    "homeboxFailed": "Dieser Artikel konnte nicht zu Homebox hinzugefügt werden."
   },
   "catalog": {
     "bread": "Brot",
@@ -136,5 +137,9 @@
     "increase": "Erhöhen",
     "unset": "Menge festlegen",
     "done": "Fertig"
+  },
+  "homebox": {
+    "add": "Zu Homebox hinzufügen",
+    "open": "In Homebox"
   }
 }

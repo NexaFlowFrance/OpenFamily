@@ -9,6 +9,7 @@ import {
     testHomeAssistantConnection, syncHomeAssistant, parseTodoEntityIds, MAX_TODO_ENTITIES, TOO_MANY_TODO_ENTITIES,
 } from '../services/integrations/homeassistant';
 import { testGrocyConnection, syncGrocy } from '../services/integrations/grocy';
+import { testHomeboxConnection, syncHomebox, removeHomeboxEvents, searchHomeboxItems } from '../services/integrations/homebox';
 import {
     testNextcloudConnection, syncNextcloud, listNextcloudCalendars, nextcloudCalendarSettings, parseNextcloudCalendarSettings,
 } from '../services/integrations/nextcloud';
@@ -60,6 +61,36 @@ router.get('/immich/photo', async (req: AuthRequest, res) => {
             return res.status(400).json({ success: false, error: e.message });
         }
         res.status(502).json({ success: false, error: 'Immich indisponible' });
+    }
+});
+
+// GET /api/integrations/homebox/search?q=drill - items of the family's Homebox
+// that match, for any member of the family (the key never reaches the browser).
+const MAX_HOMEBOX_QUERY = 100;
+router.get('/homebox/search', async (req: AuthRequest, res) => {
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    if (!q || q.length > MAX_HOMEBOX_QUERY) {
+        return res.status(400).json({ success: false, error: `q (1 a ${MAX_HOMEBOX_QUERY} caracteres) est requis` });
+    }
+    try {
+        const result = await query(
+            `SELECT base_url, encrypted_credentials FROM integrations
+             WHERE family_id = $1 AND type = 'homebox'`,
+            [req.userId]
+        );
+        const integ = result.rows[0] as { base_url: string; encrypted_credentials: string | null } | undefined;
+        if (!integ || !integ.encrypted_credentials) {
+            return res.status(404).json({ success: false, error: 'Aucune integration Homebox configuree' });
+        }
+        await assertSafeIntegrationUrl(integ.base_url);
+        const apiKey = decryptCredentials(integ.encrypted_credentials).apiKey ?? '';
+        const items = await searchHomeboxItems(integ.base_url, apiKey, q);
+        res.json({ success: true, data: items });
+    } catch (e) {
+        if (e instanceof UnsafeUrlError) {
+            return res.status(400).json({ success: false, error: e.message });
+        }
+        res.status(502).json({ success: false, error: 'Homebox indisponible' });
     }
 });
 
@@ -337,6 +368,7 @@ router.post('/test', requireParent, async (req: AuthRequest, res) => {
             case 'grocy':         result = await testGrocyConnection(cleanUrl, apiKey); break;
             case 'nextcloud':     result = await testNextcloudConnection(cleanUrl, (req.body as Record<string, string>).username, (req.body as Record<string, string>).password); break;
             case 'immich':        result = await testImmichConnection(cleanUrl, apiKey); break;
+            case 'homebox':       result = await testHomeboxConnection(cleanUrl, apiKey); break;
             default:              result = { success: false, message: "Type d'integration inconnu" };
         }
         res.json(result);
@@ -436,6 +468,7 @@ router.post('/:id/sync', requireParent, async (req: AuthRequest, res) => {
                 case 'grocy':         syncResult = await syncGrocy(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials); break;
                 case 'nextcloud':     syncResult = await syncNextcloud(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials, integ.config || {}); break;
                 case 'immich':        syncResult = await syncImmich(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials); break;
+                case 'homebox':       syncResult = await syncHomebox(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials); break;
                 default: throw new Error('Type inconnu');
             }
 
@@ -445,6 +478,7 @@ router.post('/:id/sync', requireParent, async (req: AuthRequest, res) => {
             );
 
             broadcast(req.userId!, { type: 'update', entity: 'integrations', action: 'synced' });
+            if (integ.type === 'homebox') broadcast(req.userId!, { type: 'update', entity: 'appointments', action: 'updated' });
             res.json({ success: true, data: syncResult });
         } catch (syncError) {
             const msg = syncError instanceof Error ? syncError.message : 'Sync error';
@@ -460,11 +494,15 @@ router.post('/:id/sync', requireParent, async (req: AuthRequest, res) => {
 router.delete('/:id', requireParent, async (req: AuthRequest, res) => {
     try {
         const result = await query(
-            'DELETE FROM integrations WHERE id = $1 AND family_id = $2 RETURNING id',
+            'DELETE FROM integrations WHERE id = $1 AND family_id = $2 RETURNING id, type',
             [req.params.id, req.userId]
         );
         if (result.rows.length === 0) {
             return res.status(404).json({ success: false, error: 'Integration introuvable' });
+        }
+        // The appointments a Homebox sync made go with it.
+        if (result.rows[0].type === 'homebox' && await removeHomeboxEvents(req.userId!) > 0) {
+            broadcast(req.userId!, { type: 'update', entity: 'appointments', action: 'deleted' });
         }
         res.json({ success: true });
     } catch {

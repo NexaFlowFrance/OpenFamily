@@ -64,6 +64,14 @@
       "keyLabel": "Clau de l'API",
       "keyPlaceholder": "de Grocy > gestionar > API keys"
     },
+    "homebox": {
+      "tagline": "Inventari de la llar",
+      "description": "Porta al calendari el manteniment i les fins de garantia de Homebox.",
+      "urlLabel": "URL de la instància",
+      "urlPlaceholder": "https://homebox.elmeudomini.com",
+      "keyLabel": "Clau de l'API",
+      "keyPlaceholder": "Una clau API creada a Homebox"
+    },
     "nextcloud": {
       "tagline": "Núvol personal",
       "description": "Importa els esdeveniments del calendari de Nextcloud a les teves cites.",
@@ -138,5 +146,19 @@
     "saved": "Desat. S'aplica a la propera sincronització.",
     "error": "No s'ha pogut desar. Torna-ho a provar.",
     "unreachable": "Ara mateix no es pot accedir a Nextcloud."
+  },
+  "homeboxSearch": {
+    "title": "Cercar a Homebox",
+    "hint": "Troba on es guarda una cosa i quantes en queden.",
+    "pantryTitle": "En altres llocs de la casa",
+    "pantryHint": "Cerca a l’inventari de Homebox: eines, recanvis, electrodomèstics.",
+    "label": "Cercar a Homebox",
+    "placeholder": "P. ex.: trepant, bombetes",
+    "search": "Cerca",
+    "searching": "Cercant…",
+    "empty": "Res a Homebox coincideix amb «{{query}}».",
+    "unreachable": "Ara mateix no es pot accedir a Homebox.",
+    "quantity": "Quant.: {{value}}",
+    "open": "Obre a Homebox"
   }
 }

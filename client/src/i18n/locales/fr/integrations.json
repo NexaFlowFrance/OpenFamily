@@ -64,6 +64,14 @@
       "keyLabel": "Clé API",
       "keyPlaceholder": "Depuis Grocy > Gestion > Clés API"
     },
+    "homebox": {
+      "tagline": "Inventaire de la maison",
+      "description": "Ajoutez à votre calendrier l'entretien prévu et les fins de garantie de Homebox.",
+      "urlLabel": "URL de l'instance",
+      "urlPlaceholder": "https://homebox.mondomaine.com",
+      "keyLabel": "Clé API",
+      "keyPlaceholder": "Une clé API créée dans Homebox"
+    },
     "nextcloud": {
       "tagline": "Cloud personnel",
       "description": "Importez vos événements de calendrier Nextcloud dans vos rendez-vous.",
@@ -138,5 +146,19 @@
     "saved": "Enregistré. Appliqué à la prochaine synchronisation.",
     "error": "Enregistrement impossible. Réessayez.",
     "unreachable": "Nextcloud est injoignable pour le moment."
+  },
+  "homeboxSearch": {
+    "title": "Chercher dans Homebox",
+    "hint": "Retrouvez où une chose est rangée, et combien il en reste.",
+    "pantryTitle": "Ailleurs dans la maison",
+    "pantryHint": "Cherchez dans l’inventaire Homebox : outils, pièces de rechange, appareils.",
+    "label": "Chercher dans Homebox",
+    "placeholder": "Ex. perceuse, ampoules",
+    "search": "Chercher",
+    "searching": "Recherche…",
+    "empty": "Rien dans Homebox ne correspond à « {{query}} ».",
+    "unreachable": "Homebox est injoignable pour le moment.",
+    "quantity": "Qté : {{value}}",
+    "open": "Ouvrir dans Homebox"
   }
 }

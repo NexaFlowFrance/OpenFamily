@@ -94,6 +94,8 @@ interface PlanningEntry {
     start_time: string;
     end_time: string;
     location?: string;
+    // Dates on which a weekly entry does not happen, 'YYYY-MM-DD'.
+    excluded_dates?: string[];
 }
 
 interface LatestFamilyPost {
@@ -492,7 +494,10 @@ const Dashboard: React.FC = () => {
             dayOfWeek: isoWeekdayAtOffset(i),
         })).map((day) => ({
             ...day,
-            items: planning.filter((entry) => entry.day_of_week === day.dayOfWeek),
+            // An occurrence cancelled for that date is not happening: it stays
+            // struck through on the Planning page, and is left out here (#168).
+            items: planning.filter((entry) => entry.day_of_week === day.dayOfWeek
+                && !(entry.excluded_dates ?? []).includes(format(day.date, 'yyyy-MM-dd'))),
         })).filter((day) => day.items.length > 0);
 
         return (

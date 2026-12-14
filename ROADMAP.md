@@ -170,6 +170,20 @@ can shift based on feedback: issues and discussions are welcome.
 - **One day, two views on the kiosk** *(v2.4)*: "Today" lists appointments
   and planning together; "Who's where" lists them by person.
 - **Argentine peso** *(v2.4)*, contributed by jmartinez-rs.
+- **Notifications on Android phones** *(v2.5)*: the app shows the family's
+  notifications even when it is closed, and appointment reminders are
+  scheduled on the phone itself.
+- **The Android app in its own colours** *(v2.5)*: the phone's bars take the
+  app's background, and "Phone colours" follows the wallpaper (Material You).
+- **Budget accounts** *(v2.5)*: accounts with their balance, and transfers
+  between them.
+- **Homebox** *(v2.5)*: maintenance and warranty ends in the calendar, an
+  inventory search, a bought item added to the inventory. Contributed by
+  rainearii.
+- **Meals, weeks ahead** *(v2.5)*: up to four weeks at once, meals and
+  recipes dragged onto the planner.
+- **Overlaps that warn** *(v2.5)*: two planning entries at the same time are
+  saved, with a warning on both.
 
 ## Under consideration
 

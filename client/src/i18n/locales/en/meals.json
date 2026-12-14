@@ -4,6 +4,7 @@
   "subtitle": "Plan your meals for the week",
   "thisWeek": "This week",
   "weekOf": "Week of {{start}} to {{end}}",
+  "weeksShown": "Weeks",
   "mealTypes": {
     "Petit-déjeuner": "Breakfast",
     "Déjeuner": "Lunch",
@@ -16,6 +17,7 @@
     "descriptionFmt": "{{type}}, {{date}}"
   },
   "form": {
+    "date": "Day",
     "mealType": "Meal type",
     "recipe": "Recipe (optional)",
     "noRecipe": "No recipe",
@@ -25,11 +27,19 @@
     "notesPlaceholder": "Additional notes…",
     "recipeSearch": "Search recipes…"
   },
+  "recipeBook": {
+    "button": "Recipe book",
+    "title": "Recipe book",
+    "hint": "Drag a recipe onto a meal.",
+    "tags": "Tags",
+    "allTags": "All",
+    "empty": "No recipe matches."
+  },
   "shopping": {
     "button": "Add ingredients to shopping list",
     "dialogTitle": "Add ingredients to the shopping list",
     "dialogDescription": "Ingredients from the recipes planned between {{start}} and {{end}}. Uncheck anything you don't need.",
-    "empty": "No meal with a recipe is planned this week.",
+    "empty": "No meal with a recipe is planned for the weeks shown.",
     "selectedCount": "{{selected}} of {{total}} ingredients selected",
     "alreadyOnList": "already on the list",
     "confirm_one": "Add {{count}} ingredient",
@@ -71,6 +81,7 @@
     "loadPlans": "Unable to load the planner.",
     "loadRecipes": "Unable to load recipes.",
     "save": "Unable to save this meal.",
-    "delete": "Unable to delete this meal."
+    "delete": "Unable to delete this meal.",
+    "move": "Unable to move this meal."
   }
 }

@@ -4,6 +4,7 @@
   "subtitle": "Organisez vos repas de la semaine",
   "thisWeek": "Cette semaine",
   "weekOf": "Semaine du {{start}} au {{end}}",
+  "weeksShown": "Semaines",
   "mealTypes": {
     "Petit-déjeuner": "Petit-déjeuner",
     "Déjeuner": "Déjeuner",
@@ -16,6 +17,7 @@
     "descriptionFmt": "{{type}}, {{date}}"
   },
   "form": {
+    "date": "Jour",
     "mealType": "Type de repas",
     "recipe": "Recette (facultatif)",
     "noRecipe": "Aucune recette",
@@ -25,11 +27,19 @@
     "notesPlaceholder": "Notes supplémentaires…",
     "recipeSearch": "Rechercher une recette…"
   },
+  "recipeBook": {
+    "button": "Livre de recettes",
+    "title": "Livre de recettes",
+    "hint": "Glissez une recette sur un repas.",
+    "tags": "Étiquettes",
+    "allTags": "Toutes",
+    "empty": "Aucune recette ne correspond."
+  },
   "shopping": {
     "button": "Ajouter les ingrédients aux courses",
     "dialogTitle": "Ajouter les ingrédients à la liste de courses",
     "dialogDescription": "Ingrédients des recettes prévues du {{start}} au {{end}}. Décochez ce dont vous n'avez pas besoin.",
-    "empty": "Aucun repas avec recette n'est prévu cette semaine.",
+    "empty": "Aucun repas avec recette n'est prévu sur les semaines affichées.",
     "selectedCount": "{{selected}} ingrédient(s) sélectionné(s) sur {{total}}",
     "alreadyOnList": "déjà dans la liste",
     "confirm_one": "Ajouter {{count}} ingrédient",
@@ -71,6 +81,7 @@
     "loadPlans": "Impossible de charger le planning.",
     "loadRecipes": "Impossible de charger les recettes.",
     "save": "Impossible d'enregistrer ce repas.",
-    "delete": "Impossible de supprimer ce repas."
+    "delete": "Impossible de supprimer ce repas.",
+    "move": "Impossible de déplacer ce repas."
   }
 }

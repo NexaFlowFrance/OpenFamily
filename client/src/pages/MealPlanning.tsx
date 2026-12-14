@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { api } from '../lib/api';
-import { Plus, ChevronLeft, ChevronRight, Edit2, Trash2, ShoppingCart, Sparkles, Loader2, UtensilsCrossed, Download } from 'lucide-react';
+import { Plus, ChevronLeft, ChevronRight, Edit2, Trash2, ShoppingCart, Sparkles, Loader2, UtensilsCrossed, Download, BookOpen, GripVertical } from 'lucide-react';
 import { Card, CardContent, Button, Dialog, Input, Select, Textarea, useToast } from '../components/ui';
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, addWeeks, subWeeks, isToday } from 'date-fns';
 import { dateLocale, weekStartsOn, datePattern } from '../i18n/format';
@@ -29,6 +29,7 @@ interface Recipe {
     name: string;
     category: string;
     ingredients?: string[];
+    tags?: string[];
 }
 
 interface IngredientLine {
@@ -40,6 +41,22 @@ interface IngredientLine {
 }
 
 const MEAL_TYPES = ['Petit-déjeuner', 'Déjeuner', 'Dîner', 'Snack'];
+
+// How many weeks the planner shows at once, kept on the device (issue #174):
+// a family that plans a month on one evening sees it all, another keeps one.
+const WEEKS_KEY = 'of_meal_weeks';
+const WEEK_COUNTS = [1, 2, 3, 4];
+const storedWeekCount = (): number => {
+    try {
+        const n = Number(localStorage.getItem(WEEKS_KEY));
+        return WEEK_COUNTS.includes(n) ? n : 1;
+    } catch {
+        return 1;
+    }
+};
+
+/** What is being dragged: a planned meal, or a recipe from the recipe book. */
+type Dragged = { kind: 'meal'; id: string } | { kind: 'recipe'; id: string };
 
 // One Tandoor meal plan entry, as returned by GET /api/integrations/tandoor/meal-plan.
 interface TandoorMealEntry {
@@ -75,6 +92,21 @@ const MealPlanning: React.FC = () => {
     const mealTypeLabel = (v: string) => t(`meals:mealTypes.${v}`, { defaultValue: v });
     const recipeCategoryLabel = (v: string) => t(`recipes:categories.${v}`, { defaultValue: v });
     const [currentWeek, setCurrentWeek] = useState(new Date());
+    const [weekCount, setWeekCountState] = useState(storedWeekCount);
+    const setWeekCount = (n: number) => {
+        setWeekCountState(n);
+        try {
+            localStorage.setItem(WEEKS_KEY, String(n));
+        } catch {
+            // Storage refused: the choice lasts for this visit.
+        }
+    };
+    // The recipe book beside the planner, to drag recipes from.
+    const [recipeBookOpen, setRecipeBookOpen] = useState(false);
+    const [bookQuery, setBookQuery] = useState('');
+    const [bookTag, setBookTag] = useState<string | null>(null);
+    const dragged = useRef<Dragged | null>(null);
+    const [dropTarget, setDropTarget] = useState<string | null>(null);
     const [mealPlans, setMealPlans] = useState<MealPlan[]>([]);
     const [recipes, setRecipes] = useState<Recipe[]>([]);
     // Typed filter over the recipe menu, shown once the list is long.
@@ -110,16 +142,27 @@ const MealPlanning: React.FC = () => {
     const canImportTandoor = tandoorAvailable && user?.role !== 'enfant';
 
     const [formData, setFormData] = useState({
+        date: '',
         meal_type: 'Déjeuner',
         recipe_id: '',
         custom_meal: '',
         notes: '',
     });
 
+    // The weeks shown: the one picked and the next ones.
+    const weekStart = startOfWeek(currentWeek, { weekStartsOn: weekStartsOn() });
+    const weekEnd = endOfWeek(currentWeek, { weekStartsOn: weekStartsOn() });
+    const rangeEnd = endOfWeek(addWeeks(weekStart, weekCount - 1), { weekStartsOn: weekStartsOn() });
+    const weeks = WEEK_COUNTS.slice(0, weekCount).map((_, index) => {
+        const start = addWeeks(weekStart, index);
+        const end = endOfWeek(start, { weekStartsOn: weekStartsOn() });
+        return { start, end, days: eachDayOfInterval({ start, end }) };
+    });
+
     useEffect(() => {
         loadMealPlans();
         loadRecipes();
-    }, [currentWeek]);
+    }, [currentWeek, weekCount]);
     useEffect(() => {
         // The import button only makes sense once Tandoor is connected.
         api.get<{ success: boolean; data: Array<{ type: string }> }>('/api/integrations')
@@ -131,10 +174,8 @@ const MealPlanning: React.FC = () => {
 
     const loadMealPlans = async () => {
         try {
-            const start = startOfWeek(currentWeek, { weekStartsOn: weekStartsOn() });
-            const end = endOfWeek(currentWeek, { weekStartsOn: weekStartsOn() });
             const response = await api.get<{ success: boolean; data: MealPlan[] }>(
-                `/api/meal-plans?start_date=${format(start, 'yyyy-MM-dd')}&end_date=${format(end, 'yyyy-MM-dd')}`
+                `/api/meal-plans?start_date=${format(weekStart, 'yyyy-MM-dd')}&end_date=${format(rangeEnd, 'yyyy-MM-dd')}`
             );
             if (response.success) {
                 setMealPlans(response.data);
@@ -165,18 +206,21 @@ const MealPlanning: React.FC = () => {
         setError('');
 
         try {
-            const payload = {
-                date: format(selectedDate, 'yyyy-MM-dd'),
-                meal_type: formData.meal_type,
+            const day = formData.date || format(selectedDate, 'yyyy-MM-dd');
+            const content = {
                 recipe_id: formData.recipe_id || null,
                 custom_meal: formData.custom_meal || null,
                 notes: formData.notes || null,
             };
 
             if (editingMeal) {
-                await api.put(`/api/meal-plans/${editingMeal.id}`, payload);
+                // Another day or meal: moved first, swapping with a meal already there.
+                if (day !== editingMeal.date || formData.meal_type !== editingMeal.meal_type) {
+                    await api.post(`/api/meal-plans/${editingMeal.id}/move`, { date: day, meal_type: formData.meal_type });
+                }
+                await api.put(`/api/meal-plans/${editingMeal.id}`, content);
             } else {
-                await api.post('/api/meal-plans', payload);
+                await api.post('/api/meal-plans', { date: day, meal_type: formData.meal_type, ...content });
             }
             setDialogOpen(false);
             resetForm();
@@ -204,6 +248,7 @@ const MealPlanning: React.FC = () => {
         setSelectedDate(new Date(meal.date + 'T12:00:00'));
         setSelectedMealType(meal.meal_type);
         setFormData({
+            date: meal.date,
             meal_type: meal.meal_type,
             recipe_id: meal.recipe_id || '',
             custom_meal: meal.custom_meal || '',
@@ -218,6 +263,7 @@ const MealPlanning: React.FC = () => {
         setSelectedDate(date);
         setSelectedMealType(mealType);
         setFormData({
+            date: format(date, 'yyyy-MM-dd'),
             meal_type: mealType,
             recipe_id: '',
             custom_meal: '',
@@ -234,6 +280,7 @@ const MealPlanning: React.FC = () => {
         setSelectedMealType('');
         setError('');
         setFormData({
+            date: '',
             meal_type: 'Déjeuner',
             recipe_id: '',
             custom_meal: '',
@@ -241,7 +288,82 @@ const MealPlanning: React.FC = () => {
         });
     };
 
-    // Aggregate every ingredient from the displayed week's recipe-based meals
+    // ── Drag and drop (issue #174) ──────────────────────────────────────────
+    // A meal dropped on another slot moves there, and swaps with the meal
+    // already in it. A recipe from the recipe book fills the slot, in place of
+    // what was planned. On a phone, the day of a meal changes in its dialog.
+    const slotKey = (date: Date, mealType: string) => `${format(date, 'yyyy-MM-dd')}|${mealType}`;
+
+    const dropOn = async (date: Date, mealType: string) => {
+        const payload = dragged.current;
+        dragged.current = null;
+        setDropTarget(null);
+        if (!payload) return;
+        const day = format(date, 'yyyy-MM-dd');
+        try {
+            if (payload.kind === 'meal') {
+                const meal = mealPlans.find((m) => m.id === payload.id);
+                if (!meal || (meal.date === day && meal.meal_type === mealType)) return;
+                await api.post(`/api/meal-plans/${payload.id}/move`, { date: day, meal_type: mealType });
+            } else {
+                await api.post('/api/meal-plans', { date: day, meal_type: mealType, recipe_id: payload.id, custom_meal: null });
+            }
+            await loadMealPlans();
+        } catch (error) {
+            console.error('Failed to move meal:', error);
+            setError(error instanceof Error ? error.message : t('meals:errors.move'));
+        }
+    };
+
+    const slotDrag = (date: Date, mealType: string, meal?: MealPlan) => ({
+        draggable: Boolean(meal),
+        onDragStart: (e: React.DragEvent) => {
+            if (!meal) return;
+            dragged.current = { kind: 'meal', id: meal.id };
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', meal.recipe?.name || meal.custom_meal || '');
+        },
+        onDragEnd: () => {
+            dragged.current = null;
+            setDropTarget(null);
+        },
+        onDragOver: (e: React.DragEvent) => {
+            if (!dragged.current) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = dragged.current.kind === 'meal' ? 'move' : 'copy';
+            const key = slotKey(date, mealType);
+            if (dropTarget !== key) setDropTarget(key);
+        },
+        onDrop: (e: React.DragEvent) => {
+            e.preventDefault();
+            void dropOn(date, mealType);
+        },
+    });
+    const dropRing = (date: Date, mealType: string) =>
+        dropTarget === slotKey(date, mealType) ? 'ring-2 ring-primary ring-offset-1 ring-offset-card' : '';
+
+    const recipeDrag = (recipe: Recipe) => ({
+        draggable: true,
+        onDragStart: (e: React.DragEvent) => {
+            dragged.current = { kind: 'recipe', id: recipe.id };
+            e.dataTransfer.effectAllowed = 'copy';
+            e.dataTransfer.setData('text/plain', recipe.name);
+        },
+        onDragEnd: () => {
+            dragged.current = null;
+            setDropTarget(null);
+        },
+    });
+
+    const bookTags = [...new Set(recipes.flatMap((recipe) => recipe.tags || []).map((tag) => tag.trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+    const bookRecipes = recipes
+        .filter((recipe) => !bookTag || (recipe.tags || []).some((tag) => tag.trim() === bookTag))
+        .filter((recipe) => !bookQuery.trim()
+            || foldText(`${recipe.name} ${recipeCategoryLabel(recipe.category)} ${(recipe.tags || []).join(' ')}`).includes(foldText(bookQuery)))
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+    // Aggregate every ingredient from the displayed weeks' recipe-based meals
     // (custom meals without recipe_id are skipped), then open the confirmation
     // dialog. Identical strings (trimmed, case-insensitive) are merged with a
     // ×N count; ingredients already on the list (unchecked) start unselected.
@@ -489,10 +611,6 @@ const MealPlanning: React.FC = () => {
         }
     };
 
-    const weekStart = startOfWeek(currentWeek, { weekStartsOn: weekStartsOn() });
-    const weekEnd = endOfWeek(currentWeek, { weekStartsOn: weekStartsOn() });
-    const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
-
     const getMealForSlot = (date: Date, mealType: string) => {
         const dateStr = format(date, 'yyyy-MM-dd');
         return mealPlans.find(
@@ -558,6 +676,37 @@ const MealPlanning: React.FC = () => {
                     >
                         <ChevronRight className="w-4 h-4" />
                     </Button>
+                    <div
+                        role="radiogroup"
+                        aria-label={t('meals:weeksShown')}
+                        className="flex items-center rounded-input border border-border bg-card p-0.5"
+                    >
+                        <span className="whitespace-nowrap px-2 text-micro text-muted-foreground">{t('meals:weeksShown')}</span>
+                        {WEEK_COUNTS.map((n) => (
+                            <button
+                                key={n}
+                                type="button"
+                                role="radio"
+                                aria-checked={weekCount === n}
+                                onClick={() => setWeekCount(n)}
+                                className={`h-8 min-w-8 rounded-[calc(var(--radius-input)-2px)] px-2 text-body-sm font-medium ${
+                                    weekCount === n ? 'bg-primary text-primary-foreground' : 'text-foreground hover:bg-surface-2'
+                                }`}
+                            >
+                                {n}
+                            </button>
+                        ))}
+                    </div>
+                    <Button
+                        size="sm"
+                        variant="secondary"
+                        className="hidden md:inline-flex"
+                        aria-pressed={recipeBookOpen}
+                        onClick={() => setRecipeBookOpen((open) => !open)}
+                    >
+                        <BookOpen className="w-4 h-4 mr-2" />
+                        {t('meals:recipeBook.button')}
+                    </Button>
                     <Button size="sm" onClick={openShoppingDialog}>
                         <ShoppingCart className="w-4 h-4 mr-2" />
                         {t('meals:shopping.button')}
@@ -577,12 +726,71 @@ const MealPlanning: React.FC = () => {
                 </div>
             </div>
 
-            <Card>
+            {/* The recipe book, to drag recipes onto the planner. It stays in
+                view while the weeks scroll under it. */}
+            {recipeBookOpen && (
+                <Card className="sticky top-20 z-20 hidden md:block">
+                    <CardContent className="space-y-3 p-4">
+                        <div className="flex flex-wrap items-center gap-3">
+                            <h2 className="text-body font-semibold">{t('meals:recipeBook.title')}</h2>
+                            <p className="text-micro text-muted-foreground">{t('meals:recipeBook.hint')}</p>
+                            <Input
+                                type="search"
+                                value={bookQuery}
+                                onChange={(e) => setBookQuery(e.target.value)}
+                                placeholder={t('meals:form.recipeSearch')}
+                                aria-label={t('meals:form.recipeSearch')}
+                                className="ml-auto w-56 max-w-full"
+                            />
+                        </div>
+                        {bookTags.length > 0 && (
+                            <div className="flex max-h-16 flex-wrap gap-1.5 overflow-y-auto" role="radiogroup" aria-label={t('meals:recipeBook.tags')}>
+                                {[null, ...bookTags].map((tag) => (
+                                    <button
+                                        key={tag ?? ''}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={bookTag === tag}
+                                        onClick={() => setBookTag(tag)}
+                                        className={`rounded-full border px-2.5 py-1 text-micro ${
+                                            bookTag === tag
+                                                ? 'border-primary bg-primary-soft text-primary'
+                                                : 'border-border text-muted-foreground hover:bg-surface-2'
+                                        }`}
+                                    >
+                                        {tag ?? t('meals:recipeBook.allTags')}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        {bookRecipes.length === 0 ? (
+                            <p className="text-micro text-muted-foreground">{t('meals:recipeBook.empty')}</p>
+                        ) : (
+                            <ul className="flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
+                                {bookRecipes.map((recipe) => (
+                                    <li
+                                        key={recipe.id}
+                                        {...recipeDrag(recipe)}
+                                        title={recipeCategoryLabel(recipe.category)}
+                                        className="flex cursor-grab items-center gap-1 rounded-input border border-border bg-surface-2 px-2 py-1 text-body-sm active:cursor-grabbing"
+                                    >
+                                        <GripVertical className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
+                                        {recipe.name}
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </CardContent>
+                </Card>
+            )}
+
+            {weeks.map((week) => (
+            <Card key={week.start.toISOString()}>
                 <CardContent className="p-4 sm:p-6">
                     <h2 className="text-h2 font-semibold mb-4">
                         {t('meals:weekOf', {
-                            start: format(weekStart, datePattern('dd MMM'), { locale: dateLocale() }),
-                            end: format(weekEnd, datePattern('dd MMM yyyy'), { locale: dateLocale() }),
+                            start: format(week.start, datePattern('dd MMM'), { locale: dateLocale() }),
+                            end: format(week.end, datePattern('dd MMM yyyy'), { locale: dateLocale() }),
                         })}
                     </h2>
 
@@ -590,7 +798,7 @@ const MealPlanning: React.FC = () => {
                         sideways scroll (two days visible on a phone): one card
                         per day instead, meals stacked. */}
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:hidden">
-                        {weekDays.map((day) => (
+                        {week.days.map((day) => (
                             <div
                                 key={day.toISOString()}
                                 className={`rounded-card border p-3 ${isToday(day) ? 'border-primary' : 'border-border'}`}
@@ -606,7 +814,8 @@ const MealPlanning: React.FC = () => {
                                                 key={mealType}
                                                 role="button"
                                                 tabIndex={0}
-                                                className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border bg-gradient-to-br px-3 py-1.5 ${getMealTypeColor(mealType)}`}
+                                                {...slotDrag(day, mealType, meal)}
+                                                className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-lg border bg-gradient-to-br px-3 py-1.5 ${getMealTypeColor(mealType)} ${dropRing(day, mealType)}`}
                                                 onClick={() => (meal ? handleEdit(meal) : handleAddMeal(day, mealType))}
                                                 onKeyDown={(e) => {
                                                     if (e.key === 'Enter') meal ? handleEdit(meal) : handleAddMeal(day, mealType);
@@ -650,9 +859,9 @@ const MealPlanning: React.FC = () => {
                             {/* Header */}
                             <div className="grid grid-cols-8 gap-2 mb-2">
                                 <div className="font-semibold text-body-sm text-muted-foreground"></div>
-                                {weekDays.map((day) => (
+                                {week.days.map((day) => (
                                     <div key={day.toISOString()} className="text-center">
-                                        <div className="font-semibold text-body-sm capitalize">
+                                        <div className={`font-semibold text-body-sm capitalize ${isToday(day) ? 'text-primary' : ''}`}>
                                             {format(day, 'EEE', { locale: dateLocale() })}
                                         </div>
                                         <div className="text-label text-muted-foreground">
@@ -668,15 +877,16 @@ const MealPlanning: React.FC = () => {
                                     <div className="flex items-center font-medium text-body-sm text-muted-foreground">
                                         {mealTypeLabel(mealType)}
                                     </div>
-                                    {weekDays.map((day) => {
+                                    {week.days.map((day) => {
                                         const meal = getMealForSlot(day, mealType);
                                         return (
                                             <div
                                                 key={`${day.toISOString()}-${mealType}`}
+                                                {...slotDrag(day, mealType, meal)}
                                                 className={`min-h-[80px] p-2 rounded-lg border bg-gradient-to-br ${getMealTypeColor(
                                                     mealType
-                                                )} ${meal ? 'cursor-pointer hover:shadow-md' : 'cursor-pointer hover:bg-opacity-80'
-                                                    } transition-all`}
+                                                )} ${meal ? 'cursor-grab hover:shadow-md active:cursor-grabbing' : 'cursor-pointer hover:bg-opacity-80'
+                                                    } ${dropRing(day, mealType)} transition-all`}
                                                 onClick={() =>
                                                     meal ? handleEdit(meal) : handleAddMeal(day, mealType)
                                                 }
@@ -726,6 +936,7 @@ const MealPlanning: React.FC = () => {
                     </div>
                 </CardContent>
             </Card>
+            ))}
 
             {/* Dialog */}
             <Dialog
@@ -742,6 +953,15 @@ const MealPlanning: React.FC = () => {
                 }
             >
                 <form onSubmit={handleSubmit} className="space-y-4">
+                    {/* Another day moves the meal there; a meal already there
+                        takes this one's place. */}
+                    <Input
+                        type="date"
+                        label={t('meals:form.date')}
+                        value={formData.date}
+                        required
+                        onChange={(e) => setFormData({ ...formData, date: e.target.value })}
+                    />
                     <div>
                         <label className="block text-label font-medium text-foreground mb-1.5">
                             {t('meals:form.mealType')}
@@ -818,7 +1038,7 @@ const MealPlanning: React.FC = () => {
                 title={t('meals:shopping.dialogTitle')}
                 description={t('meals:shopping.dialogDescription', {
                     start: format(weekStart, datePattern('dd MMM'), { locale: dateLocale() }),
-                    end: format(weekEnd, datePattern('dd MMM'), { locale: dateLocale() }),
+                    end: format(rangeEnd, datePattern('dd MMM'), { locale: dateLocale() }),
                 })}
             >
                 {ingredientLines.length === 0 ? (

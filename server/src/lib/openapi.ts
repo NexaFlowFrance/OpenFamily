@@ -187,6 +187,29 @@ export const buildOpenApiDocument = (): Record<string, unknown> => ({
         ...prefixed('/api/tasks', collection('Tasks', 'a task', 'tasks', 'Task', 'TaskInput')),
         ...prefixed('/api/appointments', collection('Appointments', 'an appointment', 'appointments', 'Appointment', 'AppointmentInput', dateRange)),
         ...prefixed('/api/meal-plans', collection('Meals', 'a meal', 'planned meals', 'MealPlan', 'MealPlanInput', dateRange)),
+        '/api/meal-plans/{id}/move': {
+            post: {
+                summary: 'Move a meal to another day or meal',
+                tags: ['Meals'],
+                description: 'A meal already in that slot takes the place of the one moved: the two swap.',
+                parameters: [idParam],
+                requestBody: body({
+                    type: 'object',
+                    required: ['date', 'meal_type'],
+                    properties: {
+                        date: { type: 'string', format: 'date' },
+                        meal_type: { type: 'string', enum: ['Petit-déjeuner', 'Déjeuner', 'Dîner', 'Snack'] },
+                    },
+                }),
+                responses: {
+                    200: ok('Moved. `swapped_with` is the meal that took its place, or null.', {
+                        type: 'object',
+                        properties: { id: { type: 'string' }, swapped_with: { type: 'string', nullable: true } },
+                    }),
+                    ...errors(400, 401, 404),
+                },
+            },
+        },
         '/api/recipes': {
             get: {
                 summary: 'List the recipes',

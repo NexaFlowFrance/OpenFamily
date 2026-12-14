@@ -4,6 +4,7 @@
   "subtitle": "规划本周餐食",
   "thisWeek": "本周",
   "weekOf": "{{start}} 至 {{end}} 这一周",
+  "weeksShown": "周数",
   "mealTypes": {
     "Petit-déjeuner": "早餐",
     "Déjeuner": "午餐",
@@ -16,6 +17,7 @@
     "descriptionFmt": "{{type}}，{{date}}"
   },
   "form": {
+    "date": "日期",
     "mealType": "餐食类型",
     "recipe": "食谱（可选）",
     "noRecipe": "不使用食谱",
@@ -25,11 +27,19 @@
     "notesPlaceholder": "更多备注……",
     "recipeSearch": "搜索食谱…"
   },
+  "recipeBook": {
+    "button": "食谱本",
+    "title": "食谱本",
+    "hint": "将食谱拖到某一餐上。",
+    "tags": "标签",
+    "allTags": "全部",
+    "empty": "没有匹配的食谱。"
+  },
   "shopping": {
     "button": "将食材添加到购物清单",
     "dialogTitle": "将食材添加到购物清单",
     "dialogDescription": "{{start}} 至 {{end}} 期间计划食谱中的食材。取消勾选不需要的食材。",
-    "empty": "本周没有安排包含食谱的餐食。",
+    "empty": "所显示的几周内没有安排包含食谱的餐食。",
     "selectedCount": "已选择 {{selected}}/{{total}} 种食材",
     "alreadyOnList": "已在清单中",
     "confirm_one": "添加 {{count}} 种食材",
@@ -71,6 +81,7 @@
     "loadPlans": "无法加载餐食计划。",
     "loadRecipes": "无法加载食谱。",
     "save": "无法保存此餐食。",
-    "delete": "无法删除此餐食。"
+    "delete": "无法删除此餐食。",
+    "move": "无法移动这餐。"
   }
 }

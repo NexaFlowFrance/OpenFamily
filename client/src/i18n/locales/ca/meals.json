@@ -4,6 +4,7 @@
   "subtitle": "Planifica els àpats de la setmana",
   "thisWeek": "Aquesta setmana",
   "weekOf": "Setmana del {{start}} al {{end}}",
+  "weeksShown": "Setmanes",
   "mealTypes": {
     "Petit-déjeuner": "Esmorzar",
     "Déjeuner": "Dinar",
@@ -16,6 +17,7 @@
     "descriptionFmt": "{{type}}, {{date}}"
   },
   "form": {
+    "date": "Dia",
     "mealType": "Tipus d'àpat",
     "recipe": "Recepta (opcional)",
     "noRecipe": "Cap recepta",
@@ -25,11 +27,19 @@
     "notesPlaceholder": "Més notes…",
     "recipeSearch": "Cerca receptes…"
   },
+  "recipeBook": {
+    "button": "Receptari",
+    "title": "Receptari",
+    "hint": "Arrossega una recepta a un àpat.",
+    "tags": "Etiquetes",
+    "allTags": "Totes",
+    "empty": "Cap recepta no hi coincideix."
+  },
   "shopping": {
     "button": "Afegeix ingredients a la llista de la compra",
     "dialogTitle": "Afegeix ingredients a la llista de la compra",
     "dialogDescription": "Ingredients de les receptes dels àpats planificats entre el {{start}} i el {{end}}. Desmarca els que no necessitis.",
-    "empty": "No hi ha cap àpat amb recepta planificat aquesta setmana.",
+    "empty": "No hi ha cap àpat amb recepta planificat a les setmanes mostrades.",
     "selectedCount": "{{selected}} de {{total}} ingredients seleccionats",
     "alreadyOnList": "ja és a la llista",
     "confirm_one": "Afegeix {{count}} ingredient",
@@ -71,6 +81,7 @@
     "loadPlans": "No s'ha pogut carregar el planificador.",
     "loadRecipes": "No s'han pogut carregar les receptes.",
     "save": "No s'ha pogut desar aquest àpat.",
-    "delete": "No s'ha pogut suprimir aquest àpat."
+    "delete": "No s'ha pogut suprimir aquest àpat.",
+    "move": "No s'ha pogut moure aquest àpat."
   }
 }

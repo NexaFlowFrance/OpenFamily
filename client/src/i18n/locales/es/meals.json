@@ -4,6 +4,7 @@
   "subtitle": "Planifica las comidas de la semana",
   "thisWeek": "Esta semana",
   "weekOf": "Semana del {{start}} al {{end}}",
+  "weeksShown": "Semanas",
   "mealTypes": {
     "Petit-déjeuner": "Desayuno",
     "Déjeuner": "Almuerzo",
@@ -16,6 +17,7 @@
     "descriptionFmt": "{{type}} · {{date}}"
   },
   "form": {
+    "date": "Día",
     "mealType": "Tipo de comida",
     "recipe": "Receta (opcional)",
     "noRecipe": "Sin receta",
@@ -25,11 +27,19 @@
     "notesPlaceholder": "Notas adicionales…",
     "recipeSearch": "Buscar una receta…"
   },
+  "recipeBook": {
+    "button": "Recetario",
+    "title": "Recetario",
+    "hint": "Arrastra una receta a una comida.",
+    "tags": "Etiquetas",
+    "allTags": "Todas",
+    "empty": "Ninguna receta coincide."
+  },
   "shopping": {
     "button": "Añadir ingredientes a la lista de compras",
     "dialogTitle": "Añadir ingredientes a la lista de compras",
     "dialogDescription": "Ingredientes de las recetas planificadas entre {{start}} y {{end}}. Desmarca lo que no necesites.",
-    "empty": "No hay comidas con receta planificadas esta semana.",
+    "empty": "No hay comidas con receta planificadas en las semanas mostradas.",
     "selectedCount": "{{selected}} de {{total}} ingredientes seleccionados",
     "alreadyOnList": "ya está en la lista",
     "confirm_one": "Añadir {{count}} ingrediente",
@@ -71,6 +81,7 @@
     "loadPlans": "No se puede cargar el planificador.",
     "loadRecipes": "No se pueden cargar las recetas.",
     "save": "No se puede guardar esta comida.",
-    "delete": "No se puede eliminar esta comida."
+    "delete": "No se puede eliminar esta comida.",
+    "move": "No se pudo mover esta comida."
   }
 }

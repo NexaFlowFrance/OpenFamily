@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { query } from '../db';
+import { getClient, query } from '../db';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { toNullIfEmpty } from '../lib/normalize';
 import { broadcast } from '../lib/broadcaster';
@@ -185,6 +185,70 @@ router.put('/:id', async (req: AuthRequest, res) => {
 
         console.error('Update meal plan error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Moves a meal to another slot, a day and a meal of the day. A meal already
+ * there takes the moved one's place: the two swap, in one go, since a slot
+ * holds one meal. For dragging meals around the planner (issue #174).
+ */
+router.post('/:id/move', async (req: AuthRequest, res) => {
+    const date = typeof req.body?.date === 'string' ? req.body.date.trim() : '';
+    const mealType = typeof req.body?.meal_type === 'string' ? req.body.meal_type.trim() : '';
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) {
+        return res.status(404).json({ success: false, error: 'Meal plan not found' });
+    }
+    if (!ISO_DATE.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`)) || !mealType || mealType.length > 50) {
+        return res.status(400).json({ success: false, error: 'date (YYYY-MM-DD) and meal_type are required' });
+    }
+
+    const client = await getClient();
+    try {
+        await client.query('BEGIN');
+        const source = await client.query(
+            `SELECT id, to_char(date, 'YYYY-MM-DD') AS date, meal_type
+             FROM meal_plans WHERE id = $1 AND user_id = $2 FOR UPDATE`,
+            [req.params.id, req.userId]
+        );
+        if (source.rows.length === 0) {
+            await client.query('ROLLBACK');
+            return res.status(404).json({ success: false, error: 'Meal plan not found' });
+        }
+        const from = source.rows[0];
+        const target = await client.query(
+            `SELECT id FROM meal_plans
+             WHERE user_id = $1 AND date = $2 AND meal_type = $3 AND id <> $4 FOR UPDATE`,
+            [req.userId, date, mealType, from.id]
+        );
+        const swapped = target.rows[0]?.id as string | undefined;
+        if (swapped) {
+            // Out of the way first: a slot takes one meal at a time, even
+            // within a transaction. No one sees the empty meal type.
+            await client.query("UPDATE meal_plans SET meal_type = '' WHERE id = $1", [swapped]);
+        }
+        await client.query(
+            'UPDATE meal_plans SET date = $1, meal_type = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3',
+            [date, mealType, from.id]
+        );
+        if (swapped) {
+            await client.query(
+                'UPDATE meal_plans SET date = $1, meal_type = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $3',
+                [from.date, from.meal_type, swapped]
+            );
+        }
+        await client.query('COMMIT');
+
+        broadcast(req.userId!, { type: 'update', entity: 'meal-plans', action: 'updated' });
+        return res.json({ success: true, data: { id: from.id, swapped_with: swapped ?? null } });
+    } catch (error) {
+        await client.query('ROLLBACK').catch(() => undefined);
+        console.error('Move meal plan error:', error);
+        return res.status(500).json({ success: false, error: 'Internal server error' });
+    } finally {
+        client.release();
     }
 });
 

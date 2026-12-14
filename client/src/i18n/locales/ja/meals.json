@@ -4,6 +4,7 @@
   "subtitle": "1週間の献立を立てます",
   "thisWeek": "今週",
   "weekOf": "{{start}}〜{{end}}の週",
+  "weeksShown": "週数",
   "mealTypes": {
     "Petit-déjeuner": "朝食",
     "Déjeuner": "昼食",
@@ -16,6 +17,7 @@
     "descriptionFmt": "{{type}}、{{date}}"
   },
   "form": {
+    "date": "日付",
     "mealType": "食事の種類",
     "recipe": "レシピ（任意）",
     "noRecipe": "レシピなし",
@@ -25,11 +27,19 @@
     "notesPlaceholder": "追加のメモ…",
     "recipeSearch": "レシピを検索…"
   },
+  "recipeBook": {
+    "button": "レシピ帳",
+    "title": "レシピ帳",
+    "hint": "レシピを食事の枠にドラッグします。",
+    "tags": "タグ",
+    "allTags": "すべて",
+    "empty": "一致するレシピはありません。"
+  },
   "shopping": {
     "button": "買い物リストに材料を追加",
     "dialogTitle": "買い物リストに材料を追加",
     "dialogDescription": "{{start}}から{{end}}に予定されているレシピの材料です。不要なものはチェックを外してください。",
-    "empty": "今週はレシピのある食事が予定されていません。",
+    "empty": "表示中の週にレシピのある食事は予定されていません。",
     "selectedCount": "{{total}}件中{{selected}}件の材料を選択中",
     "alreadyOnList": "リストに追加済み",
     "confirm_one": "{{count}}件の材料を追加",
@@ -71,6 +81,7 @@
     "loadPlans": "献立を読み込めませんでした。",
     "loadRecipes": "レシピを読み込めませんでした。",
     "save": "この食事を保存できませんでした。",
-    "delete": "この食事を削除できませんでした。"
+    "delete": "この食事を削除できませんでした。",
+    "move": "この食事を移動できませんでした。"
   }
 }

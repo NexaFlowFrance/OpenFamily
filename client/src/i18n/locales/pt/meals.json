@@ -4,6 +4,7 @@
   "subtitle": "Planeje as refeições da sua família para a semana",
   "thisWeek": "Esta semana",
   "weekOf": "Semana de {{start}} a {{end}}",
+  "weeksShown": "Semanas",
   "mealTypes": {
     "Petit-déjeuner": "Café da Manhã",
     "Déjeuner": "Almoço",
@@ -16,6 +17,7 @@
     "descriptionFmt": "{{type}}, {{date}}"
   },
   "form": {
+    "date": "Dia",
     "mealType": "Tipo de refeição",
     "recipe": "Receita do livro",
     "noRecipe": "Sem receita",
@@ -25,11 +27,19 @@
     "notesPlaceholder": "Observações adicionais…",
     "recipeSearch": "Pesquisar receitas…"
   },
+  "recipeBook": {
+    "button": "Livro de receitas",
+    "title": "Livro de receitas",
+    "hint": "Arraste uma receita para uma refeição.",
+    "tags": "Etiquetas",
+    "allTags": "Todas",
+    "empty": "Nenhuma receita corresponde."
+  },
   "shopping": {
     "button": "Adicionar ingredientes à lista de compras",
     "dialogTitle": "Adicionar ingredientes à lista de compras",
     "dialogDescription": "Ingredientes das receitas planejadas entre {{start}} e {{end}}. Desmarque o que não precisar.",
-    "empty": "Nenhuma refeição com receita planejada para esta semana.",
+    "empty": "Nenhuma refeição com receita planejada nas semanas exibidas.",
     "selectedCount": "{{selected}} de {{total}} ingredientes selecionados",
     "alreadyOnList": "já está na lista",
     "confirm_one": "Adicionar {{count}} ingrediente",
@@ -71,6 +81,7 @@
     "loadPlans": "Não foi possível carregar o planejamento de refeições.",
     "loadRecipes": "Não foi possível carregar as receitas.",
     "save": "Não foi possível salvar esta refeição.",
-    "delete": "Não foi possível excluir esta refeição."
+    "delete": "Não foi possível excluir esta refeição.",
+    "move": "Não foi possível mover esta refeição."
   }
 }

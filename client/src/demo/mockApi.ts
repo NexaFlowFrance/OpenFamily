@@ -689,7 +689,19 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     }
     if (path === '/api/meal-plans' && method === 'POST') {
         const recipe = (store.recipes as Json[]).find((r) => r.id === body.recipe_id);
-        return ok(create('mealPlans', { ...body, recipe: recipe ? { id: recipe.id, name: recipe.name } : undefined }));
+        const fields = { ...body, recipe: recipe ? { id: recipe.id, name: recipe.name } : undefined };
+        // One meal per slot, as on the server: the slot's meal is replaced.
+        const taken = (store.mealPlans as Json[]).find((mp) => mp.date === body.date && mp.meal_type === body.meal_type);
+        return ok(taken ? update('mealPlans', taken.id as string, fields) : create('mealPlans', fields));
+    }
+    if (seg[1] === 'meal-plans' && seg.length === 4 && seg[3] === 'move' && method === 'POST') {
+        const meals = store.mealPlans as Json[];
+        const moved = meals.find((mp) => mp.id === seg[2]);
+        if (!moved) throw new Error('Meal plan not found'); // mirrors the server's 404
+        const other = meals.find((mp) => mp.id !== moved.id && mp.date === body.date && mp.meal_type === body.meal_type);
+        if (other) update('mealPlans', other.id as string, { date: moved.date, meal_type: moved.meal_type });
+        update('mealPlans', moved.id as string, { date: body.date, meal_type: body.meal_type });
+        return ok({ id: moved.id, swapped_with: other ? other.id : null });
     }
     if (seg[1] === 'meal-plans' && seg.length === 3) {
         if (method === 'PUT') {

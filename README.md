@@ -59,7 +59,7 @@ budget, all in one place, on your own server.
 | 💰 **Budget** | Monthly tracking, **charts**, **per-category limits with alerts**, recurring debits, **accounts with their balance** and transfers between them |
 | 👨‍👩‍👧‍👦 **Family** | Member profiles, health info, emergency contacts |
 | 🔄 **Real-time sync** | Instant updates across every device (WebSocket) |
-| 🔔 **Notifications** | Appointment reminders, task alerts (Web Push VAPID) + in-app |
+| 🔔 **Notifications** | Appointment reminders, task alerts, birthdays: Web Push (VAPID) in the browser, native notifications in the Android app, and in-app |
 | 🖼️ **Wall & e-paper displays** | Full-screen kiosk for a tablet, with a screensaver (photos or a moving clock) for screens left on all day, and **display links**: a login-free page of the family's day for an e-paper frame (InkyPi), an e-reader or any screen that cannot sign in |
 | 🔌 **API, tokens & webhooks** | A [documented API](API.md) for Home Assistant, Gladys Assistant, n8n or a script: personal tokens, read-only or read-write and revocable at any time, real-time updates over WebSocket, and webhooks that call your tools when the family's data changes |
 | 🤖 **AI assistant** *(optional)* | Say it in plain language ("lasagna on Thursday evening, and remind Mia about her swimming bag") and it lands in the right place, and get menu ideas from your recipes. Works with a local model (Ollama), any OpenAI-compatible API, Anthropic Claude or Google Gemini |
@@ -173,6 +173,14 @@ apps). It hosts nothing itself.
 
 Install the APK, allow installs from unknown sources when prompted, open the app and enter
 your server URL (e.g. `http://192.168.1.10:3000`, or your HTTPS / Tailscale address).
+
+**Notifications** show on the phone even when the app is closed. Appointment reminders are
+scheduled on the phone itself, to the minute. The rest (a task given to you, a birthday, a
+request to join the family) is checked about every 15 minutes in the background, straight
+from your server: no Google service and no third party in between. Allow notifications when
+the app asks, or later in Settings, Notifications.
+
+On Android 12 and later, the **Colour** setting can follow your phone's colours (Material You).
 
 > 🔄 **Stay up to date automatically:** add the repo to
 > **[Obtainium](https://github.com/ImranR98/Obtainium)** to receive app updates straight from

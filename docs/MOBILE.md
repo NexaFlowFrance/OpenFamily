@@ -138,8 +138,13 @@ at build time. Without it the links still work, they simply open in the browser.
 
 ## Notes
 
-- **Push notifications**: the app reuses the existing **Web Push (VAPID)**, with no Firebase
-  (keeps it Google‑free). Native UnifiedPush/ntfy can come later.
+- **Notifications**: an Android WebView has no Web Push, so the app does it natively, with
+  no Firebase and no third party. Appointment reminders are scheduled on the phone
+  (`@capacitor/local-notifications`, `src/lib/localNotifications.ts`). Everything else is
+  fetched by a WorkManager job about every 15 minutes (`DeviceNotificationsPlugin.java`,
+  `NotificationCheckWorker.java`): at sign-in the app gets a token of its own from
+  `POST /api/notifications/devices` and the job reads `GET /api/notifications/device-feed`
+  with it. Signing out, or signing out everywhere, revokes the token.
 - **Service worker** is disabled in the native build (`vite build --mode native`); the app
   shell is already local, only API calls go to your server.
 - `client/android/` is committed so CI and local builds use the exact same project.

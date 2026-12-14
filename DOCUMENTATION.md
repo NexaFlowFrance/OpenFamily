@@ -82,6 +82,7 @@ OpenFamily centralise l'ensemble de l'organisation d'un foyer en un seul outil. 
 - Créneaux horaires par jour de la semaine (lundi → dimanche)
 - Indication du lieu pour chaque créneau
 - Un créneau revient chaque semaine, une seule semaine, ou **toutes les N semaines** à partir de la semaine affichée. Deux créneaux une semaine sur deux, en alternance, peuvent occuper la même heure (garde alternée, équipes).
+- Deux créneaux d'une même personne à la même heure sont permis : chacun porte alors la mention « Chevauche … ». Un créneau répété annulé pour une date (bouton « Annuler cette fois-ci ») laisse l'heure libre ce jour-là.
 
 ### 🍳 Bibliothèque de recettes
 - Ajout de recettes avec ingrédients, instructions pas à pas et photo
@@ -349,6 +350,8 @@ Le projet utilise les **npm workspaces** pour structurer le code en 3 packages :
 ### Mobile (Capacitor)
 
 Le projet inclut des dossiers `android/` et `ios/`, indiquant un support mobile via **Capacitor** (pont entre l'application web et les APIs natives iOS/Android). Cela permet de publier l'application sur le **Google Play Store** et l'**Apple App Store** en plus de la version web.
+
+Dans l'application Android, les notifications arrivent même application fermée, sans service Google ni tiers. Les rappels de rendez-vous sont programmés sur le téléphone, à la minute. Le reste (tâche confiée, anniversaire, demande pour rejoindre la famille) est relevé auprès du serveur environ toutes les 15 minutes, avec un jeton propre au téléphone, retiré à la déconnexion. Les barres du téléphone prennent la couleur de l'application, et à partir d'Android 12 la couleur de l'application peut suivre celle du téléphone (Material You).
 
 ---
 

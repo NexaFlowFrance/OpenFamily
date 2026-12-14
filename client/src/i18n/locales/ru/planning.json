@@ -41,7 +41,7 @@
     "nextDayHint": "Заканчивается на следующий день (+1 день)",
     "thisWeekOnlyStrong": "Только на этой неделе",
     "thisWeekOnlyRest": ". Запись действует только на неделе, начинающейся {{date}}. Иначе она повторяется каждую неделю.",
-    "replaceConflicts": "Заменять конфликтующие записи в выбранные дни. Если параметр отключён, дни с конфликтами будут пропущены.",
+    "replaceConflicts": "Заменять записи, с которыми эта пересекается, в выбранные дни. Иначе сохраняются обе.",
     "location": "Место (необязательно)",
     "locationPlaceholder": "например, офис / школа № 1",
     "notes": "Заметки (необязательно)",
@@ -60,14 +60,15 @@
   },
   "notice": {
     "saved": "Запись сохранена.",
+    "savedOverlap": "Запись сохранена. Она пересекается с {{titles}}.",
     "savedDays_one": "Сохранено для {{count}} дня.",
     "savedDays_few": "Сохранено для {{count}} дней.",
     "savedDays_many": "Сохранено для {{count}} дней.",
     "savedDays_other": "Сохранено для {{count}} дня.",
-    "savedDaysConflicts_one": "Сохранено для {{count}} дня. Конфликты обнаружены в следующие дни: {{days}}.",
-    "savedDaysConflicts_few": "Сохранено для {{count}} дней. Конфликты обнаружены в следующие дни: {{days}}.",
-    "savedDaysConflicts_many": "Сохранено для {{count}} дней. Конфликты обнаружены в следующие дни: {{days}}.",
-    "savedDaysConflicts_other": "Сохранено для {{count}} дня. Конфликты обнаружены в следующие дни: {{days}}.",
+    "savedDaysConflicts_one": "Сохранено для {{count}} дня. Пересечения: {{days}}.",
+    "savedDaysConflicts_few": "Сохранено для {{count}} дней. Пересечения: {{days}}.",
+    "savedDaysConflicts_many": "Сохранено для {{count}} дней. Пересечения: {{days}}.",
+    "savedDaysConflicts_other": "Сохранено для {{count}} дня. Пересечения: {{days}}.",
     "skipped": "Пропущено для этой даты",
     "restored": "Возвращено"
   },
@@ -94,5 +95,6 @@
   "everyWeeks_one": "Каждую неделю",
   "everyWeeks_few": "Каждые {{count}} недели",
   "everyWeeks_many": "Каждые {{count}} недель",
-  "everyWeeks_other": "Каждые {{count}} недели"
+  "everyWeeks_other": "Каждые {{count}} недели",
+  "overlapsWith": "Пересекается с {{titles}}"
 }

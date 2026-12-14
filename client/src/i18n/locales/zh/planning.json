@@ -41,7 +41,7 @@
     "nextDayHint": "于次日结束（+1 天）",
     "thisWeekOnlyStrong": "仅本周",
     "thisWeekOnlyRest": "。此条目仅适用于 {{date}} 所在的一周，否则将每周重复。",
-    "replaceConflicts": "替换所选日期中冲突的条目。如果存在冲突但未开启此选项，将跳过这些日期。",
+    "replaceConflicts": "替换所选日期中与其时间重叠的条目。否则两者都会保留。",
     "location": "地点（可选）",
     "locationPlaceholder": "例如：上海办公室 / 第一中学",
     "notes": "备注（可选）",
@@ -57,10 +57,11 @@
   },
   "notice": {
     "saved": "条目已保存。",
+    "savedOverlap": "已保存。与 {{titles}} 时间重叠。",
     "savedDays_one": "已保存到 {{count}} 天。",
     "savedDays_other": "已保存到 {{count}} 天。",
-    "savedDaysConflicts_one": "已保存到 {{count}} 天。以下日期存在冲突：{{days}}。",
-    "savedDaysConflicts_other": "已保存到 {{count}} 天。以下日期存在冲突：{{days}}。",
+    "savedDaysConflicts_one": "已保存到 {{count}} 天。以下日期存在时间重叠：{{days}}。",
+    "savedDaysConflicts_other": "已保存到 {{count}} 天。以下日期存在时间重叠：{{days}}。",
     "skipped": "该日期已取消",
     "restored": "已恢复"
   },
@@ -84,5 +85,6 @@
     "badge": "预约",
     "openCalendar": "在日历中打开"
   },
-  "everyWeeks_other": "每 {{count}} 周"
+  "everyWeeks_other": "每 {{count}} 周",
+  "overlapsWith": "与 {{titles}} 时间重叠"
 }

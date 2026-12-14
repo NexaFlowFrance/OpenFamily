@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+    AlertTriangle,
     Briefcase,
     BookOpen,
     CalendarClock,
@@ -81,6 +82,40 @@ interface PlanningBulkResult {
     updated: number;
     conflicts: Array<{ day_of_week: number; conflict_ids: string[] }>;
 }
+
+/** Minutes from midnight; an entry that ends the next day ends after 24:00. */
+const spanOf = (entry: PlanningEntry): [number, number] => {
+    const minutes = (time: string) => {
+        const [h, m] = time.split(':').map(Number);
+        return h * 60 + m;
+    };
+    const start = minutes(entry.start_time);
+    const end = minutes(entry.end_time);
+    return [start, end <= start ? end + 24 * 60 : end];
+};
+
+/**
+ * For each entry of a day, the titles of the others at the same time with at
+ * least one person in common. Overlaps are allowed (issue #170): this is the
+ * note that shows them. Entries skipped that day count for nothing.
+ */
+const overlapsOfDay = (dayEntries: PlanningEntry[], dayIso: string): Map<string, string[]> => {
+    const happening = dayEntries.filter((entry) => !(entry.excluded_dates || []).includes(dayIso));
+    const people = (entry: PlanningEntry) =>
+        entry.participant_ids?.length ? entry.participant_ids : [entry.family_member_id];
+    const found = new Map<string, string[]>();
+    happening.forEach((a, i) => {
+        const [aStart, aEnd] = spanOf(a);
+        happening.slice(i + 1).forEach((b) => {
+            const [bStart, bEnd] = spanOf(b);
+            if (aStart >= bEnd || bStart >= aEnd) return;
+            if (!people(a).some((id) => people(b).includes(id))) return;
+            found.set(a.id, [...(found.get(a.id) || []), b.title]);
+            found.set(b.id, [...(found.get(b.id) || []), a.title]);
+        });
+    });
+    return found;
+};
 
 const WEEKDAYS = [1, 2, 3, 4, 5];
 const FULL_WEEK = [1, 2, 3, 4, 5, 6, 7];
@@ -433,16 +468,17 @@ const Planning: React.FC = () => {
                     specific_date: specificDate,
                 };
 
-                if (editingEntry) {
-                    await api.put(`/api/planning/${editingEntry.id}`, payload);
-                } else {
-                    await api.post('/api/planning', payload);
-                }
+                const saved = editingEntry
+                    ? await api.put<{ overlaps?: Array<{ title: string }> }>(`/api/planning/${editingEntry.id}`, payload)
+                    : await api.post<{ overlaps?: Array<{ title: string }> }>('/api/planning', payload);
 
                 setDialogOpen(false);
                 resetForm(selectedDays[0]);
                 await loadEntries(weekStart);
-                setNotice(t('planning:notice.saved'));
+                const overlapping = (saved.overlaps || []).map((overlap) => overlap.title);
+                setNotice(overlapping.length > 0
+                    ? t('planning:notice.savedOverlap', { titles: overlapping.join(', ') })
+                    : t('planning:notice.saved'));
                 return;
             }
 
@@ -654,6 +690,8 @@ const Planning: React.FC = () => {
                     // The concrete date this column stands for, used to tell a
                     // skipped occurrence from the series it belongs to.
                     const dayIso = format(dateForHeader, 'yyyy-MM-dd');
+                    // Against every entry of the day, filtered out or not.
+                    const overlaps = overlapsOfDay(entries.filter((entry) => entry.day_of_week === day.value), dayIso);
                     const dayAppointments = appointmentsByDay.get(day.value) || [];
                     return (
                         <Card key={day.value} hover={false} className="sm:min-h-[220px]">
@@ -726,6 +764,14 @@ const Planning: React.FC = () => {
                                                     {(entry.repeat_weeks ?? 1) > 1 && (
                                                         <p className="text-micro text-muted-foreground">
                                                             {t('planning:everyWeeks', { count: entry.repeat_weeks })}
+                                                        </p>
+                                                    )}
+                                                    {!skipped && overlaps.has(entry.id) && (
+                                                        <p className="mt-1 flex items-start gap-1 break-words text-micro text-amber-700 dark:text-amber-400">
+                                                            <AlertTriangle className="mt-px h-3 w-3 flex-shrink-0" />
+                                                            {t('planning:overlapsWith', {
+                                                                titles: overlaps.get(entry.id)!.join(', '),
+                                                            })}
                                                         </p>
                                                     )}
                                                     {/* Participants, then actions: 32px targets, usable with a finger */}

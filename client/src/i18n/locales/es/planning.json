@@ -41,7 +41,7 @@
     "nextDayHint": "Termina al día siguiente (+1 día)",
     "thisWeekOnlyStrong": "Solo esta semana",
     "thisWeekOnlyRest": ". La entrada solo se aplica a la semana del {{date}}. De lo contrario, se repite cada semana.",
-    "replaceConflicts": "Sustituye las entradas en conflicto en los días seleccionados. Si hay conflictos y esta opción está desactivada, esos días se omitirán.",
+    "replaceConflicts": "Sustituye las entradas con las que se solapa en los días seleccionados. Si no, se conservan ambas.",
     "location": "Ubicación (opcional)",
     "locationPlaceholder": "p. ej. Oficina de Madrid / Colegio Central",
     "notes": "Notas (opcional)",
@@ -58,10 +58,11 @@
   },
   "notice": {
     "saved": "Entrada guardada.",
+    "savedOverlap": "Entrada guardada. Se solapa con {{titles}}.",
     "savedDays_one": "Guardado en {{count}} día.",
     "savedDays_other": "Guardado en {{count}} días.",
-    "savedDaysConflicts_one": "Guardado en {{count}} día. Conflictos detectados en: {{days}}.",
-    "savedDaysConflicts_other": "Guardado en {{count}} días. Conflictos detectados en: {{days}}.",
+    "savedDaysConflicts_one": "Guardado en {{count}} día. Solapamientos en: {{days}}.",
+    "savedDaysConflicts_other": "Guardado en {{count}} días. Solapamientos en: {{days}}.",
     "skipped": "Omitido para esa fecha",
     "restored": "Restaurado"
   },
@@ -86,5 +87,6 @@
     "openCalendar": "Abrir en el calendario"
   },
   "everyWeeks_one": "Cada semana",
-  "everyWeeks_other": "Cada {{count}} semanas"
+  "everyWeeks_other": "Cada {{count}} semanas",
+  "overlapsWith": "Se solapa con {{titles}}"
 }

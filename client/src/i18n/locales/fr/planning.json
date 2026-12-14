@@ -41,7 +41,7 @@
     "nextDayHint": "Se termine le lendemain (+1 jour)",
     "thisWeekOnlyStrong": "Cette semaine uniquement",
     "thisWeekOnlyRest": ". L'horaire ne s'applique qu'à la semaine du {{date}}. Sinon, il sera récurrent chaque semaine.",
-    "replaceConflicts": "Remplacer les horaires en conflit sur les jours sélectionnés. Si des conflits existent et que cette option est désactivée, ces jours seront ignorés.",
+    "replaceConflicts": "Remplacer les horaires qu’il chevauche sur les jours sélectionnés. Sinon, les deux sont gardés.",
     "location": "Lieu (facultatif)",
     "locationPlaceholder": "Ex : Bureau Lyon / Collège Jean Moulin",
     "notes": "Notes (facultatif)",
@@ -58,10 +58,11 @@
   },
   "notice": {
     "saved": "Horaire enregistré.",
+    "savedOverlap": "Horaire enregistré. Il chevauche {{titles}}.",
     "savedDays_one": "Enregistré sur {{count}} jour.",
     "savedDays_other": "Enregistré sur {{count}} jours.",
-    "savedDaysConflicts_one": "Enregistré sur {{count}} jour. Conflits détectés sur : {{days}}.",
-    "savedDaysConflicts_other": "Enregistré sur {{count}} jours. Conflits détectés sur : {{days}}.",
+    "savedDaysConflicts_one": "Enregistré sur {{count}} jour. Chevauchements : {{days}}.",
+    "savedDaysConflicts_other": "Enregistré sur {{count}} jours. Chevauchements : {{days}}.",
     "skipped": "Occurrence annulée pour cette date",
     "restored": "Occurrence rétablie"
   },
@@ -86,5 +87,6 @@
     "openCalendar": "Ouvrir dans le calendrier"
   },
   "everyWeeks_one": "Chaque semaine",
-  "everyWeeks_other": "Toutes les {{count}} semaines"
+  "everyWeeks_other": "Toutes les {{count}} semaines",
+  "overlapsWith": "Chevauche {{titles}}"
 }

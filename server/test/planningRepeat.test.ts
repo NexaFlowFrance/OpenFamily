@@ -75,17 +75,56 @@ describe('two entries at the same time', () => {
         expect(await week('2026-11-30')).toEqual(['At Dad\'s']);
     });
 
-    it('clash when their weeks meet', async () => {
+    it('overlap when their weeks meet, and both are kept (issue #170)', async () => {
         await create(entry({ repeat_weeks: 2, repeat_from: '2026-11-25' }));
+        const overlapsOf = async (body: Record<string, unknown>) => {
+            const res = await create(body);
+            expect(res.status).toBe(200);
+            const titles = (res.body.overlaps as { title: string }[]).map((o) => o.title);
+            await query('DELETE FROM schedule_entries WHERE id = $1', [res.body.data.id]);
+            return titles;
+        };
         // Same weeks.
-        expect((await create(entry({ title: 'Judo', repeat_weeks: 2, repeat_from: '2026-12-09' }))).status).toBe(409);
+        expect(await overlapsOf(entry({ title: 'Judo', repeat_weeks: 2, repeat_from: '2026-12-09' }))).toEqual(['Swimming']);
         // Every week meets everything.
-        expect((await create(entry({ title: 'Judo' }))).status).toBe(409);
+        expect(await overlapsOf(entry({ title: 'Judo' }))).toEqual(['Swimming']);
         // Every three weeks meets every two weeks sooner or later.
-        expect((await create(entry({ title: 'Judo', repeat_weeks: 3, repeat_from: '2026-12-02' }))).status).toBe(409);
+        expect(await overlapsOf(entry({ title: 'Judo', repeat_weeks: 3, repeat_from: '2026-12-02' }))).toEqual(['Swimming']);
         // A single date on an off week is free, on a week of the entry it is not.
-        expect((await create(entry({ title: 'Dentist', specific_date: '2026-12-02' }))).status).toBe(200);
-        expect((await create(entry({ title: 'Dentist', specific_date: '2026-12-09' }))).status).toBe(409);
+        expect(await overlapsOf(entry({ title: 'Dentist', specific_date: '2026-12-02' }))).toEqual([]);
+        expect(await overlapsOf(entry({ title: 'Dentist', specific_date: '2026-12-09' }))).toEqual(['Swimming']);
+    });
+
+    it('do not overlap on a date skipped in the series (issue #170)', async () => {
+        const weekly = (await create(entry({ title: 'Football', day_of_week: 6, start_time: '10:00', end_time: '11:00' }))).body.data.id as string;
+        const skip = await request(app).post(`/api/planning/${weekly}/exceptions`).set(bearer).send({ date: '2026-12-19' });
+        expect(skip.status).toBe(200);
+
+        const swap = await create(entry({ title: 'Birthday party', day_of_week: 6, start_time: '10:00', end_time: '11:00', specific_date: '2026-12-19' }));
+        expect(swap.status).toBe(200);
+        expect(swap.body.overlaps).toEqual([]);
+
+        // The week after, the series happens again.
+        const next = await create(entry({ title: 'Cinema', day_of_week: 6, start_time: '10:30', end_time: '12:00', specific_date: '2026-12-26' }));
+        expect(next.body.overlaps).toEqual([{ id: weekly, title: 'Football' }]);
+        expect(await week('2026-12-21')).toEqual(['Football', 'Cinema']);
+    });
+
+    it('are both kept by a save on several days, unless asked to replace', async () => {
+        await create(entry({ day_of_week: 1 }));
+        const bulk = (replace: boolean) => request(app).post('/api/planning/bulk').set(bearer).send({
+            ...entry({ title: 'Judo' }), day_of_week_list: [1, 2], replace_conflicts: replace,
+        });
+
+        const kept = await bulk(false);
+        expect(kept.body.data).toMatchObject({ created: 2, conflicts: [{ day_of_week: 1 }] });
+        expect((await query('SELECT title FROM schedule_entries WHERE day_of_week = 1 ORDER BY title')).rows.map((r) => r.title))
+            .toEqual(['Judo', 'Swimming']);
+
+        const replaced = await bulk(true);
+        expect(replaced.body.data).toMatchObject({ created: 2, conflicts: [] });
+        expect((await query('SELECT title FROM schedule_entries ORDER BY day_of_week, title')).rows.map((r) => r.title))
+            .toEqual(['Judo', 'Judo']);
     });
 });
 

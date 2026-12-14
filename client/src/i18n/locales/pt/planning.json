@@ -41,7 +41,7 @@
     "nextDayHint": "Termina no dia seguinte (+1 dia)",
     "thisWeekOnlyStrong": "Apenas esta semana",
     "thisWeekOnlyRest": ". O evento se aplica apenas à semana de {{date}}. Caso contrário, ele se repete toda semana.",
-    "replaceConflicts": "Substituir eventos conflitantes nos dias selecionados. Se houver conflito e esta opção estiver desativada, esses dias serão ignorados.",
+    "replaceConflicts": "Substituir os eventos com que ele se sobrepõe nos dias selecionados. Caso contrário, os dois são mantidos.",
     "location": "Local (opcional)",
     "locationPlaceholder": "ex: Escritório central / Escola municipal",
     "notes": "Observações (opcional)",
@@ -58,10 +58,11 @@
   },
   "notice": {
     "saved": "Evento salvo.",
+    "savedOverlap": "Evento salvo. Ele se sobrepõe a {{titles}}.",
     "savedDays_one": "Salvo em {{count}} dia.",
     "savedDays_other": "Salvo em {{count}} dias.",
-    "savedDaysConflicts_one": "Salvo em {{count}} dia. Conflitos detectados em: {{days}}.",
-    "savedDaysConflicts_other": "Salvo em {{count}} dias. Conflitos detectados em: {{days}}.",
+    "savedDaysConflicts_one": "Salvo em {{count}} dia. Sobreposições em: {{days}}.",
+    "savedDaysConflicts_other": "Salvo em {{count}} dias. Sobreposições em: {{days}}.",
     "skipped": "Ocorrência cancelada nessa data",
     "restored": "Ocorrência restaurada"
   },
@@ -86,5 +87,6 @@
     "openCalendar": "Abrir nos compromissos"
   },
   "everyWeeks_one": "Toda semana",
-  "everyWeeks_other": "A cada {{count}} semanas"
+  "everyWeeks_other": "A cada {{count}} semanas",
+  "overlapsWith": "Se sobrepõe a {{titles}}"
 }

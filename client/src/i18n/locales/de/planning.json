@@ -41,7 +41,7 @@
     "nextDayHint": "Endet am nächsten Tag (+1 Tag)",
     "thisWeekOnlyStrong": "Nur diese Woche",
     "thisWeekOnlyRest": ". Der Eintrag gilt nur für die Woche vom {{date}}. Andernfalls wiederholt er sich jede Woche.",
-    "replaceConflicts": "Kollidierende Einträge an den ausgewählten Tagen ersetzen. Gibt es Konflikte und ist diese Option aus, werden diese Tage übersprungen.",
+    "replaceConflicts": "Einträge ersetzen, mit denen sich dieser an den ausgewählten Tagen überschneidet. Sonst bleiben beide erhalten.",
     "location": "Ort (optional)",
     "locationPlaceholder": "z. B. Büro München / Goethe-Gymnasium",
     "notes": "Notizen (optional)",
@@ -58,10 +58,11 @@
   },
   "notice": {
     "saved": "Eintrag gespeichert.",
+    "savedOverlap": "Eintrag gespeichert. Er überschneidet sich mit {{titles}}.",
     "savedDays_one": "An {{count}} Tag gespeichert.",
     "savedDays_other": "An {{count}} Tagen gespeichert.",
-    "savedDaysConflicts_one": "An {{count}} Tag gespeichert. Konflikte erkannt am: {{days}}.",
-    "savedDaysConflicts_other": "An {{count}} Tagen gespeichert. Konflikte erkannt am: {{days}}.",
+    "savedDaysConflicts_one": "An {{count}} Tag gespeichert. Überschneidungen am: {{days}}.",
+    "savedDaysConflicts_other": "An {{count}} Tagen gespeichert. Überschneidungen am: {{days}}.",
     "skipped": "Für dieses Datum ausgelassen",
     "restored": "Wiederhergestellt"
   },
@@ -86,5 +87,6 @@
     "openCalendar": "Im Kalender öffnen"
   },
   "everyWeeks_one": "Jede Woche",
-  "everyWeeks_other": "Alle {{count}} Wochen"
+  "everyWeeks_other": "Alle {{count}} Wochen",
+  "overlapsWith": "Überschneidet sich mit {{titles}}"
 }

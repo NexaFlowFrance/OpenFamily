@@ -36,7 +36,7 @@
     "notesPlaceholder": "役立つ情報、教室、科目、移動手段…",
     "participants": "参加者",
     "participantsHint": "1人以上を選んでください。先頭の人の色が、この活動の色になります。",
-    "replaceConflicts": "選択した曜日の重なっている項目を置き換えます。重なりがあり、この設定がオフの場合は、その曜日はスキップされます。",
+    "replaceConflicts": "選択した曜日で時間が重なる項目を置き換えます。オフの場合は両方を残します。",
     "selectedDay": "選択中の曜日: {{day}}",
     "selectedDays": "{{count}}日を選択中",
     "start": "開始",
@@ -61,8 +61,9 @@
   "notice": {
     "restored": "元に戻しました",
     "saved": "項目を保存しました。",
-    "savedDaysConflicts_one": "{{count}}日に保存しました。重なりが検出されました: {{days}}。",
-    "savedDaysConflicts_other": "{{count}}日に保存しました。重なりが検出されました: {{days}}。",
+    "savedOverlap": "保存しました。{{titles}} と時間が重なっています。",
+    "savedDaysConflicts_one": "{{count}}日に保存しました。時間が重なっている曜日: {{days}}。",
+    "savedDaysConflicts_other": "{{count}}日に保存しました。時間が重なっている曜日: {{days}}。",
     "savedDays_one": "{{count}}日に保存しました。",
     "savedDays_other": "{{count}}日に保存しました。",
     "skipped": "その日はスキップ済み"
@@ -84,5 +85,6 @@
     "study": "勉強",
     "work": "仕事"
   },
-  "everyWeeks_other": "{{count}} 週間ごと"
+  "everyWeeks_other": "{{count}} 週間ごと",
+  "overlapsWith": "{{titles}} と時間が重なっています"
 }

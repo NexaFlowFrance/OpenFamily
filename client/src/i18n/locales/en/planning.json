@@ -41,7 +41,7 @@
     "nextDayHint": "Ends the next day (+1 day)",
     "thisWeekOnlyStrong": "This week only",
     "thisWeekOnlyRest": ". The entry only applies to the week of {{date}}. Otherwise it recurs every week.",
-    "replaceConflicts": "Replace conflicting entries on the selected days. If conflicts exist and this option is off, those days will be skipped.",
+    "replaceConflicts": "Replace the entries this one overlaps on the selected days. Otherwise both are kept.",
     "location": "Location (optional)",
     "locationPlaceholder": "e.g. Lyon office / Jean Moulin school",
     "notes": "Notes (optional)",
@@ -58,10 +58,11 @@
   },
   "notice": {
     "saved": "Entry saved.",
+    "savedOverlap": "Entry saved. It overlaps with {{titles}}.",
     "savedDays_one": "Saved on {{count}} day.",
     "savedDays_other": "Saved on {{count}} days.",
-    "savedDaysConflicts_one": "Saved on {{count}} day. Conflicts detected on: {{days}}.",
-    "savedDaysConflicts_other": "Saved on {{count}} days. Conflicts detected on: {{days}}.",
+    "savedDaysConflicts_one": "Saved on {{count}} day. Overlaps on: {{days}}.",
+    "savedDaysConflicts_other": "Saved on {{count}} days. Overlaps on: {{days}}.",
     "skipped": "Skipped for that date",
     "restored": "Put back"
   },
@@ -86,5 +87,6 @@
     "openCalendar": "Open in the calendar"
   },
   "everyWeeks_one": "Every week",
-  "everyWeeks_other": "Every {{count}} weeks"
+  "everyWeeks_other": "Every {{count}} weeks",
+  "overlapsWith": "Overlaps with {{titles}}"
 }

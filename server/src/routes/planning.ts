@@ -67,13 +67,17 @@ const happensInWeek = (week: string): string => {
  * SQL: can the entry `se` and the one being saved fall on the same day?
  * Parameters: its single date (or null), its number of weeks, its first date.
  * Two entries every other week on alternate weeks never meet: that is what
- * "one week in two" is for.
+ * "one week in two" is for. A date skipped in a series is free.
  */
 const SHARES_A_DAY = `CASE
     WHEN $7::date IS NOT NULL THEN
-        se.specific_date = $7::date
+        (se.specific_date = $7::date
         OR (se.specific_date IS NULL AND (se.repeat_weeks = 1
-            OR ($7::date >= se.repeat_from AND ($7::date - se.repeat_from) % (7 * se.repeat_weeks) = 0)))
+            OR ($7::date >= se.repeat_from AND ($7::date - se.repeat_from) % (7 * se.repeat_weeks) = 0))))
+        AND NOT EXISTS (
+            SELECT 1 FROM schedule_entry_exceptions x
+            WHERE x.entry_id = se.id AND x.excluded_date = $7::date
+        )
     ELSE
         se.specific_date IS NULL
         AND ($8::int = 1 OR se.repeat_weeks = 1
@@ -156,7 +160,18 @@ const replaceParticipants = async (
     );
 };
 
-const ensureNoOverlap = async (
+interface Overlap {
+    id: string;
+    title: string;
+}
+
+/**
+ * Entries of the same people at the same time on a day both happen. They do
+ * not stop a save: two things at once can be on purpose, so the planning
+ * shows them side by side with a note, and the API says which they are.
+ */
+const findOverlaps = async (
+    runQuery: Queryable,
     userId: string,
     memberIds: string[],
     dayOfWeek: number,
@@ -166,13 +181,15 @@ const ensureNoOverlap = async (
     excludeId?: string,
     repeatWeeks = 1,
     repeatFrom: string | null = null,
-) => {
-    const result = await query(
-        `SELECT se.id
+): Promise<Overlap[]> => {
+    const result = await runQuery(
+        `SELECT se.id, se.title
          FROM schedule_entries se
-         JOIN schedule_entry_members sem ON sem.entry_id = se.id
          WHERE se.user_id = $1
-           AND sem.family_member_id = ANY($2::uuid[])
+           AND EXISTS (
+               SELECT 1 FROM schedule_entry_members sem
+               WHERE sem.entry_id = se.id AND sem.family_member_id = ANY($2::uuid[])
+           )
            AND se.day_of_week = $3
            AND (
                CASE
@@ -188,13 +205,10 @@ const ensureNoOverlap = async (
            )
            AND ($6::uuid IS NULL OR se.id <> $6::uuid)
            AND (${SHARES_A_DAY})
-         LIMIT 1`,
+         ORDER BY se.start_time, se.title`,
         [userId, memberIds, dayOfWeek, endTime, startTime, excludeId || null, specificDate, repeatWeeks, repeatFrom]
     );
-
-    if (result.rows.length > 0) {
-        throw new Error('TIME_OVERLAP');
-    }
+    return result.rows.map((row: any) => ({ id: row.id as string, title: row.title as string }));
 };
 
 /**
@@ -358,7 +372,7 @@ router.post('/', async (req: AuthRequest, res) => {
         const repeatWeeks = repeatFrom ? parseRepeatWeeks(req.body.repeat_weeks) : 1;
 
         await ensureMembersBelongToUser(participantIds, req.userId!);
-        await ensureNoOverlap(req.userId!, participantIds, parsedDay, startTime, endTime, specificDate, undefined, repeatWeeks, repeatFrom);
+        const overlaps = await findOverlaps(query, req.userId!, participantIds, parsedDay, startTime, endTime, specificDate, undefined, repeatWeeks, repeatFrom);
 
         const inserted = await query(
             `INSERT INTO schedule_entries (
@@ -386,18 +400,11 @@ router.post('/', async (req: AuthRequest, res) => {
 
         const row = await getEntryById(inserted.rows[0].id, req.userId!);
         broadcast(req.userId!, { type: 'update', entity: 'planning', action: 'created' });
-        return res.json({ success: true, data: mapEntryRow(row) });
+        return res.json({ success: true, data: mapEntryRow(row), overlaps });
     } catch (error) {
         if (error instanceof Error && error.message === 'INVALID_MEMBER') {
             return res.status(400).json({ success: false, error: 'Family member not found' });
         }
-        if (error instanceof Error && error.message === 'TIME_OVERLAP') {
-            return res.status(409).json({
-                success: false,
-                error: 'Conflicting schedule for this member at the same time',
-            });
-        }
-
         console.error('Create planning entry error:', error);
         return res.status(500).json({ success: false, error: 'Internal server error' });
     }
@@ -471,38 +478,6 @@ router.post('/bulk', async (req: AuthRequest, res) => {
         let createdCount = 0;
         let updatedCount = 0;
 
-        const findOverlaps = async (
-            dayOfWeek: number, specificDate: string | null, excludeId: string | undefined,
-            repeatWeeks: number, repeatFrom: string | null,
-        ) => {
-            const conflict = await client.query(
-                `SELECT se.id
-                 FROM schedule_entries se
-                 WHERE se.user_id = $1
-                   AND EXISTS (
-                       SELECT 1 FROM schedule_entry_members sem
-                       WHERE sem.entry_id = se.id AND sem.family_member_id = ANY($2::uuid[])
-                   )
-                   AND se.day_of_week = $3
-                   AND (
-                       CASE
-                           WHEN se.end_time >= se.start_time AND $4::time >= $5::time THEN
-                               se.start_time < $4::time AND se.end_time > $5::time
-                           WHEN se.end_time < se.start_time AND $4::time >= $5::time THEN
-                               $5::time < se.end_time OR $4::time > se.start_time
-                           WHEN se.end_time >= se.start_time AND $4::time < $5::time THEN
-                               se.start_time < $4::time OR se.end_time > $5::time
-                           ELSE
-                               TRUE
-                       END
-                   )
-                   AND ($6::uuid IS NULL OR se.id <> $6::uuid)
-                   AND (${SHARES_A_DAY})`,
-                [req.userId, participantIds, dayOfWeek, endTime, startTime, excludeId || null, specificDate, repeatWeeks, repeatFrom]
-            );
-            return conflict.rows.map((row) => row.id as string);
-        };
-
         for (const dayOfWeek of dayList) {
             const isSourceDay = sourceEntry && dayOfWeek === Number(sourceEntry.day_of_week);
             const excludeId = isSourceDay ? sourceEntry.id : undefined;
@@ -523,17 +498,18 @@ router.post('/bulk', async (req: AuthRequest, res) => {
             const repeatFrom = specificDate ? null : dateOnWeekday(repeat_from, dayOfWeek);
             const repeatWeeks = repeatFrom ? parseRepeatWeeks(repeat_weeks) : 1;
 
-            const overlapIds = await findOverlaps(dayOfWeek, specificDate, excludeId, repeatWeeks, repeatFrom);
+            const overlapIds = (await findOverlaps(
+                txQuery, req.userId!, participantIds, dayOfWeek, startTime, endTime, specificDate, excludeId, repeatWeeks, repeatFrom
+            )).map((overlap) => overlap.id);
 
+            // Without replacing, both stay: the day is saved and reported.
             if (overlapIds.length > 0 && !replaceConflicts) {
                 conflicts.push({ day_of_week: dayOfWeek, conflict_ids: overlapIds });
-                continue;
             }
 
             if (overlapIds.length > 0 && replaceConflicts) {
                 // findOverlaps already resolved exactly which rows clash. Deleting
-                // by id keeps the overlap predicate in one place instead of two
-                // copies that have to be kept identical by hand.
+                // by id keeps the overlap predicate in one place.
                 await client.query(
                     'DELETE FROM schedule_entries WHERE id = ANY($1::uuid[]) AND user_id = $2',
                     [overlapIds, req.userId]
@@ -726,7 +702,7 @@ router.put('/:id', async (req: AuthRequest, res) => {
             : 1;
 
         await ensureMembersBelongToUser(participantIds, req.userId!);
-        await ensureNoOverlap(req.userId!, participantIds, parsedDay, startTime, endTime, specificDate, id, repeatWeeks, repeatFrom);
+        const overlaps = await findOverlaps(query, req.userId!, participantIds, parsedDay, startTime, endTime, specificDate, id, repeatWeeks, repeatFrom);
 
         await query(
             `UPDATE schedule_entries
@@ -763,18 +739,11 @@ router.put('/:id', async (req: AuthRequest, res) => {
 
         const row = await getEntryById(id, req.userId!);
         broadcast(req.userId!, { type: 'update', entity: 'planning', action: 'updated' });
-        return res.json({ success: true, data: mapEntryRow(row) });
+        return res.json({ success: true, data: mapEntryRow(row), overlaps });
     } catch (error) {
         if (error instanceof Error && error.message === 'INVALID_MEMBER') {
             return res.status(400).json({ success: false, error: 'Family member not found' });
         }
-        if (error instanceof Error && error.message === 'TIME_OVERLAP') {
-            return res.status(409).json({
-                success: false,
-                error: 'Conflicting schedule for this member at the same time',
-            });
-        }
-
         console.error('Update planning entry error:', error);
         return res.status(500).json({ success: false, error: 'Internal server error' });
     }

@@ -14,13 +14,21 @@
   },
   "notif": {
     "title": "Notificacions push",
-    "subtitle": "Rep recordatoris de les cites directament en aquest dispositiu, fins i tot quan l’aplicació està tancada.",
+    "subtitle": "Els recordatoris de les teves cites i el que et concerneix (una tasca per a tu, un aniversari) en aquest dispositiu, fins i tot amb l'aplicació tancada.",
     "unsupported": "Aquest navegador no admet les notificacions.",
     "denied": "Permís denegat. Permet les notificacions a la configuració del navegador.",
     "enable": "Activa les notificacions",
     "disable": "Desactiva les notificacions",
     "inProgress": "En curs…",
-    "active": "Les notificacions estan activades en aquest dispositiu."
+    "active": "Les notificacions estan activades en aquest dispositiu.",
+    "phoneOn": "Les notificacions estan activades en aquest telèfon. Els recordatoris de cites arriben a l'hora; la resta (una tasca per a tu, un aniversari, una sol·licitud per unir-se) en uns 15 minuts.",
+    "phoneOff": "Les notificacions estan desactivades en aquest telèfon.",
+    "phoneBlocked": "Android bloqueja les notificacions d'OpenFamily. Permet-les a la configuració del telèfon.",
+    "phoneOpenSettings": "Obre la configuració del telèfon",
+    "exactHint": "Android de vegades retarda els recordatoris per estalviar bateria. Permet les alarmes exactes per rebre els recordatoris puntualment, al minut.",
+    "exactAction": "Permet les alarmes exactes",
+    "channelName": "Família",
+    "channelDescription": "Recordatoris, tasques per a tu, aniversaris i sol·licituds per unir-se"
   },
   "currency": {
     "title": "Moneda",
@@ -251,7 +259,8 @@
       "green": "Verd",
       "violet": "Violeta",
       "orange": "Taronja",
-      "slate": "Pissarra"
+      "slate": "Pissarra",
+      "phone": "Colors del telèfon"
     },
     "corners": "Cantonades",
     "cornersRound": "Arrodonides",

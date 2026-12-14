@@ -14,13 +14,21 @@
   },
   "notif": {
     "title": "Notificaciones push",
-    "subtitle": "Recibe recordatorios de tus eventos directamente en este dispositivo, incluso cuando la aplicación esté cerrada.",
+    "subtitle": "Los recordatorios de tus eventos y lo que te concierne (una tarea para ti, un cumpleaños) en este dispositivo, incluso con la aplicación cerrada.",
     "unsupported": "Las notificaciones no son compatibles con este navegador.",
     "denied": "Permiso denegado. Permite las notificaciones en los ajustes del navegador.",
     "enable": "Activar notificaciones",
     "disable": "Desactivar notificaciones",
     "inProgress": "Procesando…",
-    "active": "Notificaciones activadas en este dispositivo."
+    "active": "Notificaciones activadas en este dispositivo.",
+    "phoneOn": "Las notificaciones están activadas en este teléfono. Los recordatorios de eventos llegan a su hora; lo demás (una tarea para ti, un cumpleaños, una solicitud para unirse) en unos 15 minutos.",
+    "phoneOff": "Las notificaciones están desactivadas en este teléfono.",
+    "phoneBlocked": "Android bloquea las notificaciones de OpenFamily. Permítelas en los ajustes del teléfono.",
+    "phoneOpenSettings": "Abrir los ajustes del teléfono",
+    "exactHint": "Android a veces retrasa los recordatorios para ahorrar batería. Permite las alarmas exactas para recibirlos a su hora, al minuto.",
+    "exactAction": "Permitir alarmas exactas",
+    "channelName": "Familia",
+    "channelDescription": "Recordatorios, tareas para ti, cumpleaños y solicitudes para unirse"
   },
   "currency": {
     "title": "Moneda",
@@ -251,7 +259,8 @@
       "green": "Verde",
       "violet": "Violeta",
       "orange": "Naranja",
-      "slate": "Pizarra"
+      "slate": "Pizarra",
+      "phone": "Colores del teléfono"
     },
     "corners": "Esquinas",
     "cornersRound": "Redondeadas",

@@ -40,4 +40,12 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Notifications on the phone: asked once, from Android 13. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Appointment reminders at the exact minute. Without it Android groups
+         alarms and a "30 minutes before" reminder can come several minutes
+         late; the reminders still work, approximately. SCHEDULE_EXACT_ALARM
+         rather than USE_EXACT_ALARM: Google keeps the second for apps whose
+         main purpose is an alarm clock or a calendar. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 </manifest>

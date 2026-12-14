@@ -8,6 +8,7 @@ import { AppToastProvider } from './components/ui';
 import App from './App';
 import { isNative, initServerConfig } from './lib/serverConfig';
 import { initDeepLinks } from './lib/deepLinks';
+import { initNotificationTaps } from './lib/deviceNotifications';
 import './i18n';
 import './index.css';
 
@@ -19,6 +20,8 @@ const Router = import.meta.env.VITE_DEMO || isNative() ? HashRouter : BrowserRou
 // Deep links are wired up in parallel: they only ever navigate, so they do not
 // need to be ready before the first paint.
 void initDeepLinks();
+// A tapped appointment reminder opens the calendar.
+void initNotificationTaps((path) => { window.location.hash = `#${path}`; });
 void initServerConfig().finally(() => {
     ReactDOM.createRoot(document.getElementById('root')!).render(
         <React.StrictMode>

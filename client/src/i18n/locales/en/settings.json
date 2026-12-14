@@ -14,13 +14,21 @@
   },
   "notif": {
     "title": "Push notifications",
-    "subtitle": "Get reminders for your appointments directly on this device, even when the app is closed.",
+    "subtitle": "Reminders for your appointments, and what concerns you (a task given to you, a birthday), on this device, even when the app is closed.",
     "unsupported": "Notifications are not supported on this browser.",
     "denied": "Permission denied. Allow notifications in your browser settings.",
     "enable": "Enable notifications",
     "disable": "Disable notifications",
     "inProgress": "Working…",
-    "active": "Notifications enabled on this device."
+    "active": "Notifications enabled on this device.",
+    "phoneOn": "Notifications are on for this phone. Appointment reminders come at their time; the rest (a task given to you, a birthday, a request to join) within about 15 minutes.",
+    "phoneOff": "Notifications are off for this phone.",
+    "phoneBlocked": "Android blocks OpenFamily's notifications. Allow them in the phone's settings.",
+    "phoneOpenSettings": "Open the phone's settings",
+    "exactHint": "Android sometimes delays reminders to save battery. Allow exact alarms to get your reminders on time, to the minute.",
+    "exactAction": "Allow exact alarms",
+    "channelName": "Family",
+    "channelDescription": "Reminders, tasks given to you, birthdays and requests to join"
   },
   "currency": {
     "title": "Currency",
@@ -251,7 +259,8 @@
       "green": "Green",
       "violet": "Violet",
       "orange": "Orange",
-      "slate": "Slate"
+      "slate": "Slate",
+      "phone": "Phone colours"
     },
     "corners": "Corners",
     "cornersRound": "Rounded",

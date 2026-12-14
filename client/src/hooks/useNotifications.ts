@@ -40,6 +40,15 @@ export function useNotifications() {
             const reg = await navigator.serviceWorker.ready;
             const sub = await reg.pushManager.getSubscription();
             setIsSubscribed(sub !== null);
+            if (sub) {
+                // Sent again on each visit: before 2.5 a member's browser was
+                // filed under the family's owner, and this moves it to the
+                // member's own account (the server keeps one row per browser).
+                const { endpoint, keys } = sub.toJSON() as { endpoint?: string; keys?: { auth?: string; p256dh?: string } };
+                if (endpoint && keys?.auth && keys?.p256dh) {
+                    void api.post('/api/notifications/subscribe', { endpoint, keys }).catch(() => undefined);
+                }
+            }
         } catch {
             setIsSubscribed(false);
         }

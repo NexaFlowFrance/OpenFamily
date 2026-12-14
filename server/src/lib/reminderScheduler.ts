@@ -183,19 +183,28 @@ export async function checkReminders(now: Date = new Date()): Promise<void> {
                 );
                 if (claimed.rows.length === 0) continue;
 
-                const { title, body } = buildReminderTexts(occurrence, minutes, now);
-                await query(
-                    `INSERT INTO notifications (user_id, title, message, type, related_id)
-                     VALUES ($1, $2, $3, 'appointment_reminder', $4)`,
-                    [occurrence.user_id, title, body, occurrence.id]
-                );
-                await sendPushToUser(occurrence.user_id, {
-                    title,
-                    body,
-                    url: '/calendar',
-                    tag: `reminder-${occurrence.id}-${String(occurrence.start_time).slice(0, 16)}-${minutes}`,
-                });
-                logger.info('reminder.sent', { appointmentId: occurrence.id, minutesBefore: minutes });
+                // Everyone in the family is reminded, each account in its own
+                // language. The family's zone stays the owner's.
+                const accounts = await familyAccounts(occurrence.user_id);
+                for (const account of accounts) {
+                    const { title, body } = buildReminderTexts(
+                        { ...occurrence, language: account.language ?? occurrence.language },
+                        minutes,
+                        now
+                    );
+                    await query(
+                        `INSERT INTO notifications (user_id, title, message, type, related_id, url)
+                         VALUES ($1, $2, $3, 'appointment_reminder', $4, '/calendar')`,
+                        [account.id, title, body, occurrence.id]
+                    );
+                    await sendPushToUser(account.id, {
+                        title,
+                        body,
+                        url: '/calendar',
+                        tag: `reminder-${occurrence.id}-${String(occurrence.start_time).slice(0, 16)}-${minutes}`,
+                    });
+                }
+                logger.info('reminder.sent', { appointmentId: occurrence.id, minutesBefore: minutes, accounts: accounts.length });
             }
         }
     } catch (err) {
@@ -203,6 +212,19 @@ export async function checkReminders(now: Date = new Date()): Promise<void> {
             error: err instanceof Error ? err.message : String(err),
         });
     }
+}
+
+/**
+ * The accounts of a family: its owner and every member who signs in. Until
+ * 2.5 a reminder was filed under the owner only, and the members saw it
+ * because their inbox was read under the owner's id too.
+ */
+async function familyAccounts(ownerId: string): Promise<Array<{ id: string; language: string | null }>> {
+    const result = await query(
+        'SELECT id, language FROM users WHERE id = $1 OR family_owner_id = $1 ORDER BY (id = $1) DESC, created_at',
+        [ownerId]
+    );
+    return result.rows as Array<{ id: string; language: string | null }>;
 }
 
 async function pruneReminderLog(): Promise<void> {

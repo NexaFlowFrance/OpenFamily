@@ -14,13 +14,21 @@
   },
   "notif": {
     "title": "推送通知",
-    "subtitle": "即使应用已关闭，也能直接在此设备上收到日程提醒。",
+    "subtitle": "在此设备上接收约会提醒以及与你有关的消息（分配给你的任务、生日），即使应用已关闭。",
     "unsupported": "此浏览器不支持通知。",
     "denied": "权限被拒绝，请在浏览器设置中允许通知。",
     "enable": "启用通知",
     "disable": "停用通知",
     "inProgress": "正在处理……",
-    "active": "已在此设备上启用通知。"
+    "active": "已在此设备上启用通知。",
+    "phoneOn": "此手机的通知已开启。约会提醒准时送达；其他消息（分配给你的任务、生日、加入请求）大约在 15 分钟内送达。",
+    "phoneOff": "此手机的通知已关闭。",
+    "phoneBlocked": "Android 阻止了 OpenFamily 的通知。请在手机设置中允许。",
+    "phoneOpenSettings": "打开手机设置",
+    "exactHint": "为省电，Android 有时会延迟提醒。允许精确闹钟即可准时收到提醒。",
+    "exactAction": "允许精确闹钟",
+    "channelName": "家庭",
+    "channelDescription": "提醒、分配给你的任务、生日和加入请求"
   },
   "currency": {
     "title": "货币",
@@ -251,7 +259,8 @@
       "green": "绿色",
       "violet": "紫色",
       "orange": "橙色",
-      "slate": "石板灰"
+      "slate": "石板灰",
+      "phone": "手机配色"
     },
     "corners": "圆角",
     "cornersRound": "圆角",

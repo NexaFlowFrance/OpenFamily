@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { phoneAccent, syncSystemBars, type AccentTokens, type PhoneAccent } from '../lib/appWindow';
 
 type Theme = 'light' | 'dark' | 'system';
 
@@ -11,8 +12,12 @@ type Theme = 'light' | 'dark' | 'system';
 export type NavStyle = 'dock' | 'dock-left' | 'dock-right' | 'sidebar';
 export const NAV_STYLES: readonly NavStyle[] = ['dock', 'dock-left', 'dock-right', 'sidebar'];
 
-/** The colour of buttons, links and what is selected. Coral is the logo's. */
-export type Accent = 'coral' | 'blue' | 'green' | 'violet' | 'orange' | 'slate';
+/**
+ * The colour of buttons, links and what is selected. Coral is the logo's.
+ * "phone" is the phone's own (Material You), in the Android app on Android 12
+ * and later; elsewhere it falls back to coral.
+ */
+export type Accent = 'coral' | 'blue' | 'green' | 'violet' | 'orange' | 'slate' | 'phone';
 export const ACCENTS: readonly Accent[] = ['coral', 'blue', 'green', 'violet', 'orange', 'slate'];
 
 export type Corners = 'round' | 'square';
@@ -52,6 +57,8 @@ interface ThemeContextType {
     setNavStyle: (style: NavStyle) => void;
     accent: Accent;
     setAccent: (accent: Accent) => void;
+    /** The phone's accent, when it has one to offer. */
+    phoneColors: PhoneAccent | null;
     corners: Corners;
     setCorners: (corners: Corners) => void;
     textSize: TextSize;
@@ -68,7 +75,8 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     const [actualTheme, setActualTheme] = useState<'light' | 'dark'>('light');
     const [navStyle, setNavStyleState] = useState<NavStyle>(() => stored(KEYS.navStyle, NAV_STYLES, 'dock'));
-    const [accent, setAccentState] = useState<Accent>(() => stored(KEYS.accent, ACCENTS, 'coral'));
+    const [accent, setAccentState] = useState<Accent>(() => stored(KEYS.accent, [...ACCENTS, 'phone'], 'coral'));
+    const [phoneColors, setPhoneColors] = useState<PhoneAccent | null>(null);
     const [corners, setCornersState] = useState<Corners>(() => stored(KEYS.corners, ['round', 'square'] as const, 'round'));
     const [textSize, setTextSizeState] = useState<TextSize>(() => stored(KEYS.textSize, ['normal', 'large'] as const, 'normal'));
 
@@ -93,6 +101,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
         root.classList.add(effectiveTheme);
         setActualTheme(effectiveTheme);
+        syncSystemBars(effectiveTheme === 'dark');
         localStorage.setItem('theme', theme);
     }, [theme]);
 
@@ -109,9 +118,28 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         set('data-text', textSize, 'normal');
     }, [accent, corners, textSize]);
 
+    useEffect(() => {
+        void phoneAccent().then(setPhoneColors);
+    }, []);
+
+    // The phone's accent has no rule in the stylesheet: its tones go on the
+    // page itself, for the theme shown, and come off for any other accent.
+    useEffect(() => {
+        const root = window.document.documentElement;
+        const tokens: AccentTokens | null = accent === 'phone' && phoneColors ? phoneColors[actualTheme] : null;
+        const names = Object.keys(phoneColors?.light ?? {}) as (keyof AccentTokens)[];
+        for (const name of names) {
+            if (tokens) root.style.setProperty(name, tokens[name]);
+            else root.style.removeProperty(name);
+        }
+    }, [accent, actualTheme, phoneColors]);
+
     return (
         <ThemeContext.Provider
-            value={{ theme, setTheme, actualTheme, navStyle, setNavStyle, accent, setAccent, corners, setCorners, textSize, setTextSize }}
+            value={{
+                theme, setTheme, actualTheme, navStyle, setNavStyle, accent, setAccent, phoneColors,
+                corners, setCorners, textSize, setTextSize,
+            }}
         >
             {children}
         </ThemeContext.Provider>

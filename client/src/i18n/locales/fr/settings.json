@@ -14,13 +14,21 @@
   },
   "notif": {
     "title": "Notifications push",
-    "subtitle": "Recevez des rappels pour vos rendez-vous directement sur cet appareil, même quand l'application est fermée.",
+    "subtitle": "Les rappels de vos rendez-vous, et ce qui vous concerne (une tâche confiée, un anniversaire), sur cet appareil, même quand l'application est fermée.",
     "unsupported": "Notifications non supportées sur ce navigateur.",
     "denied": "Permission refusée. Autorisez les notifications dans les paramètres de votre navigateur.",
     "enable": "Activer les notifications",
     "disable": "Désactiver les notifications",
     "inProgress": "En cours…",
-    "active": "Notifications activées sur cet appareil."
+    "active": "Notifications activées sur cet appareil.",
+    "phoneOn": "Notifications activées sur ce téléphone. Les rappels de rendez-vous arrivent à l'heure ; le reste (une tâche confiée, un anniversaire, une demande pour rejoindre la famille) dans les 15 minutes environ.",
+    "phoneOff": "Les notifications sont désactivées sur ce téléphone.",
+    "phoneBlocked": "Android bloque les notifications d'OpenFamily. Autorisez-les dans les réglages du téléphone.",
+    "phoneOpenSettings": "Ouvrir les réglages du téléphone",
+    "exactHint": "Android retarde parfois les rappels pour économiser la batterie. Autorisez les alarmes exactes pour recevoir vos rappels à la minute près.",
+    "exactAction": "Autoriser les alarmes exactes",
+    "channelName": "Famille",
+    "channelDescription": "Rappels, tâches confiées, anniversaires et demandes pour rejoindre la famille"
   },
   "currency": {
     "title": "Devise",
@@ -251,7 +259,8 @@
       "green": "Vert",
       "violet": "Violet",
       "orange": "Orange",
-      "slate": "Ardoise"
+      "slate": "Ardoise",
+      "phone": "Couleurs du téléphone"
     },
     "corners": "Angles",
     "cornersRound": "Arrondis",

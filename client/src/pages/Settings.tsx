@@ -7,6 +7,7 @@ import { Card, CardContent, Button, Input, Select } from '../components/ui';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 import RegionalPreferences from '../components/app/RegionalPreferences';
 import NotificationPreferences from '../components/app/NotificationPreferences';
+import PhoneNotifications from '../components/app/PhoneNotifications';
 import SignInCard from '../components/app/SignInCard';
 import DisplayLinksCard from '../components/app/DisplayLinksCard';
 import AppearanceCard from '../components/app/AppearanceCard';
@@ -1029,7 +1030,11 @@ const Settings: React.FC = () => {
                                 {t('settings:notif.subtitle')}
                             </p>
 
-                            {!isSupported && (
+                            {/* The Android app has no web push: its own block says
+                                how the phone is notified instead. */}
+                            {isNative() && <PhoneNotifications />}
+
+                            {!isSupported && !isNative() && (
                                 <p className="mt-2 flex items-center gap-1 text-micro text-muted-foreground">
                                     <AlertCircle className="h-4 w-4" />
                                     {t('settings:notif.unsupported')}

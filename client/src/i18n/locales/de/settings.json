@@ -14,13 +14,21 @@
   },
   "notif": {
     "title": "Push-Benachrichtigungen",
-    "subtitle": "Erhalte Erinnerungen an deine Termine direkt auf diesem Gerät, auch wenn die App geschlossen ist.",
+    "subtitle": "Erinnerungen an deine Termine und was dich betrifft (eine Aufgabe für dich, ein Geburtstag) auf diesem Gerät, auch wenn die App geschlossen ist.",
     "unsupported": "Benachrichtigungen werden von diesem Browser nicht unterstützt.",
     "denied": "Berechtigung verweigert. Erlaube Benachrichtigungen in den Einstellungen deines Browsers.",
     "enable": "Benachrichtigungen aktivieren",
     "disable": "Benachrichtigungen deaktivieren",
     "inProgress": "Wird bearbeitet…",
-    "active": "Benachrichtigungen sind auf diesem Gerät aktiviert."
+    "active": "Benachrichtigungen sind auf diesem Gerät aktiviert.",
+    "phoneOn": "Benachrichtigungen sind auf diesem Telefon an. Terminerinnerungen kommen pünktlich; der Rest (eine Aufgabe für dich, ein Geburtstag, eine Beitrittsanfrage) innerhalb von etwa 15 Minuten.",
+    "phoneOff": "Benachrichtigungen sind auf diesem Telefon aus.",
+    "phoneBlocked": "Android blockiert die Benachrichtigungen von OpenFamily. Erlaube sie in den Einstellungen des Telefons.",
+    "phoneOpenSettings": "Einstellungen des Telefons öffnen",
+    "exactHint": "Android verzögert Erinnerungen manchmal, um Akku zu sparen. Erlaube exakte Wecker, damit deine Erinnerungen auf die Minute pünktlich kommen.",
+    "exactAction": "Exakte Wecker erlauben",
+    "channelName": "Familie",
+    "channelDescription": "Erinnerungen, Aufgaben für dich, Geburtstage und Beitrittsanfragen"
   },
   "currency": {
     "title": "Währung",
@@ -251,7 +259,8 @@
       "green": "Grün",
       "violet": "Violett",
       "orange": "Orange",
-      "slate": "Schiefer"
+      "slate": "Schiefer",
+      "phone": "Farben des Handys"
     },
     "corners": "Ecken",
     "cornersRound": "Abgerundet",

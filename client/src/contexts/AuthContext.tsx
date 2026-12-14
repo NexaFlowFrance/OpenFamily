@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { api } from '../lib/api';
 import { applyServerLanguage } from '../lib/language';
 import { applyRegionalPreferences } from '../i18n/format';
+import { stopDeviceNotifications } from '../lib/deviceNotifications';
+import { clearAppointmentReminders } from '../lib/localNotifications';
 
 interface User {
     id: string;
@@ -111,6 +113,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         let mounted = true;
 
         const clearSession = () => {
+            void stopDeviceNotifications(api.getToken());
+            void clearAppointmentReminders();
             api.logout();
             localStorage.removeItem('user');
             if (mounted) {
@@ -243,6 +247,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
 
     const logout = () => {
+        // The phone stops checking for this account's notifications, and its
+        // reminders go: they belong to the family being left.
+        void stopDeviceNotifications(api.getToken());
+        void clearAppointmentReminders();
         api.logout();
         setUser(null);
         applyRegionalPreferences(null);

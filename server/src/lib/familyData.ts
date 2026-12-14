@@ -67,6 +67,7 @@ export const FAMILY_USER_COLUMNS: ReadonlyArray<{ column: string; reset: string 
 export const ACCOUNT_REFERENCES: ReadonlyArray<string> = [
     'notifications.user_id',
     'push_subscriptions.user_id',
+    'notification_devices.user_id',
     'password_resets.user_id',
     'user_identities.user_id',
     'oidc_flows.link_user_id',

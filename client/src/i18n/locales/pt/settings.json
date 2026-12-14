@@ -14,13 +14,21 @@
   },
   "notif": {
     "title": "Notificações Push",
-    "subtitle": "Receba lembretes dos seus compromissos diretamente neste dispositivo, mesmo com o app fechado.",
+    "subtitle": "Os lembretes dos seus compromissos e o que diz respeito a você (uma tarefa para você, um aniversário) neste dispositivo, mesmo com o app fechado.",
     "unsupported": "Notificações não são suportadas neste navegador.",
     "denied": "Permissão negada. Permita as notificações nas configurações do seu navegador.",
     "enable": "Ativar notificações",
     "disable": "Desativar notificações",
     "inProgress": "Atualizando…",
-    "active": "Notificações ativadas neste dispositivo."
+    "active": "Notificações ativadas neste dispositivo.",
+    "phoneOn": "As notificações estão ativadas neste telefone. Os lembretes de compromissos chegam na hora; o resto (uma tarefa para você, um aniversário, um pedido para entrar na família) em cerca de 15 minutos.",
+    "phoneOff": "As notificações estão desativadas neste telefone.",
+    "phoneBlocked": "O Android bloqueia as notificações do OpenFamily. Permita-as nas configurações do telefone.",
+    "phoneOpenSettings": "Abrir as configurações do telefone",
+    "exactHint": "O Android às vezes atrasa os lembretes para economizar bateria. Permita alarmes exatos para recebê-los na hora certa, no minuto.",
+    "exactAction": "Permitir alarmes exatos",
+    "channelName": "Família",
+    "channelDescription": "Lembretes, tarefas para você, aniversários e pedidos para entrar na família"
   },
   "currency": {
     "title": "Moeda Padrão",
@@ -251,7 +259,8 @@
       "green": "Verde",
       "violet": "Violeta",
       "orange": "Laranja",
-      "slate": "Ardósia"
+      "slate": "Ardósia",
+      "phone": "Cores do celular"
     },
     "corners": "Cantos",
     "cornersRound": "Arredondados",

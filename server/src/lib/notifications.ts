@@ -44,9 +44,9 @@ export async function createLocalizedNotification(
 export async function createNotification(input: CreateNotificationInput): Promise<void> {
     try {
         await query(
-            `INSERT INTO notifications (user_id, title, message, type, related_id)
-             VALUES ($1, $2, $3, $4, $5)`,
-            [input.userId, input.title, input.message, input.type, input.relatedId ?? null]
+            `INSERT INTO notifications (user_id, title, message, type, related_id, url)
+             VALUES ($1, $2, $3, $4, $5, $6)`,
+            [input.userId, input.title, input.message, input.type, input.relatedId ?? null, input.url ?? '/']
         );
 
         broadcast(input.userId, { type: 'update', entity: 'notifications', action: 'created' });

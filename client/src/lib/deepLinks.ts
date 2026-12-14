@@ -10,6 +10,7 @@
 import { App as CapacitorApp } from '@capacitor/app';
 import { isNative } from './serverConfig';
 import { deliverNativeSsoReturn } from './sso';
+import { api } from './api';
 
 /** Routes we accept from an external link, with the query param each carries. */
 const HANDLED_ROUTES: Record<string, string> = {
@@ -30,6 +31,18 @@ export const toInAppRoute = (url: string): string | null => {
     if (sso) {
         deliverNativeSsoReturn(sso[1] ?? '');
         return `/auth/callback?t=${Date.now()}`;
+    }
+
+    // A notification shown by the phone's background check
+    // (NotificationCheckWorker.java): it is read once tapped, and opens its page.
+    const notification = /^openfamily:\/\/notification\/([^/?#]+)(?:\?to=([^#]*))?$/.exec(url);
+    if (notification) {
+        const id = decodeURIComponent(notification[1]);
+        if (/^[0-9a-f-]{36}$/i.test(id)) {
+            void api.put(`/api/notifications/${id}/read`, {}).catch(() => undefined);
+        }
+        const to = decodeURIComponent(notification[2] ?? '/');
+        return to.startsWith('/') && !to.startsWith('//') ? to : '/';
     }
 
     let parsed: URL;

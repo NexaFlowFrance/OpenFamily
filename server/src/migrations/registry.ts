@@ -434,4 +434,26 @@ export const coreMigrations: readonly Migration[] = [
             'ALTER TABLE shopping_items ADD COLUMN homebox_entity_id TEXT',
         ],
     },
+    {
+        // Notifications on the phone app. A WebView has no web push, so the
+        // app checks in the background with a token of its own, which reads
+        // that account's notifications only. delivered_until is how far it
+        // has shown them; url is where a notification opens.
+        id: 'core/0021-notification-devices',
+        statements: [
+            `CREATE TABLE notification_devices (
+                id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                name TEXT NOT NULL,
+                token_hash TEXT NOT NULL UNIQUE,
+                token_version INTEGER NOT NULL,
+                delivered_until TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                last_seen_at TIMESTAMP
+            )`,
+            'CREATE INDEX idx_notification_devices_user ON notification_devices(user_id)',
+            'ALTER TABLE notifications ADD COLUMN url TEXT',
+            'CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at)',
+        ],
+    },
 ];

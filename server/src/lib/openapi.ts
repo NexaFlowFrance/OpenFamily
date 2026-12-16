@@ -416,7 +416,7 @@ export const buildOpenApiDocument = (): Record<string, unknown> => ({
                     title: { type: 'string' },
                     description: nullable('string'),
                     is_completed: { type: 'boolean' },
-                    due_date: nullable('string', { format: 'date' }),
+                    due_date: nullable('string', { description: 'Local date and time, without a zone ("2026-12-16T19:00:00"). A time of 00:00 means the task has no time: it is due by the end of that day.' }),
                     priority: nullable('string'),
                     frequency: nullable('string'),
                     category: nullable('string'),
@@ -431,7 +431,7 @@ export const buildOpenApiDocument = (): Record<string, unknown> => ({
                 properties: {
                     title: { type: 'string' },
                     description: nullable('string'),
-                    due_date: nullable('string', { format: 'date' }),
+                    due_date: nullable('string', { description: 'A day ("2026-12-16"), or a day and a local time ("2026-12-16T19:00").' }),
                     priority: nullable('string'),
                     frequency: nullable('string'),
                     category: nullable('string'),

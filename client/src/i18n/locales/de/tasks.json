@@ -53,6 +53,7 @@
     "priority": "Priorität",
     "frequency": "Häufigkeit",
     "dueDate": "Fälligkeitsdatum (optional)",
+    "dueTime": "Uhrzeit (optional)",
     "assignTo": "Zuweisen an (optional)",
     "noMembers": "Keine Mitglieder verfügbar",
     "points": "Zu verdienende Punkte (optional)",

@@ -53,6 +53,7 @@
     "priority": "优先级",
     "frequency": "频率",
     "dueDate": "截止日期（可选）",
+    "dueTime": "时间（可选）",
     "assignTo": "指派给（可选）",
     "noMembers": "没有可用成员",
     "points": "可获得积分（可选）",

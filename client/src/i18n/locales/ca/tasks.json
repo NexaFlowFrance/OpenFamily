@@ -53,6 +53,7 @@
     "priority": "Prioritat",
     "frequency": "Freqüència",
     "dueDate": "Data límit (opcional)",
+    "dueTime": "Hora (opcional)",
     "assignTo": "Assigna a (opcional)",
     "noMembers": "No hi ha membres disponibles",
     "points": "Punts que es poden guanyar (opcional)",

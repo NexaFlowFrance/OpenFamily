@@ -55,6 +55,7 @@
     "description": "説明（任意）",
     "descriptionPlaceholder": "補足の詳細…",
     "dueDate": "期限（任意）",
+    "dueTime": "時刻（任意）",
     "frequency": "頻度",
     "noCategory": "なし",
     "noMembers": "メンバーがいません",

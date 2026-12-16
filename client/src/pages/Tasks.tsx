@@ -7,7 +7,8 @@ import { api } from '../lib/api';
 import { Plus, CheckSquare, Square, Trash2, Edit2, Filter, TrendingUp, Star, Hourglass, Check, X } from 'lucide-react';
 import { Card, CardContent, Button, Dialog, Input, Select, Textarea, DatePicker, Badge, useToast } from '../components/ui';
 import { format, parseISO } from 'date-fns';
-import { dateLocale, datePattern } from '../i18n/format';
+import { dateLocale, datePattern, formatTime } from '../i18n/format';
+import { dueDay, dueTime, joinDue } from '../lib/taskDue';
 
 interface Task {
     id: string;
@@ -130,6 +131,7 @@ const Tasks: React.FC = () => {
         title: '',
         description: '',
         due_date: '',
+        due_time: '',
         frequency: 'Une fois',
         priority: 'Moyenne',
         category: '',
@@ -186,8 +188,11 @@ const Tasks: React.FC = () => {
         e.preventDefault();
         setError('');
         try {
+            const { due_time: dueTimeValue, ...fields } = formData;
             const payload: Record<string, unknown> = {
-                ...formData,
+                ...fields,
+                // One value for the day and its optional time (lib/taskDue).
+                due_date: joinDue(formData.due_date, dueTimeValue),
                 // Children never send points; the server ignores it anyway.
                 points: isParent ? parseInt(formData.points, 10) || 0 : undefined,
             };
@@ -266,9 +271,9 @@ const Tasks: React.FC = () => {
             title: task.title,
             description: task.description || '',
             // due_date is either a bare "yyyy-MM-dd" date or a naive local datetime
-            // ("yyyy-MM-ddTHH:mm:ss" / "yyyy-MM-dd HH:mm:ss"); the first 10 chars
-            // are always the local date — no Date round-trip (and no UTC shift).
-            due_date: task.due_date ? task.due_date.slice(0, 10) : '',
+            // ("yyyy-MM-ddTHH:mm:ss"): read as text, no Date round-trip (and no UTC shift).
+            due_date: dueDay(task.due_date),
+            due_time: dueTime(task.due_date),
             frequency: task.frequency || 'Une fois',
             priority: task.priority || 'Moyenne',
             category: task.category || '',
@@ -284,6 +289,7 @@ const Tasks: React.FC = () => {
             title: '',
             description: '',
             due_date: '',
+            due_time: '',
             frequency: 'Une fois',
             priority: 'Moyenne',
             category: '',
@@ -564,7 +570,8 @@ const Tasks: React.FC = () => {
                                                     )}
                                                     {task.due_date && (
                                                         <Badge variant="default">
-                                                            {t('tasks:due', { date: format(parseISO(task.due_date), datePattern('dd MMM yyyy'), { locale: dateLocale() }) })}
+                                                            {t('tasks:due', { date: format(parseISO(dueDay(task.due_date)), datePattern('dd MMM yyyy'), { locale: dateLocale() }) })}
+                                                            {dueTime(task.due_date) && `, ${formatTime(dueTime(task.due_date))}`}
                                                         </Badge>
                                                     )}
                                                 {(task.assigned_to_members || []).map((member) => (
@@ -683,11 +690,28 @@ const Tasks: React.FC = () => {
                             options={[{ value: '', label: t('tasks:form.noCategory') }, ...TASK_CATEGORIES]}
                         />
                     </div>
-                    <DatePicker
-                        label={t('tasks:form.dueDate')}
-                        value={formData.due_date}
-                        onChange={(value) => setFormData({ ...formData, due_date: value })}
-                    />
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <DatePicker
+                            label={t('tasks:form.dueDate')}
+                            value={formData.due_date}
+                            onChange={(value) => setFormData({ ...formData, due_date: value, due_time: value ? formData.due_time : '' })}
+                        />
+                        {/* Left empty, the task is due by the end of the day. */}
+                        <div>
+                            <label htmlFor="task-due-time" className="mb-1.5 block text-caption font-medium text-foreground">
+                                {t('tasks:form.dueTime')}
+                            </label>
+                            <input
+                                id="task-due-time"
+                                type="time"
+                                step={60}
+                                value={formData.due_time}
+                                disabled={!formData.due_date}
+                                onChange={(e) => setFormData({ ...formData, due_time: e.target.value })}
+                                className="input-nexus py-0 text-caption disabled:opacity-50"
+                            />
+                        </div>
+                    </div>
                     {isParent && (
                         <div>
                             <label className="flex items-center gap-1.5 text-label font-medium text-foreground mb-1.5">

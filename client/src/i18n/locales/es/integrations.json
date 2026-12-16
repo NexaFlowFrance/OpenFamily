@@ -9,6 +9,13 @@
   },
   "lastSync": "Sincronizado {{date}}",
   "syncTitle": "Sincronizar",
+  "autoSync": {
+    "label": "Sincronizar solo",
+    "off": "Nunca",
+    "hourly": "Cada hora",
+    "six": "Cada 6 horas",
+    "daily": "Una vez al día"
+  },
   "disconnectTitle": "Desconectar",
   "confirmDisconnect": "¿Desconectar esta integración?",
   "modal": {
@@ -32,7 +39,7 @@
   "catalog": {
     "mealie": {
       "tagline": "Gestor de recetas",
-      "description": "Importa tus recetas y menús desde tu instancia autoalojada de Mealie.",
+      "description": "Importa tus recetas y lo que queda por comprar en tus listas de la compra de Mealie.",
       "urlLabel": "URL de la instancia",
       "urlPlaceholder": "https://mealie.midominio.com",
       "keyLabel": "Clave API",
@@ -58,7 +65,7 @@
     },
     "grocy": {
       "tagline": "Gestión del hogar",
-      "description": "Sincroniza tu lista de compras y el inventario desde Grocy.",
+      "description": "Trae tu lista de la compra de Grocy, y su stock a la despensa.",
       "urlLabel": "URL de la instancia",
       "urlPlaceholder": "https://grocy.midominio.com",
       "keyLabel": "Clave API",

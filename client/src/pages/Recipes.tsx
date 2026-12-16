@@ -6,7 +6,8 @@ import { Plus, Search, Edit2, Trash2, Clock, Users, ChefHat, Eye, Link2, Sparkle
 import { Card, CardContent, Button, Dialog, Input, Select, Textarea, Badge, useToast } from '../components/ui';
 import { useCategories } from '../hooks/useCategories';
 import { cn } from '../lib/utils';
-import { cleanIngredientForShopping } from '../lib/ingredientParser';
+import { cleanIngredientForShopping, parseIngredientForShopping } from '../lib/ingredientParser';
+import { formatNumber } from '../i18n/format';
 import { foldText, matchesWords } from '../lib/textSearch';
 
 /** Recipe returned by POST /api/ai/refine-recipe — a subset of ImportedRecipe:
@@ -98,6 +99,9 @@ export interface ShoppingItemDraft {
     name: string;
     original: string;
     checked: boolean;
+    /** How much the line asks for, when it says ("500 g"): it goes on the list with the name. */
+    quantity: number | null;
+    unit: string | null;
 }
 
 // Card preview: the recipe photo when there is one and it loads, the chef hat
@@ -173,11 +177,13 @@ const Recipes: React.FC = () => {
     const openShoppingModal = (recipe: Recipe) => {
         setShoppingRecipeName(recipe.name);
         const list = recipe.ingredients.map((item) => {
-            const cleaned = cleanIngredientForShopping(item);
+            const parsed = parseIngredientForShopping(item);
             return {
-                name: cleaned.name,
-                original: cleaned.original,
+                name: parsed.name,
+                original: parsed.original,
                 checked: true,
+                quantity: parsed.quantity,
+                unit: parsed.unit,
             };
         });
         setSelectedIngredients(list);
@@ -190,7 +196,9 @@ const Recipes: React.FC = () => {
     };
 
     const submitAddToShopping = async () => {
-        const items = selectedIngredients.filter((i) => i.checked && i.name.trim()).map((i) => i.name.trim());
+        const items = selectedIngredients
+            .filter((i) => i.checked && i.name.trim())
+            .map((i) => ({ name: i.name.trim(), quantity: i.quantity, unit: i.unit }));
         if (items.length === 0 || sendingToShopping) return;
         setSendingToShopping(true);
         try {
@@ -1100,17 +1108,24 @@ const Recipes: React.FC = () => {
                                         <Square className="w-5 h-5 text-muted-foreground flex-shrink-0" />
                                     )}
                                 </button>
-                                <div className="flex-1 space-y-1">
-                                    <Input
-                                        value={item.name}
-                                        disabled={!item.checked}
-                                        className="h-8 text-body-sm font-medium"
-                                        onChange={(e) => {
-                                            const updated = [...selectedIngredients];
-                                            updated[idx].name = e.target.value;
-                                            setSelectedIngredients(updated);
-                                        }}
-                                    />
+                                <div className="min-w-0 flex-1 space-y-1">
+                                    <div className="flex items-center gap-2">
+                                        <Input
+                                            value={item.name}
+                                            disabled={!item.checked}
+                                            className="h-8 text-body-sm font-medium"
+                                            onChange={(e) => {
+                                                const updated = [...selectedIngredients];
+                                                updated[idx].name = e.target.value;
+                                                setSelectedIngredients(updated);
+                                            }}
+                                        />
+                                        {item.quantity !== null && (
+                                            <span className="shrink-0 whitespace-nowrap text-caption text-muted-foreground">
+                                                {formatNumber(item.quantity)}{item.unit ? ` ${item.unit}` : ''}
+                                            </span>
+                                        )}
+                                    </div>
                                     {item.original !== item.name && (
                                         <p className="text-label text-muted-foreground pl-1">
                                             {t('recipes:shopping.original', { line: item.original })}

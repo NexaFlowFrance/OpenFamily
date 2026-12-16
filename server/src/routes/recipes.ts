@@ -14,12 +14,13 @@ router.use(authMiddleware);
 
 // POST /api/recipes/add-to-shopping — push a recipe's ingredients onto the
 // shopping list. The client sends already-cleaned product names (see
-// client/src/lib/ingredientParser.ts); nothing here is user-visible text, so
+// client/src/lib/ingredientParser.ts), each a string or { name, quantity,
+// unit } when the line said how much; nothing here is user-visible text, so
 // nothing here needs translating.
 router.post('/add-to-shopping', async (req: AuthRequest, res) => {
     const client = await pool.connect();
     try {
-        const { items, recipeName } = req.body as { items?: string[]; recipeName?: string };
+        const { items, recipeName } = req.body as { items?: unknown[]; recipeName?: string };
         if (!Array.isArray(items) || items.length === 0) {
             return res.status(400).json({ success: false, error: 'items array is required' });
         }
@@ -50,10 +51,19 @@ router.post('/add-to-shopping', async (req: AuthRequest, res) => {
         for (const rawItem of targetItems) {
             // name is VARCHAR(255): truncate rather than let one long line
             // roll back the whole batch.
-            const cleanItem = typeof rawItem === 'string'
-                ? rawItem.replace(/^\[[^\]]+\]\s*/, '').trim().slice(0, 255)
+            const entry = typeof rawItem === 'string'
+                ? { name: rawItem }
+                : (rawItem && typeof rawItem === 'object' ? rawItem as { name?: unknown; quantity?: unknown; unit?: unknown } : {});
+            const cleanItem = typeof entry.name === 'string'
+                ? entry.name.replace(/^\[[^\]]+\]\s*/, '').trim().slice(0, 255)
                 : '';
             if (!cleanItem) continue;
+            const rawQuantity = 'quantity' in entry ? Number(entry.quantity) : NaN;
+            // DECIMAL(10, 2): an amount it cannot hold is left out, not an error.
+            const quantity = Number.isFinite(rawQuantity) && rawQuantity > 0 && rawQuantity < 1e8 ? rawQuantity : null;
+            const unit = 'unit' in entry && typeof entry.unit === 'string' && entry.unit.trim()
+                ? entry.unit.trim().slice(0, 50)
+                : null;
 
             const isDuplicate = existingNames.has(cleanItem.toLowerCase());
             if (isDuplicate) {
@@ -62,13 +72,15 @@ router.post('/add-to-shopping', async (req: AuthRequest, res) => {
             }
 
             await client.query(
-                `INSERT INTO shopping_items (user_id, name, category, notes)
-                 VALUES ($1, $2, $3, $4)`,
+                `INSERT INTO shopping_items (user_id, name, category, notes, quantity, unit)
+                 VALUES ($1, $2, $3, $4, $5, $6)`,
                 [
                     req.userId,
                     cleanItem,
                     targetCategory,
                     recipeName ? recipeName.slice(0, 200) : null,
+                    quantity,
+                    quantity !== null ? unit : null,
                 ]
             );
             existingNames.add(cleanItem.toLowerCase());

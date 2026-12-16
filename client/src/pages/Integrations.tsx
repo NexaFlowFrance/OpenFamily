@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { Select } from '../components/ui/Select';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
 import { CheckCircle2, AlertCircle, RefreshCw, Unplug, Plug, X, Clock, CalendarDays, ExternalLink, House, KeyRound, MonitorSmartphone, Sparkles, Webhook, ChevronRight, Package } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -85,6 +86,8 @@ interface Integration {
     status: 'connected' | 'syncing' | 'error';
     last_synced_at: string | null;
     last_error: string | null;
+    /** Sync by itself every so many hours, 0 for only on demand (issue #176). */
+    auto_sync_hours?: number;
 }
 
 interface FieldDef {
@@ -113,7 +116,7 @@ const Integrations: React.FC = () => {
             name: 'Mealie',
             tagline: t('integrations:catalog.mealie.tagline'),
             description: t('integrations:catalog.mealie.description'),
-            syncs: [t('integrations:syncs.recipes'), t('integrations:syncs.menus')],
+            syncs: [t('integrations:syncs.recipes'), t('integrations:syncs.shopping')],
             fields: [
                 { key: 'base_url', label: t('integrations:catalog.mealie.urlLabel'), placeholder: t('integrations:catalog.mealie.urlPlaceholder'), type: 'url' },
                 { key: 'apiKey', label: t('integrations:catalog.mealie.keyLabel'), placeholder: t('integrations:catalog.mealie.keyPlaceholder'), type: 'password' },
@@ -273,6 +276,21 @@ const Integrations: React.FC = () => {
         }
     };
 
+    const handleAutoSync = async (id: string, hours: number) => {
+        setIntegrations((prev) => prev.map((i) => (i.id === id ? { ...i, auto_sync_hours: hours } : i)));
+        try {
+            await api.put(`/api/integrations/${id}/auto-sync`, { hours });
+        } catch {
+            await load();
+        }
+    };
+    const autoSyncOptions = [
+        { value: '0', label: t('integrations:autoSync.off') },
+        { value: '1', label: t('integrations:autoSync.hourly') },
+        { value: '6', label: t('integrations:autoSync.six') },
+        { value: '24', label: t('integrations:autoSync.daily') },
+    ];
+
     const fmtDate = (iso: string | null) => {
         if (!iso) return null;
         return new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
@@ -334,6 +352,18 @@ const Integrations: React.FC = () => {
                                                 <Clock className="h-3 w-3" />
                                                 {t('integrations:lastSync', { date: fmtDate(integ.last_synced_at) })}
                                             </p>
+                                        )}
+                                        {/* Immich has nothing to bring in: its photos are read when shown. */}
+                                        {item.id !== 'immich' && (
+                                            <div className="mt-2 flex flex-wrap items-center gap-2">
+                                                <span className="text-micro text-muted-foreground">{t('integrations:autoSync.label')}</span>
+                                                <Select
+                                                    value={String(integ.auto_sync_hours ?? 0)}
+                                                    onValueChange={(value) => void handleAutoSync(integ.id, Number(value))}
+                                                    options={autoSyncOptions}
+                                                    className="h-8 w-auto max-w-full text-micro"
+                                                />
+                                            </div>
                                         )}
                                     </div>
                                     <div className="flex items-center gap-1 shrink-0">

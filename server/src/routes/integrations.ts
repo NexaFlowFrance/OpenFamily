@@ -3,20 +3,23 @@ import { query } from '../db';
 import { authMiddleware, requireParent, AuthRequest } from '../middleware/auth';
 import { encryptCredentials, decryptCredentials } from '../utils/crypto';
 import { assertSafeIntegrationUrl, UnsafeUrlError } from '../utils/urlGuard';
-import { testMealieConnection, syncMealie } from '../services/integrations/mealie';
-import { testTandoorConnection, syncTandoor, fetchTandoorMealPlan, TandoorMealPlanEntry } from '../services/integrations/tandoor';
+import { testMealieConnection } from '../services/integrations/mealie';
+import { testTandoorConnection, fetchTandoorMealPlan, TandoorMealPlanEntry } from '../services/integrations/tandoor';
 import {
-    testHomeAssistantConnection, syncHomeAssistant, parseTodoEntityIds, MAX_TODO_ENTITIES, TOO_MANY_TODO_ENTITIES,
+    testHomeAssistantConnection, parseTodoEntityIds, MAX_TODO_ENTITIES, TOO_MANY_TODO_ENTITIES,
 } from '../services/integrations/homeassistant';
-import { testGrocyConnection, syncGrocy } from '../services/integrations/grocy';
-import { testHomeboxConnection, syncHomebox, removeHomeboxEvents, searchHomeboxItems } from '../services/integrations/homebox';
+import { testGrocyConnection } from '../services/integrations/grocy';
+import { testHomeboxConnection, removeHomeboxEvents, searchHomeboxItems } from '../services/integrations/homebox';
 import {
-    testNextcloudConnection, syncNextcloud, listNextcloudCalendars, nextcloudCalendarSettings, parseNextcloudCalendarSettings,
+    testNextcloudConnection, listNextcloudCalendars, nextcloudCalendarSettings, parseNextcloudCalendarSettings,
 } from '../services/integrations/nextcloud';
 import {
-    testImmichConnection, syncImmich, fetchImmichRandomPhoto, listImmichAlbums, immichPhotoChoice, parseImmichPhotoChoice,
+    testImmichConnection, fetchImmichRandomPhoto, listImmichAlbums, immichPhotoChoice, parseImmichPhotoChoice,
 } from '../services/integrations/immich';
 import { broadcast } from '../lib/broadcaster';
+import {
+    AUTO_SYNC_HOURS, AUTO_SYNC_TYPES, runIntegrationSync, SyncAlreadyRunningError, type IntegrationRow,
+} from '../lib/integrationSync';
 
 const router = Router();
 router.use(authMiddleware);
@@ -25,7 +28,7 @@ router.use(authMiddleware);
 router.get('/', async (req: AuthRequest, res) => {
     try {
         const result = await query(
-            `SELECT id, type, display_name, base_url, config, status, last_synced_at, last_error, created_at
+            `SELECT id, type, display_name, base_url, config, status, last_synced_at, last_error, auto_sync_hours, created_at
              FROM integrations WHERE family_id = $1 ORDER BY type`,
             [req.userId]
         );
@@ -441,50 +444,45 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
 router.post('/:id/sync', requireParent, async (req: AuthRequest, res) => {
     try {
         const integResult = await query(
-            'SELECT * FROM integrations WHERE id = $1 AND family_id = $2',
+            'SELECT id, family_id, type, base_url, encrypted_credentials, config FROM integrations WHERE id = $1 AND family_id = $2',
             [req.params.id, req.userId]
         );
         if (integResult.rows.length === 0) {
             return res.status(404).json({ success: false, error: 'Integration introuvable' });
         }
-
-        const integ = integResult.rows[0] as {
-            id: string; type: string; base_url: string;
-            encrypted_credentials: string; config: Record<string, unknown>;
-        };
-
-        await query("UPDATE integrations SET status = 'syncing', updated_at = NOW() WHERE id = $1", [integ.id]);
-
         try {
-            // Re-validate the stored URL at use time (DNS answers can change).
-            await assertSafeIntegrationUrl(integ.base_url);
-
-            let syncResult: { imported: number; errors: number };
-
-            switch (integ.type) {
-                case 'mealie':        syncResult = await syncMealie(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials); break;
-                case 'tandoor':       syncResult = await syncTandoor(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials); break;
-                case 'homeassistant': syncResult = await syncHomeAssistant(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials, integ.config || {}); break;
-                case 'grocy':         syncResult = await syncGrocy(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials); break;
-                case 'nextcloud':     syncResult = await syncNextcloud(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials, integ.config || {}); break;
-                case 'immich':        syncResult = await syncImmich(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials); break;
-                case 'homebox':       syncResult = await syncHomebox(integ.id, req.userId!, integ.base_url, integ.encrypted_credentials); break;
-                default: throw new Error('Type inconnu');
-            }
-
-            await query(
-                "UPDATE integrations SET status = 'connected', last_synced_at = NOW(), last_error = NULL, updated_at = NOW() WHERE id = $1",
-                [integ.id]
-            );
-
-            broadcast(req.userId!, { type: 'update', entity: 'integrations', action: 'synced' });
-            if (integ.type === 'homebox') broadcast(req.userId!, { type: 'update', entity: 'appointments', action: 'updated' });
+            const syncResult = await runIntegrationSync(integResult.rows[0] as IntegrationRow);
             res.json({ success: true, data: syncResult });
         } catch (syncError) {
-            const msg = syncError instanceof Error ? syncError.message : 'Sync error';
-            await query("UPDATE integrations SET status = 'error', last_error = $2, updated_at = NOW() WHERE id = $1", [integ.id, msg]);
-            res.status(500).json({ success: false, error: msg });
+            if (syncError instanceof SyncAlreadyRunningError) {
+                return res.status(409).json({ success: false, error: syncError.message, code: 'SYNC_RUNNING' });
+            }
+            res.status(500).json({ success: false, error: syncError instanceof Error ? syncError.message : 'Sync error' });
         }
+    } catch {
+        res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+});
+
+// PUT /api/integrations/:id/auto-sync - { hours: 0 | 1 | 6 | 24 }: sync by
+// itself every so many hours, 0 for only when a parent asks (issue #176).
+router.put('/:id/auto-sync', requireParent, async (req: AuthRequest, res) => {
+    const hours = Number((req.body as { hours?: unknown }).hours);
+    if (!(AUTO_SYNC_HOURS as readonly number[]).includes(hours)) {
+        return res.status(400).json({ success: false, error: `hours must be one of ${AUTO_SYNC_HOURS.join(', ')}` });
+    }
+    try {
+        const result = await query(
+            `UPDATE integrations SET auto_sync_hours = $3, updated_at = NOW()
+             WHERE id = $1 AND family_id = $2 AND (type = ANY($4::text[]) OR $3 = 0)
+             RETURNING id, auto_sync_hours`,
+            [req.params.id, req.userId, hours, [...AUTO_SYNC_TYPES]]
+        );
+        if (result.rows.length === 0) {
+            return res.status(404).json({ success: false, error: 'Integration introuvable' });
+        }
+        broadcast(req.userId!, { type: 'update', entity: 'integrations', action: 'updated' });
+        res.json({ success: true, data: result.rows[0] });
     } catch {
         res.status(500).json({ success: false, error: 'Internal server error' });
     }

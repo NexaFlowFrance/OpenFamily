@@ -5,7 +5,8 @@ import { api } from '../lib/api';
 import { Plus, ChevronLeft, ChevronRight, Edit2, Trash2, ShoppingCart, Sparkles, Loader2, UtensilsCrossed, Download, BookOpen, GripVertical } from 'lucide-react';
 import { Card, CardContent, Button, Dialog, Input, Select, Textarea, useToast } from '../components/ui';
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, addWeeks, subWeeks, isToday } from 'date-fns';
-import { dateLocale, weekStartsOn, datePattern } from '../i18n/format';
+import { dateLocale, weekStartsOn, datePattern, formatNumber } from '../i18n/format';
+import { parseIngredientForShopping } from '../lib/ingredientParser';
 import { foldText } from '../lib/textSearch';
 import { useAiEnabled } from '../lib/aiStatus';
 import { useAuth } from '../contexts/AuthContext';
@@ -33,9 +34,12 @@ interface Recipe {
 }
 
 interface IngredientLine {
-    key: string; // normalized (trimmed, lowercase) ingredient text
-    label: string; // original text as written in the recipe
-    count: number; // occurrences across the week's recipe meals
+    key: string; // the product's name, lowercase, and its unit
+    label: string; // the product's name (lib/ingredientParser)
+    count: number; // occurrences across the shown weeks' recipe meals
+    // The amounts added up when every line said one, in the same unit.
+    quantity: number | null;
+    unit: string | null;
     recipeNames: string[];
     alreadyOnList: boolean;
 }
@@ -375,15 +379,21 @@ const MealPlanning: React.FC = () => {
             const recipe = recipes.find((r) => r.id === meal.recipe_id);
             if (!recipe?.ingredients?.length) continue;
             for (const raw of recipe.ingredients) {
-                const label = raw.trim();
+                if (!raw.trim()) continue;
+                const parsed = parseIngredientForShopping(raw);
+                const label = parsed.name.trim();
                 if (!label) continue;
-                const key = label.toLowerCase();
+                const unit = parsed.unit;
+                const key = `${label.toLowerCase()}|${(unit ?? '').toLowerCase()}`;
                 const line = lines.get(key);
                 if (line) {
                     line.count += 1;
+                    line.quantity = line.quantity !== null && parsed.quantity !== null
+                        ? Math.round((line.quantity + parsed.quantity) * 100) / 100
+                        : null;
                     if (!line.recipeNames.includes(recipe.name)) line.recipeNames.push(recipe.name);
                 } else {
-                    lines.set(key, { key, label, count: 1, recipeNames: [recipe.name], alreadyOnList: false });
+                    lines.set(key, { key, label, count: 1, quantity: parsed.quantity, unit, recipeNames: [recipe.name], alreadyOnList: false });
                 }
             }
         }
@@ -399,7 +409,7 @@ const MealPlanning: React.FC = () => {
                         .map((item) => item.name.trim().toLowerCase())
                 );
                 for (const line of lines.values()) {
-                    line.alreadyOnList = unchecked.has(line.key);
+                    line.alreadyOnList = unchecked.has(line.label.toLowerCase());
                 }
             }
         } catch (error) {
@@ -433,7 +443,9 @@ const MealPlanning: React.FC = () => {
                 await api.post('/api/shopping', {
                     name: line.label,
                     category: 'Alimentation',
-                    quantity: line.count > 1 ? line.count : undefined,
+                    // What the recipes ask for, or how many of them use it.
+                    quantity: line.quantity ?? (line.count > 1 ? line.count : undefined),
+                    unit: line.quantity !== null && line.unit ? line.unit : undefined,
                 });
                 added += 1;
             } catch (error) {
@@ -1069,7 +1081,11 @@ const MealPlanning: React.FC = () => {
                                     <span className="min-w-0 flex-1">
                                         <span className="text-body-sm text-foreground">
                                             {line.label}
-                                            {line.count > 1 && (
+                                            {line.quantity !== null ? (
+                                                <span className="ml-1.5 font-semibold text-primary">
+                                                    {formatNumber(line.quantity)}{line.unit ? ` ${line.unit}` : ''}
+                                                </span>
+                                            ) : line.count > 1 && (
                                                 <span className="ml-1.5 font-semibold text-primary">×{line.count}</span>
                                             )}
                                         </span>

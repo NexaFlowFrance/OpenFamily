@@ -9,6 +9,13 @@
   },
   "lastSync": "Synchronisiert {{date}}",
   "syncTitle": "Synchronisieren",
+  "autoSync": {
+    "label": "Automatisch synchronisieren",
+    "off": "Nie",
+    "hourly": "Stündlich",
+    "six": "Alle 6 Stunden",
+    "daily": "Einmal am Tag"
+  },
   "disconnectTitle": "Trennen",
   "confirmDisconnect": "Diese Integration trennen?",
   "modal": {
@@ -32,7 +39,7 @@
   "catalog": {
     "mealie": {
       "tagline": "Rezeptverwaltung",
-      "description": "Importiere deine Rezepte und Menüs aus deiner selbst gehosteten Mealie-Instanz.",
+      "description": "Importiere deine Rezepte und das, was auf deinen Mealie-Einkaufslisten noch zu kaufen ist.",
       "urlLabel": "Instanz-URL",
       "urlPlaceholder": "https://mealie.meinedomain.de",
       "keyLabel": "API-Schlüssel",
@@ -58,7 +65,7 @@
     },
     "grocy": {
       "tagline": "Haushaltsverwaltung",
-      "description": "Synchronisiere deine Einkaufsliste und deinen Vorrat aus Grocy.",
+      "description": "Übernimm deine Grocy-Einkaufsliste und den Vorrat in die Vorratskammer.",
       "urlLabel": "Instanz-URL",
       "urlPlaceholder": "https://grocy.meinedomain.de",
       "keyLabel": "API-Schlüssel",

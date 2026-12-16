@@ -114,7 +114,7 @@ const IMPORT_COLUMNS: Record<string, ReadonlySet<string>> = {
     ]),
     pantry_items: new Set([
         'id', 'name', 'quantity', 'unit', 'location', 'expires_on', 'barcode', 'notes',
-        'created_at', 'updated_at',
+        'grocy_product_id', 'created_at', 'updated_at',
     ]),
 };
 

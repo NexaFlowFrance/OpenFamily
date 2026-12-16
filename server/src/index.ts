@@ -6,6 +6,7 @@ import { broadcast } from './lib/broadcaster';
 import { attachWebSocketServer } from './lib/wsServer';
 import { startReminderScheduler } from './lib/reminderScheduler';
 import { startCalendarSubscriptionScheduler } from './lib/calendarSources';
+import { startIntegrationSyncScheduler } from './lib/integrationSync';
 import { getAuthConfig } from './config/authConfig';
 
 export { broadcast };
@@ -31,6 +32,7 @@ const startServer = async () => {
 
         startReminderScheduler();
         startCalendarSubscriptionScheduler();
+        startIntegrationSyncScheduler();
 
         server.listen(PORT, () => {
             logger.info('server.started', {

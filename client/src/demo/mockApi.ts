@@ -385,6 +385,22 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     // ── Shopping ──────────────────────────────────────────────────────────────
     if (path === '/api/shopping' && method === 'GET') return ok(store.shopping);
     if (path === '/api/shopping' && method === 'POST') return ok(create('shopping', { is_checked: false, ...body }));
+    if (path === '/api/recipes/add-to-shopping' && method === 'POST') {
+        // Strings, or { name, quantity, unit } when the recipe line said how much.
+        const onList = new Set((store.shopping as Json[]).map((it) => String(it.name).toLowerCase()));
+        let addedCount = 0;
+        let duplicateCount = 0;
+        for (const raw of (body.items as unknown[]) ?? []) {
+            const entry = (typeof raw === 'string' ? { name: raw } : raw) as Json;
+            const name = String(entry.name ?? '').trim();
+            if (!name) continue;
+            if (onList.has(name.toLowerCase())) { duplicateCount++; continue; }
+            create('shopping', { name, category: 'Alimentation', quantity: entry.quantity ?? null, unit: entry.unit ?? null, notes: body.recipeName ?? null, is_checked: false });
+            onList.add(name.toLowerCase());
+            addedCount++;
+        }
+        return { success: true, addedCount, duplicateCount };
+    }
     if (path === '/api/shopping/templates' && method === 'GET') return ok(store.shoppingTemplates);
     if (path === '/api/shopping/templates' && method === 'POST') return ok(create('shoppingTemplates', body));
     if (path === '/api/shopping/checked/clear') { store.shopping = (store.shopping as Json[]).filter((s) => !s.is_checked) as never; return ok({}); }
@@ -859,6 +875,9 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     if (path === '/api/integrations/test') return { success: true, message: 'Connection successful (demo).' };
     if (path === '/api/integrations' && method === 'POST') return ok(create('integrations', { display_name: body.type, base_url: body.base_url, status: 'connected', last_synced_at: new Date().toISOString(), last_error: null, ...body }));
     if (seg[1] === 'integrations' && seg[3] === 'sync') return ok({});
+    if (seg[1] === 'integrations' && seg[3] === 'auto-sync' && method === 'PUT') {
+        return ok(update('integrations', seg[2], { auto_sync_hours: num(body.hours) }));
+    }
     if (path === '/api/auth/notification-preferences') return ok({ task_assigned: method === 'PUT' ? body.task_assigned !== false : true });
     if (path === '/api/integrations/nextcloud/calendars' && method === 'GET') return ok([
         { href: '/remote.php/dav/calendars/demo/personal/', name: 'Personal', color: '#0082c9', enabled: true, member_ids: [] },

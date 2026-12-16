@@ -9,6 +9,13 @@
   },
   "lastSync": "同步于 {{date}}",
   "syncTitle": "同步",
+  "autoSync": {
+    "label": "自动同步",
+    "off": "从不",
+    "hourly": "每小时",
+    "six": "每 6 小时",
+    "daily": "每天一次"
+  },
   "disconnectTitle": "断开连接",
   "confirmDisconnect": "断开此集成？",
   "modal": {
@@ -32,7 +39,7 @@
   "catalog": {
     "mealie": {
       "tagline": "食谱管理器",
-      "description": "从自托管的 Mealie 实例导入食谱和菜单。",
+      "description": "导入你的食谱，以及 Mealie 购物清单上还要买的东西。",
       "urlLabel": "实例 URL",
       "urlPlaceholder": "https://mealie.mydomain.com",
       "keyLabel": "API 密钥",
@@ -58,7 +65,7 @@
     },
     "grocy": {
       "tagline": "家庭管理",
-      "description": "同步 Grocy 中的购物清单和库存。",
+      "description": "同步 Grocy 的购物清单，并把库存导入储藏室。",
       "urlLabel": "实例 URL",
       "urlPlaceholder": "https://grocy.mydomain.com",
       "keyLabel": "API 密钥",

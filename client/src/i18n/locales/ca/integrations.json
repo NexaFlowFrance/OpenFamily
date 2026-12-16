@@ -9,6 +9,13 @@
   },
   "lastSync": "Sincronitzat {{date}}",
   "syncTitle": "Sincronitza",
+  "autoSync": {
+    "label": "Sincronitzar sol",
+    "off": "Mai",
+    "hourly": "Cada hora",
+    "six": "Cada 6 hores",
+    "daily": "Un cop al dia"
+  },
   "disconnectTitle": "Desconnecta",
   "confirmDisconnect": "Vols desconnectar aquesta integració?",
   "modal": {
@@ -32,7 +39,7 @@
   "catalog": {
     "mealie": {
       "tagline": "Gestor de receptes",
-      "description": "Importa receptes i menús des de la teva instància de Mealie autoallotjada.",
+      "description": "Importa les teves receptes i el que queda per comprar a les llistes de la compra de Mealie.",
       "urlLabel": "URL de la instància",
       "urlPlaceholder": "https://mealie.mydomain.com",
       "keyLabel": "Clau de l'API",
@@ -58,7 +65,7 @@
     },
     "grocy": {
       "tagline": "Gestió de la llar",
-      "description": "Sincronitza la llista de la compra i l'inventari de Grocy.",
+      "description": "Porta la teva llista de la compra de Grocy, i el seu estoc al rebost.",
       "urlLabel": "URL de la instància",
       "urlPlaceholder": "https://grocy.mydomain.com",
       "keyLabel": "Clau de l'API",

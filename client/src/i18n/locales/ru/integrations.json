@@ -9,6 +9,13 @@
   },
   "lastSync": "Синхронизировано {{date}}",
   "syncTitle": "Синхронизировать",
+  "autoSync": {
+    "label": "Синхронизировать автоматически",
+    "off": "Никогда",
+    "hourly": "Каждый час",
+    "six": "Каждые 6 часов",
+    "daily": "Раз в день"
+  },
   "disconnectTitle": "Отключить",
   "confirmDisconnect": "Отключить эту интеграцию?",
   "modal": {
@@ -32,7 +39,7 @@
   "catalog": {
     "mealie": {
       "tagline": "Менеджер рецептов",
-      "description": "Импортируйте рецепты и меню из своего экземпляра Mealie.",
+      "description": "Импортируйте рецепты и то, что осталось купить, из списков покупок Mealie.",
       "urlLabel": "Адрес экземпляра",
       "urlPlaceholder": "https://mealie.mydomain.com",
       "keyLabel": "API-ключ",
@@ -58,7 +65,7 @@
     },
     "grocy": {
       "tagline": "Управление хозяйством",
-      "description": "Синхронизируйте список покупок и запасы из Grocy.",
+      "description": "Перенесите список покупок Grocy, а его запасы — в кладовую.",
       "urlLabel": "Адрес экземпляра",
       "urlPlaceholder": "https://grocy.mydomain.com",
       "keyLabel": "API-ключ",

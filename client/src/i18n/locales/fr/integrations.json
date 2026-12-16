@@ -9,6 +9,13 @@
   },
   "lastSync": "Synchronisé {{date}}",
   "syncTitle": "Synchroniser",
+  "autoSync": {
+    "label": "Synchroniser tout seul",
+    "off": "Jamais",
+    "hourly": "Toutes les heures",
+    "six": "Toutes les 6 heures",
+    "daily": "Une fois par jour"
+  },
   "disconnectTitle": "Déconnecter",
   "confirmDisconnect": "Déconnecter cette intégration ?",
   "modal": {
@@ -32,7 +39,7 @@
   "catalog": {
     "mealie": {
       "tagline": "Gestionnaire de recettes",
-      "description": "Importez vos recettes et menus depuis votre instance Mealie auto-hébergée.",
+      "description": "Importez vos recettes, et ce qu'il reste à acheter sur vos listes de courses Mealie.",
       "urlLabel": "URL de l'instance",
       "urlPlaceholder": "https://mealie.mondomaine.com",
       "keyLabel": "Clé API",
@@ -58,7 +65,7 @@
     },
     "grocy": {
       "tagline": "Gestion du foyer",
-      "description": "Synchronisez votre liste de courses et vos stocks depuis Grocy.",
+      "description": "Récupérez votre liste de courses Grocy, et son stock dans le garde-manger.",
       "urlLabel": "URL de l'instance",
       "urlPlaceholder": "https://grocy.mondomaine.com",
       "keyLabel": "Clé API",

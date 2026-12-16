@@ -9,6 +9,13 @@
   },
   "lastSync": "Synced {{date}}",
   "syncTitle": "Sync",
+  "autoSync": {
+    "label": "Sync by itself",
+    "off": "Never",
+    "hourly": "Every hour",
+    "six": "Every 6 hours",
+    "daily": "Once a day"
+  },
   "disconnectTitle": "Disconnect",
   "confirmDisconnect": "Disconnect this integration?",
   "modal": {
@@ -32,7 +39,7 @@
   "catalog": {
     "mealie": {
       "tagline": "Recipe manager",
-      "description": "Import your recipes and menus from your self-hosted Mealie instance.",
+      "description": "Import your recipes, and what is left to buy on your Mealie shopping lists.",
       "urlLabel": "Instance URL",
       "urlPlaceholder": "https://mealie.mydomain.com",
       "keyLabel": "API key",
@@ -58,7 +65,7 @@
     },
     "grocy": {
       "tagline": "Household management",
-      "description": "Sync your shopping list and stock from Grocy.",
+      "description": "Bring over your Grocy shopping list, and its stock into the pantry.",
       "urlLabel": "Instance URL",
       "urlPlaceholder": "https://grocy.mydomain.com",
       "keyLabel": "API key",

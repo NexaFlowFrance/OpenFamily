@@ -9,6 +9,13 @@
   },
   "lastSync": "{{date}} に同期",
   "syncTitle": "同期",
+  "autoSync": {
+    "label": "自動で同期",
+    "off": "しない",
+    "hourly": "1 時間ごと",
+    "six": "6 時間ごと",
+    "daily": "1 日 1 回"
+  },
   "disconnectTitle": "接続を解除",
   "confirmDisconnect": "この連携を解除しますか？",
   "modal": {
@@ -32,7 +39,7 @@
   "catalog": {
     "mealie": {
       "tagline": "レシピ管理",
-      "description": "セルフホストの Mealie からレシピと献立を取り込みます。",
+      "description": "レシピと、Mealie の買い物リストでまだ買っていないものを取り込みます。",
       "urlLabel": "インスタンス URL",
       "urlPlaceholder": "https://mealie.mydomain.com",
       "keyLabel": "APIキー",
@@ -58,7 +65,7 @@
     },
     "grocy": {
       "tagline": "家庭管理",
-      "description": "Grocy から買い物リストと在庫を同期します。",
+      "description": "Grocy の買い物リストと、在庫をパントリーに取り込みます。",
       "urlLabel": "インスタンス URL",
       "urlPlaceholder": "https://grocy.mydomain.com",
       "keyLabel": "APIキー",

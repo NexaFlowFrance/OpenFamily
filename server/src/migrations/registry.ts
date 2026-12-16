@@ -456,4 +456,26 @@ export const coreMigrations: readonly Migration[] = [
             'CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at)',
         ],
     },
+    {
+        // Integrations that sync by themselves (issue #176): every
+        // auto_sync_hours hours, 0 for never; last_attempt_at is the last try,
+        // a success or not, so a server that is down is not called every few
+        // minutes. integration_imported_items remembers each item of another
+        // program's shopping list once brought over, so an item ticked or
+        // removed here does not come back at the next sync. grocy_product_id
+        // ties a pantry item to the Grocy product whose stock it shows (#178).
+        id: 'core/0022-integration-sync',
+        statements: [
+            'ALTER TABLE integrations ADD COLUMN auto_sync_hours INTEGER NOT NULL DEFAULT 0',
+            'ALTER TABLE integrations ADD COLUMN last_attempt_at TIMESTAMP WITH TIME ZONE',
+            `CREATE TABLE integration_imported_items (
+                integration_id UUID NOT NULL REFERENCES integrations(id) ON DELETE CASCADE,
+                external_id TEXT NOT NULL,
+                imported_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (integration_id, external_id)
+            )`,
+            'ALTER TABLE pantry_items ADD COLUMN grocy_product_id TEXT',
+            'CREATE UNIQUE INDEX idx_pantry_items_grocy ON pantry_items(user_id, grocy_product_id) WHERE grocy_product_id IS NOT NULL',
+        ],
+    },
 ];

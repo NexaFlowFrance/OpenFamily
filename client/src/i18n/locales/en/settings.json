@@ -268,6 +268,11 @@
     "text": "Text size",
     "textNormal": "Normal",
     "textLarge": "Large",
+    "density": "Density",
+    "densityAuto": "Auto",
+    "densityComfortable": "Comfortable",
+    "densityCompact": "Compact",
+    "densityHint": "Auto is compact on a phone and comfortable on a larger screen. Text keeps its size.",
     "navDockLeft": "Bar on the left",
     "navDockRight": "Bar on the right"
   },

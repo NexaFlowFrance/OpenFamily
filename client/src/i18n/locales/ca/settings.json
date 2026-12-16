@@ -268,6 +268,11 @@
     "text": "Mida del text",
     "textNormal": "Normal",
     "textLarge": "Gran",
+    "density": "Densitat",
+    "densityAuto": "Automàtica",
+    "densityComfortable": "Àmplia",
+    "densityCompact": "Compacta",
+    "densityHint": "Automàtica és compacta en un telèfon i àmplia en una pantalla més gran. El text manté la mida.",
     "navDockLeft": "Barra a l'esquerra",
     "navDockRight": "Barra a la dreta"
   },

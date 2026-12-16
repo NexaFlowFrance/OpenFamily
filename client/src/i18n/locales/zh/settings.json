@@ -268,6 +268,11 @@
     "text": "文字大小",
     "textNormal": "标准",
     "textLarge": "大",
+    "density": "密度",
+    "densityAuto": "自动",
+    "densityComfortable": "宽松",
+    "densityCompact": "紧凑",
+    "densityHint": "自动：手机上为紧凑，较大屏幕上为宽松。文字大小不变。",
     "navDockLeft": "导航栏在左侧",
     "navDockRight": "导航栏在右侧"
   },

@@ -268,6 +268,11 @@
     "text": "Tamanho do texto",
     "textNormal": "Normal",
     "textLarge": "Grande",
+    "density": "Densidade",
+    "densityAuto": "Automática",
+    "densityComfortable": "Espaçosa",
+    "densityCompact": "Compacta",
+    "densityHint": "Automática é compacta no celular e espaçosa em telas maiores. O texto mantém o tamanho.",
     "navDockLeft": "Barra à esquerda",
     "navDockRight": "Barra à direita"
   },

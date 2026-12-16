@@ -78,8 +78,10 @@ export default {
                 serif: ['Fraunces', 'Georgia', 'Cambria', 'Times New Roman', 'serif'],
             },
             fontSize: {
-                display: ['28px', { lineHeight: '32px', fontWeight: '600' }],
-                h1: ['22px', { lineHeight: '28px', fontWeight: '600' }],
+                // The two largest titles are a little smaller in the compact
+                // density (design/tokens.css), where every line of a phone counts.
+                display: ['var(--font-display-size, 28px)', { lineHeight: 'var(--font-display-line, 32px)', fontWeight: '600' }],
+                h1: ['var(--font-h1-size, 22px)', { lineHeight: 'var(--font-h1-line, 28px)', fontWeight: '600' }],
                 h2: ['18px', { lineHeight: '24px', fontWeight: '600' }],
                 body: ['16px', { lineHeight: '24px', fontWeight: '400' }],
                 caption: ['14px', { lineHeight: '20px', fontWeight: '400' }],
@@ -88,6 +90,15 @@ export default {
                 'body-sm': ['14px', { lineHeight: '20px', fontWeight: '400' }],
                 label: ['14px', { lineHeight: '20px', fontWeight: '500' }],
                 'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+                // Tailwind's own sizes are in rem. The compact density makes the
+                // root smaller to tighten spacing (design/tokens.css); these divide
+                // it back out, so text keeps its size like the sizes above.
+                xs: ['calc(0.75rem / var(--density-zoom, 1))', { lineHeight: 'calc(1rem / var(--density-zoom, 1))' }],
+                sm: ['calc(0.875rem / var(--density-zoom, 1))', { lineHeight: 'calc(1.25rem / var(--density-zoom, 1))' }],
+                base: ['calc(1rem / var(--density-zoom, 1))', { lineHeight: 'calc(1.5rem / var(--density-zoom, 1))' }],
+                lg: ['calc(1.125rem / var(--density-zoom, 1))', { lineHeight: 'calc(1.75rem / var(--density-zoom, 1))' }],
+                xl: ['calc(1.25rem / var(--density-zoom, 1))', { lineHeight: 'calc(1.75rem / var(--density-zoom, 1))' }],
+                '2xl': ['calc(1.5rem / var(--density-zoom, 1))', { lineHeight: 'calc(2rem / var(--density-zoom, 1))' }],
             },
             borderRadius: {
                 card: 'var(--radius-card)',

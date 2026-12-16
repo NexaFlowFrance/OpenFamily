@@ -22,6 +22,8 @@ export const ACCENTS: readonly Accent[] = ['coral', 'blue', 'green', 'violet', '
 
 export type Corners = 'round' | 'square';
 export type TextSize = 'normal' | 'large';
+/** How much fits on a screen. 'auto' is compact on a phone, comfortable elsewhere. */
+export type Density = 'auto' | 'comfortable' | 'compact';
 
 // All of these are kept on the device, like the theme: a tablet on the wall
 // and a laptop need not agree, and nothing here is worth a request to the server.
@@ -30,6 +32,7 @@ const KEYS = {
     accent: 'of_accent',
     corners: 'of_corners',
     textSize: 'of_text_size',
+    density: 'of_density',
 } as const;
 
 const stored = <T extends string>(key: string, allowed: readonly T[], fallback: T): T => {
@@ -63,6 +66,8 @@ interface ThemeContextType {
     setCorners: (corners: Corners) => void;
     textSize: TextSize;
     setTextSize: (size: TextSize) => void;
+    density: Density;
+    setDensity: (density: Density) => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -83,7 +88,9 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const setNavStyle = (style: NavStyle) => { setNavStyleState(style); keep(KEYS.navStyle, style); };
     const setAccent = (value: Accent) => { setAccentState(value); keep(KEYS.accent, value); };
     const setCorners = (value: Corners) => { setCornersState(value); keep(KEYS.corners, value); };
+    const [density, setDensityState] = useState<Density>(() => stored(KEYS.density, ['auto', 'comfortable', 'compact'] as const, 'auto'));
     const setTextSize = (value: TextSize) => { setTextSizeState(value); keep(KEYS.textSize, value); };
+    const setDensity = (value: Density) => { setDensityState(value); keep(KEYS.density, value); };
 
     useEffect(() => {
         const root = window.document.documentElement;
@@ -116,7 +123,8 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         set('data-accent', accent, 'coral');
         set('data-corners', corners, 'round');
         set('data-text', textSize, 'normal');
-    }, [accent, corners, textSize]);
+        set('data-density', density, 'auto');
+    }, [accent, corners, textSize, density]);
 
     useEffect(() => {
         void phoneAccent().then(setPhoneColors);
@@ -138,7 +146,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         <ThemeContext.Provider
             value={{
                 theme, setTheme, actualTheme, navStyle, setNavStyle, accent, setAccent, phoneColors,
-                corners, setCorners, textSize, setTextSize,
+                corners, setCorners, textSize, setTextSize, density, setDensity,
             }}
         >
             {children}

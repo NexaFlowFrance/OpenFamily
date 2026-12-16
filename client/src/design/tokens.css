@@ -147,9 +147,34 @@
   --radius-input: 6px;
 }
 
-/* Everything is sized in rem: a larger root makes the whole app larger. */
+/* Spacing and controls are sized in rem, so the size of the root sets how
+   much fits on a screen. Large text makes it larger. The compact density
+   makes it smaller, while text keeps its size: the text sizes are in pixels,
+   or divide --density-zoom back out (tailwind.config). By default (no
+   attribute), a phone gets the compact density and a larger screen does not. */
+:root {
+  --text-zoom: 1;
+  --density-zoom: 1;
+  font-size: calc(100% * var(--text-zoom) * var(--density-zoom));
+}
 :root[data-text='large'] {
-  font-size: 112.5%;
+  --text-zoom: 1.125;
+}
+:root[data-density='compact'] {
+  --density-zoom: 0.875;
+  --font-display-size: 24px;
+  --font-display-line: 28px;
+  --font-h1-size: 20px;
+  --font-h1-line: 26px;
+}
+@media (max-width: 767px) {
+  :root:not([data-density]) {
+    --density-zoom: 0.875;
+    --font-display-size: 24px;
+    --font-display-line: 28px;
+    --font-h1-size: 20px;
+    --font-h1-line: 26px;
+  }
 }
 
 /* Accent colours. Each one gives the colour, its two pressed shades, the soft

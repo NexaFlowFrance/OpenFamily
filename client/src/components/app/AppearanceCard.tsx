@@ -1,8 +1,8 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ALargeSmall, Check, Monitor, Moon, Palette, PanelBottom, PanelLeft, PanelRight, Sidebar, Square, Squircle, Sun, Type } from 'lucide-react';
+import { ALargeSmall, Check, Monitor, MonitorSmartphone, Moon, Palette, PanelBottom, PanelLeft, PanelRight, Rows2, Rows4, Sidebar, Square, Squircle, Sun, Type } from 'lucide-react';
 import { Card, CardContent } from '../ui';
-import { ACCENTS, useTheme, type Accent, type Corners, type NavStyle, type TextSize } from '../../contexts/ThemeContext';
+import { ACCENTS, useTheme, type Accent, type Corners, type NavStyle, type TextSize, type Density } from '../../contexts/ThemeContext';
 
 type ThemeChoice = 'light' | 'dark' | 'system';
 type Option<T extends string> = { value: T; label: string; icon: typeof Sun };
@@ -25,7 +25,7 @@ const SWATCH: Record<Exclude<Accent, 'phone'>, string> = {
  */
 const AppearanceCard: React.FC = () => {
     const { t } = useTranslation('settings');
-    const { theme, setTheme, navStyle, setNavStyle, accent, setAccent, phoneColors, corners, setCorners, textSize, setTextSize } = useTheme();
+    const { theme, setTheme, navStyle, setNavStyle, accent, setAccent, phoneColors, corners, setCorners, textSize, setTextSize, density, setDensity } = useTheme();
     // The phone's colours come first when the phone has some (Android 12+).
     const swatches: Array<{ value: Accent; color: string }> = [
         ...(phoneColors ? [{ value: 'phone' as const, color: phoneColors.swatch }] : []),
@@ -51,6 +51,11 @@ const AppearanceCard: React.FC = () => {
     const textSizes: Option<TextSize>[] = [
         { value: 'normal', label: t('appearance.textNormal'), icon: Type },
         { value: 'large', label: t('appearance.textLarge'), icon: ALargeSmall },
+    ];
+    const densities: Option<Density>[] = [
+        { value: 'auto', label: t('appearance.densityAuto'), icon: MonitorSmartphone },
+        { value: 'comfortable', label: t('appearance.densityComfortable'), icon: Rows2 },
+        { value: 'compact', label: t('appearance.densityCompact'), icon: Rows4 },
     ];
 
     const choice = <T extends string>(label: string, current: T, options: Option<T>[], onChange: (value: T) => void) => (
@@ -122,6 +127,10 @@ const AppearanceCard: React.FC = () => {
 
                             {choice(t('appearance.corners'), corners, cornerChoices, setCorners)}
                             {choice(t('appearance.text'), textSize, textSizes, setTextSize)}
+                            <div>
+                                {choice(t('appearance.density'), density, densities, setDensity)}
+                                <p className="mt-1.5 text-micro text-muted-foreground">{t('appearance.densityHint')}</p>
+                            </div>
                             {choice(t('appearance.navigation'), navStyle, navigations, setNavStyle)}
                             <p className="text-micro text-muted-foreground">{t('appearance.navHint')}</p>
                         </div>

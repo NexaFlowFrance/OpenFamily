@@ -268,6 +268,11 @@
     "text": "Textgröße",
     "textNormal": "Normal",
     "textLarge": "Groß",
+    "density": "Dichte",
+    "densityAuto": "Automatisch",
+    "densityComfortable": "Großzügig",
+    "densityCompact": "Kompakt",
+    "densityHint": "Automatisch ist auf dem Handy kompakt und auf größeren Bildschirmen großzügig. Die Schrift behält ihre Größe.",
     "navDockLeft": "Leiste links",
     "navDockRight": "Leiste rechts"
   },

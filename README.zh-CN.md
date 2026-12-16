@@ -96,10 +96,10 @@ OpenFamily 是 **Cozi 和 FamilyWall 等应用的自托管替代方案**：将�
 | 应用 | 类型 | 同步内容 |
 |---|---|---|
 | **[Gladys Assistant](https://github.com/NexaFlowFrance/gladys-openfamily)** | 🏡 智能家居 | 在法国的开源智能家居助手 [Gladys](https://gladysassistant.com) 中显示家庭日历、购物清单和任务：仪表盘小组件、场景动作和触发器。从 Gladys 集成商店安装 |
-| **Mealie** | 🍲 食谱 | 自动导入所有食谱（分页、API v1 和 v2） |
+| **Mealie** | 🍲 食谱、购物 | 自动导入所有食谱（分页、API v1 和 v2），以及购物清单上还要买的东西（含数量和单位） |
 | **Tandoor** | 🌿 食谱 | 通过 Django REST API 导入 |
 | **Home Assistant** | 🏠 购物 | 通过 WebSocket 同步购物清单（现代 `todo` 实体和旧版实体） |
-| **Grocy** | 🥦 购物与库存 | 同步购物清单和库存 |
+| **Grocy** | 🥦 购物与库存 | 购物清单（含数量和单位），库存导入储藏室并在每次同步时更新 |
 | **Homebox** | 📦 家庭物品清单 | 维护计划和保修到期日进入日历，可搜索库存，并可一键把买到的物品加入库存（需要 Homebox 0.26 或更高版本） |
 | **Nextcloud** | ☁️ 日历 | 通过自动发现和按 UID 去重导入 CalDAV；可选择要导入的日历，以及其中事件属于哪些成员 |
 

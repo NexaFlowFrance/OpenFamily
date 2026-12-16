@@ -93,15 +93,15 @@ On a phone:
 
 ## 🔗 Third-party integrations
 
-Connect OpenFamily to the rest of your self-hosted setup from the Integrations page, with no config file to edit.
+Connect OpenFamily to the rest of your self-hosted setup from the Integrations page, with no config file to edit. Each integration syncs when you press its button, or by itself every hour, every 6 hours or once a day.
 
 | App | Type | What is synced |
 |---|---|---|
 | **[Gladys Assistant](https://github.com/NexaFlowFrance/gladys-openfamily)** | 🏡 Home automation | The family calendar, shopping list and tasks in [Gladys](https://gladysassistant.com), the open-source home assistant made in France: dashboard widgets, scene actions and triggers. Installed from the Gladys integration store |
-| **Mealie** | 🍲 Recipes | Automatic import of all recipes (pagination, API v1 & v2) |
+| **Mealie** | 🍲 Recipes, shopping | Automatic import of all recipes (pagination, API v1 & v2), and what is left to buy on its shopping lists, with amounts and units |
 | **Tandoor** | 🌿 Recipes, meal plan | Import via the Django REST API (meal plan: "Import from Tandoor" button on the meal planning page) |
 | **Home Assistant** | 🏠 Shopping | Shopping-list sync over WebSocket (modern `todo` entities + legacy) |
-| **Grocy** | 🥦 Shopping & stock | Shopping list and stock synchronization |
+| **Grocy** | 🥦 Shopping & stock | The shopping list with amounts and units, and the stock into the pantry (quantity, best-before date, fridge, freezer or cupboard), kept up to date at each sync |
 | **Homebox** | 📦 Home inventory | Scheduled maintenance and warranty ends in the calendar, inventory search, and a bought item added to the inventory with one button (Homebox 0.26 or later) |
 | **Nextcloud** | ☁️ Calendar | CalDAV import with auto-discovery and per-UID deduplication; choose which calendars come in, and who their events are for |
 

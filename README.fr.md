@@ -85,13 +85,15 @@ Sur un téléphone :
 
 ## 🔗 Intégrations tierces
 
+Chaque intégration se synchronise quand vous appuyez sur son bouton, ou toute seule toutes les heures, toutes les 6 heures ou une fois par jour.
+
 | Application | Type | Ce qui est synchronisé |
 |---|---|---|
 | **[Gladys Assistant](https://github.com/NexaFlowFrance/gladys-openfamily)** | 🏡 Domotique | Le calendrier familial, la liste de courses et les tâches dans [Gladys](https://gladysassistant.com), l'assistant domotique open source français : widgets de tableau de bord, actions et déclencheurs de scène. S'installe depuis le store d'intégrations de Gladys |
-| **Mealie** | 🍲 Recettes | Import automatique des recettes (API v1 & v2) |
+| **Mealie** | 🍲 Recettes, courses | Import automatique des recettes (API v1 & v2), et de ce qu'il reste à acheter sur ses listes de courses, avec quantités et unités |
 | **Tandoor** | 🌿 Recettes, planning des repas | Import via l'API Django REST (planning : bouton « Importer depuis Tandoor » du planning des repas) |
 | **Home Assistant** | 🏠 Courses | Sync liste de courses via WebSocket |
-| **Grocy** | 🥦 Courses & stock | Synchronisation liste de courses et stock |
+| **Grocy** | 🥦 Courses & stock | La liste de courses avec quantités et unités, et le stock dans le garde-manger (quantité, date de péremption, frigo, congélateur ou placard), tenu à jour à chaque synchronisation |
 | **Homebox** | 📦 Inventaire de la maison | Entretien prévu et fins de garantie dans le calendrier, recherche dans l'inventaire, et ajout d'un article acheté à l'inventaire en un bouton (Homebox 0.26 ou plus récent) |
 | **Nextcloud** | ☁️ Calendrier | Import CalDAV avec découverte automatique ; choix des agendas importés, et des membres à qui leurs événements reviennent |
 

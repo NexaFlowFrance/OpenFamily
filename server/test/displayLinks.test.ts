@@ -307,7 +307,8 @@ describe('the options of a page', () => {
         expect(normalizeDisplayLocale('fr-CA')).toBe('fr-CA');
         expect(normalizeDisplayLocale('EN-us')).toBe('en-US');
         expect(normalizeDisplayLocale('ja-JP', 'es')).toBe('ja-JP');
-        expect(normalizeDisplayLocale('it-IT', 'es')).toBe('es-ES');
+        expect(normalizeDisplayLocale('it-IT', 'es')).toBe('it-IT');
+        expect(normalizeDisplayLocale('nl-NL', 'es')).toBe('es-ES');
         expect(normalizeDisplayLocale('en_US', 'pt')).toBe('pt-BR');
         expect(normalizeDisplayLocale(undefined)).toBe('en-GB');
     });

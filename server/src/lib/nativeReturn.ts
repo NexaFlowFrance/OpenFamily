@@ -21,6 +21,7 @@ const TEXTS: Record<Language, { line: string; button: string }> = {
     zh: { line: '请返回应用以完成登录。', button: '打开 OpenFamily' },
     de: { line: 'Kehre zur App zurück, um abzuschließen.', button: 'OpenFamily öffnen' },
     ja: { line: 'アプリに戻って完了してください。', button: 'OpenFamily を開く' },
+    it: { line: 'Torna all\'app per completare l\'accesso.', button: 'Apri OpenFamily' },
 };
 
 /** The first language of an Accept-Language header the server writes in, English otherwise. */

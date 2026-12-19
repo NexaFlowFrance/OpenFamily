@@ -1,0 +1,35 @@
+{
+  "title": "Note di famiglia",
+  "add": "Aggiungi una nota",
+  "addTitle": "Nuova nota sul frigo",
+  "placeholder": "Non dimenticare la borsa della palestra!",
+  "counter": "{{count}}/{{max}}",
+  "colorLabel": "Colore",
+  "colors": {
+    "yellow": "Giallo",
+    "pink": "Rosa",
+    "blue": "Blu",
+    "green": "Verde",
+    "orange": "Arancione"
+  },
+  "expiryLabel": "Scadenza",
+  "expiry": {
+    "today": "Fino a stasera",
+    "day": "24 ore",
+    "week": "1 settimana",
+    "never": "Nessuna scadenza"
+  },
+  "submit": "Attacca la nota",
+  "cancel": "Annulla",
+  "delete": "Togli questa nota",
+  "deleted": "Nota tolta dal frigo",
+  "added": "Nota attaccata sul frigo",
+  "emptyHint": "Lascia un messaggio alla famiglia: comparirà qui e sullo schermo kiosk.",
+  "by": "di {{name}}",
+  "age": {
+    "now": "proprio ora",
+    "minutes": "{{count}} min fa",
+    "hours": "{{count}} h fa",
+    "days": "{{count}} g fa"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Categorie",
+  "subtitle": "Personalizza gli elenchi di categorie usati in Spesa, Ricette, Budget e Attività. Se rinomini una categoria, gli elementi esistenti vengono aggiornati.",
+  "parentOnly": "Solo i genitori possono modificare le categorie.",
+  "modules": {
+    "shopping": "Spesa",
+    "recipe": "Ricette",
+    "budget": "Budget",
+    "task": "Attività"
+  },
+  "addPlaceholder": "Nuova categoria…",
+  "add": "Aggiungi",
+  "save": "Salva",
+  "saved": "Categorie salvate.",
+  "reset": "Annulla le modifiche",
+  "moveUp": "Sposta su",
+  "moveDown": "Sposta giù",
+  "remove": "Rimuovi",
+  "hintReassign": "Gli elementi di una categoria rimossa passano a \"{{fallback}}\".",
+  "errors": {
+    "empty": "I nomi delle categorie non possono essere vuoti.",
+    "duplicate": "Categoria duplicata: {{name}}",
+    "atLeastOne": "Mantieni almeno una categoria.",
+    "save": "Impossibile salvare le categorie."
+  }
+}

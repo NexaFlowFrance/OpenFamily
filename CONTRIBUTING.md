@@ -6,7 +6,7 @@ Thank you for being here. OpenFamily is built for families who host their own to
 
 - **Tell us what does not work.** A [bug report](https://github.com/NexaFlowFrance/OpenFamily/issues/new/choose) with what you did, what you expected and what happened is a real contribution.
 - **Suggest something.** An idea starts best as a [discussion](https://github.com/NexaFlowFrance/OpenFamily/discussions): others can say whether they need it too, and how they would use it.
-- **Translate.** The interface exists in eight languages, and a new one can arrive one string at a time. See [TRANSLATING.md](TRANSLATING.md).
+- **Translate.** The interface exists in ten languages, and a new one can arrive one string at a time. See [TRANSLATING.md](TRANSLATING.md).
 - **Try an install we could not.** The definitions for Unraid, CasaOS, Runtipi, Umbrel and Home Assistant in [packaging](packaging/README.md) were started with Docker, not installed from each catalog. If you run one of them, telling us how it went helps everyone after you.
 - **Answer a question.** If you have been through an install or a setting someone asks about in the discussions, your answer is worth more than ours.
 
@@ -50,7 +50,7 @@ POSTGRES_HOST=localhost POSTGRES_USER=openfamily POSTGRES_PASSWORD=openfamily \
 
 A few things the tests will tell you about, so you may as well know:
 
-- **A new text in the interface** goes into `client/src/i18n/locales/en`, and into the seven other complete languages. If you cannot write them all, put the English text in the ones you do not speak and say so in the pull request: we will translate before merging.
+- **A new text in the interface** goes into `client/src/i18n/locales/en`, and into the eight other complete languages. If you cannot write them all, put the English text in the ones you do not speak and say so in the pull request: we will translate before merging.
 - **A new table that refers to a user** has to be listed in `server/src/lib/familyData.ts`, which decides what follows a family when its ownership changes.
 - **A new route meant for other programs** has to be described in `server/src/lib/openapi.ts`.
 - **A change to the database** is a migration in `server/src/migrations`, never an edit of an existing one.

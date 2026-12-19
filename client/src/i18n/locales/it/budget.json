@@ -1,0 +1,161 @@
+{
+  "loading": "Caricamento del budget…",
+  "categories": {
+    "Logement": "Abitazione",
+    "Alimentation": "Alimentari",
+    "Transport": "Trasporti",
+    "Santé": "Salute",
+    "Loisirs": "Tempo libero",
+    "Abonnements": "Abbonamenti",
+    "Assurance": "Assicurazioni",
+    "Enfants": "Figli",
+    "Maison": "Casa",
+    "Autre": "Altro",
+    "Prélèvements": "Addebiti ricorrenti"
+  },
+  "readOnly": "Modalità di sola lettura. Solo i genitori possono modificare il budget.",
+  "alerts": {
+    "title": "Limiti raggiunti",
+    "over": " · superato",
+    "warn": " (≥ 80%)"
+  },
+  "balance": {
+    "current": "Saldo attuale",
+    "pointed_one": "{{count}} voce ricorrente verificata",
+    "pointed_other": "{{count}} voci ricorrenti verificate",
+    "expenses_one": "{{count}} spesa",
+    "expenses_other": "{{count}} spese",
+    "opening": "Saldo iniziale: {{amount}}"
+  },
+  "forecast": {
+    "title": "Previsione",
+    "subtitle": "Ricorrenti in arrivo: +{{income}} entrate · -{{expenses}} spese"
+  },
+  "analytics": "Analisi e limiti",
+  "charts": {
+    "expensesByCategory": "Spese per categoria",
+    "noExpenses": "Nessuna spesa questo mese",
+    "yearEvolution": "Andamento annuale",
+    "income": "Entrate",
+    "expenses": "Spese"
+  },
+  "limits": {
+    "title": "Limiti mensili",
+    "subtitle": "Controllo delle spese per categoria",
+    "define": "Imposta",
+    "none": "Nessun limite impostato"
+  },
+  "sections": {
+    "recurring": "Voci ricorrenti",
+    "expenses": "Spese",
+    "income": "Entrate"
+  },
+  "recurring": {
+    "empty": "Nessuna voce ricorrente questo mese",
+    "markOn": "Segna come verificata",
+    "markOff": "Togli la verifica",
+    "dayPrefix": "giorno",
+    "frequency": {
+      "daily": "Ogni giorno",
+      "weekly": "Ogni settimana",
+      "monthly": "Ogni mese",
+      "yearly": "Ogni anno",
+      "none": "Non si ripete"
+    },
+    "units": {
+      "daily_one": "giorno",
+      "daily_other": "giorni",
+      "weekly_one": "settimana",
+      "weekly_other": "settimane",
+      "monthly_one": "mese",
+      "monthly_other": "mesi",
+      "yearly_one": "anno",
+      "yearly_other": "anni"
+    }
+  },
+  "empty": {
+    "expenses": "Nessuna spesa questo mese",
+    "income": "Nessuna entrata questo mese"
+  },
+  "sheets": {
+    "new": "Aggiungi una voce",
+    "edit": "Modifica la voce",
+    "limit": "Limite mensile"
+  },
+  "toggle": {
+    "expense": "Spesa",
+    "income": "Entrata"
+  },
+  "fields": {
+    "amount": "Importo ({{currency}})",
+    "description": "Descrizione (facoltativa)",
+    "descriptionPlaceholder": "es. Spesa, stipendio, versamento…",
+    "date": "Data",
+    "category": "Categoria",
+    "limit": "Limite mensile ({{currency}})",
+    "limitHint": "Imposta 0 per non controllare più questa categoria.",
+    "startDate": "Data di inizio",
+    "repeat": "Ripetizione",
+    "every": "Ogni",
+    "repeatUntil": "Ripeti fino al (facoltativo)",
+    "addToCalendar": "Aggiungi al calendario",
+    "addToCalendarHint": "Crea nel calendario un evento di un'intera giornata con la stessa data e la stessa ricorrenza.",
+    "type": "Tipo"
+  },
+  "errors": {
+    "amountInvalid": "Importo non valido.",
+    "save": "Errore durante il salvataggio.",
+    "limitInvalid": "Limite non valido.",
+    "startDateRequired": "La data di inizio è obbligatoria.",
+    "intervalInvalid": "L'intervallo di ripetizione deve essere compreso tra 1 e 365.",
+    "repeatUntilInvalid": "La data di fine ripetizione non può precedere la data di inizio.",
+    "editRecurrenceType": "Per passare da una voce singola a una ricorrente, o viceversa, elimina questa voce e aggiungila di nuovo."
+  },
+  "confirm": {
+    "deleteRecurring": "Eliminare questa voce ricorrente?",
+    "deleteEntry": "Eliminare questa voce?"
+  },
+  "classic": "Classico",
+  "accounts": {
+    "title": "Conti",
+    "total": "Totale",
+    "today": "Oggi",
+    "onDate": "Al {{date}}",
+    "emptyHint": "Aggiungi il conto corrente, i risparmi o i contanti per seguire quanto contengono, mese dopo mese.",
+    "add": "Aggiungi un conto",
+    "transfer": "Trasferimento",
+    "transfers": "Trasferimenti di questo mese",
+    "delete": "Elimina questo conto",
+    "confirmDelete": "Eliminare questo conto? Verranno eliminati anche i suoi trasferimenti. Le voci registrate sul conto restano nel budget.",
+    "confirmDeleteTransfer": "Eliminare questo trasferimento?",
+    "kinds": {
+      "checking": "Conto corrente",
+      "savings": "Risparmi",
+      "cash": "Contanti",
+      "other": "Altro"
+    },
+    "sheets": {
+      "new": "Nuovo conto",
+      "edit": "Modifica il conto",
+      "transfer": "Trasferimento tra conti"
+    },
+    "fields": {
+      "name": "Nome",
+      "namePlaceholder": "es. Conto cointestato",
+      "kind": "Tipo",
+      "balance": "Saldo ({{currency}})",
+      "openingDate": "Saldo noto al",
+      "openingHint": "Solo ciò che viene registrato a partire da questa data modifica il saldo.",
+      "from": "Da",
+      "to": "A",
+      "note": "Nota (facoltativa)",
+      "account": "Conto",
+      "noAccount": "Nessun conto"
+    },
+    "errors": {
+      "name": "Dai un nome al conto.",
+      "balance": "Inserisci un saldo valido.",
+      "sameAccount": "Scegli due conti diversi."
+    }
+  }
+}

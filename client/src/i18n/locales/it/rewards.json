@@ -1,0 +1,86 @@
+{
+  "loading": "Caricamento della paghetta…",
+  "title": "Paghetta",
+  "subtitle": "Le faccende fanno guadagnare punti, i punti diventano paghetta",
+  "empty": "Ancora nessuna ricompensa. Aggiungi delle stelle a un'attività per iniziare!",
+  "streak_one": "{{count}} giorno di fila",
+  "streak_other": "{{count}} giorni di fila",
+  "pendingCount_one": "{{count}} in attesa",
+  "pendingCount_other": "{{count}} in attesa",
+  "worth": "pari a {{amount}}",
+  "approvals": {
+    "title_one": "{{count}} attività da approvare",
+    "title_other": "{{count}} attività da approvare",
+    "approve": "Approva",
+    "reject": "Rifiuta"
+  },
+  "actions": {
+    "adjust": "Correggi",
+    "redeem": "Paga"
+  },
+  "types": {
+    "earn": "Punti guadagnati",
+    "adjust": "Correzione",
+    "redeem": "Paghetta versata"
+  },
+  "fields": {
+    "note": "Nota (facoltativa)"
+  },
+  "adjustDialog": {
+    "title": "Correggi i punti di {{name}}",
+    "description": "Aggiungi un bonus o togli dei punti (valore negativo)",
+    "points": "Punti (+ o −)",
+    "notePlaceholder": "es. Ha aiutato a mettere via la spesa"
+  },
+  "redeemDialog": {
+    "title": "Versa la paghetta a {{name}}",
+    "description": "Saldo disponibile: {{balance}} punti",
+    "points": "Punti da convertire",
+    "amount": "Importo da versare: {{amount}}",
+    "notePlaceholder": "es. Salvadanaio, cinema…"
+  },
+  "goals": {
+    "add": "Aggiungi un obiettivo",
+    "editTitle": "Modifica l'obiettivo",
+    "progress": "{{current}} / {{target}}",
+    "markAchieved": "Obiettivo raggiunto 🎉"
+  },
+  "goalDialog": {
+    "addTitle": "Nuovo obiettivo per {{name}}",
+    "editTitle": "Modifica l'obiettivo di {{name}}",
+    "description": "Un obiettivo di risparmio da raggiungere con i punti",
+    "emoji": "Emoji",
+    "titleLabel": "Titolo",
+    "titlePlaceholder": "es. Videogioco",
+    "target": "Importo da raggiungere ({{currency}})",
+    "delete": "Elimina"
+  },
+  "kid": {
+    "hello": "Ciao {{name}}!",
+    "subtitle": "Ecco il tuo salvadanaio",
+    "reached": "Complimenti, ce l'hai fatta! 🎉",
+    "reachedHint": "Chiedi a un genitore di confermare il tuo obiettivo.",
+    "missing": "Ti mancano ancora {{amount}}",
+    "editGoal": "Modifica il mio obiettivo",
+    "noGoal": "Non hai ancora un obiettivo. Scegli un sogno da realizzare!",
+    "addGoal": "Scegli il mio obiettivo",
+    "tasksTitle": "Le tue missioni",
+    "allTasks": "Vedi tutte",
+    "tasksEmpty": "Nessuna missione per ora, complimenti! 🎉",
+    "pendingBadge": "In attesa di approvazione",
+    "historyTitle": "I tuoi ultimi movimenti",
+    "notLinkedTitle": "Il tuo salvadanaio ti aspetta!",
+    "notLinkedMessage": "Chiedi a un genitore di collegare il tuo account al tuo profilo dalla pagina Famiglia per vedere i tuoi punti e i tuoi obiettivi."
+  },
+  "settings": {
+    "rate": "1 punto = {{value}}",
+    "title": "Valore di un punto",
+    "description": "Imposta il valore in denaro di un punto",
+    "label": "Valore di un punto",
+    "example": "Esempio: {{points}} punti = {{amount}}"
+  },
+  "errors": {
+    "load": "Impossibile caricare la paghetta.",
+    "action": "Impossibile eseguire questa azione."
+  }
+}

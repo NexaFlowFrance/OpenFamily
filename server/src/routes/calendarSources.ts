@@ -10,11 +10,18 @@ import {
     MAX_ICS_BYTES,
     MAX_SUBSCRIPTIONS,
     fetchIcs,
+    loadExistingSignatures,
+    loadFamilyMatchers,
     normalizeCalendarUrl,
     parseForStorage,
     storeEvents,
     syncSubscription,
 } from '../lib/calendarSources';
+import {
+    buildImportPreview,
+    compilePersonMatchers,
+    matchPeopleInEvent,
+} from '../lib/calendarMatching';
 
 const router = Router();
 // This router shares /api/calendar with the public iCal feed
@@ -26,6 +33,16 @@ const router = Router();
 const normalizeColor = (value: unknown, fallback: string): string => {
     const color = typeof value === 'string' ? value.trim().toUpperCase() : '';
     return /^#[0-9A-F]{6}$/.test(color) ? color : fallback;
+};
+
+const parseBool = (value: unknown, fallback: boolean): boolean => {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'string') {
+        const lower = value.trim().toLowerCase();
+        if (lower === 'true' || lower === '1') return true;
+        if (lower === 'false' || lower === '0') return false;
+    }
+    return fallback;
 };
 
 /** Only this family's members; anything else is dropped. */
@@ -56,6 +73,7 @@ const publicSubscription = (row: any) => ({
     url_host: row.url_host,
     color: row.color,
     family_member_ids: Array.isArray(row.family_member_ids) ? row.family_member_ids : [],
+    match_members: Boolean(row.match_members),
     last_synced_at: row.last_synced_at,
     last_error: row.last_error,
     event_count: row.event_count,
@@ -66,6 +84,44 @@ const userLanguage = async (req: AuthRequest) => {
     const r = await query('SELECT language FROM users WHERE id = $1', [req.actualUserId ?? req.userId]);
     return r.rows[0]?.language ?? 'fr';
 };
+
+// ─── preview an .ics file before importing ──────────────────────────────────
+// Parses the file, matches configured family members against event details, and
+// detects duplicates without writing anything to the database.
+router.post(
+    '/import/preview',
+    authMiddleware,
+    requireParent,
+    express.text({ type: () => true, limit: MAX_ICS_BYTES }),
+    async (req: AuthRequest, res) => {
+        try {
+            const ics = typeof req.body === 'string' ? req.body : '';
+            const parsed = parseForStorage(ics, await userLanguage(req), false, await familyTimeZone(req.userId!));
+            const includeIds = req.query.include_member_ids !== undefined
+                ? await familyMemberIds(req.query.include_member_ids, req.userId!)
+                : undefined;
+            const people = includeIds !== undefined && String(req.query.include_member_ids ?? '').trim() === ''
+                ? []
+                : await loadFamilyMatchers(req.userId!, includeIds);
+            const fallbackColor = normalizeColor(req.query.color, '#3B82F6');
+            const deduplicate = parseBool(req.query.deduplicate, true);
+            const existingSignatures = await loadExistingSignatures(req.userId!);
+
+            const preview = buildImportPreview(
+                parsed.name,
+                parsed.events,
+                parsed.truncated,
+                people,
+                fallbackColor,
+                existingSignatures,
+                deduplicate,
+            );
+            res.json({ success: true, data: preview });
+        } catch (error) {
+            return sourceErrorResponse(res, error, 'calendar_import.preview_failed');
+        }
+    }
+);
 
 // ─── one-off .ics file import ───────────────────────────────────────────────
 // The file is the raw request body (text/calendar), read here after the login
@@ -79,16 +135,32 @@ router.post(
         try {
             const ics = typeof req.body === 'string' ? req.body : '';
             const parsed = parseForStorage(ics, await userLanguage(req), false, await familyTimeZone(req.userId!));
+            const smartMode = String(req.query.mode ?? 'straight').toLowerCase() === 'smart';
+            const deduplicate = parseBool(req.query.deduplicate, smartMode);
+            const fallbackColor = normalizeColor(req.query.color, '#3B82F6');
+            const defaultMembers = await familyMemberIds(req.query.member_ids, req.userId!);
+            const includeIds = req.query.include_member_ids !== undefined
+                ? await familyMemberIds(req.query.include_member_ids, req.userId!)
+                : undefined;
+            const people = smartMode
+                ? (includeIds !== undefined && String(req.query.include_member_ids ?? '').trim() === ''
+                    ? []
+                    : await loadFamilyMatchers(req.userId!, includeIds))
+                : [];
+
             const client = await getClient();
             try {
                 await client.query('BEGIN');
                 const stored = await storeEvents(client, {
                     userId: req.userId!,
                     subscriptionId: null,
-                    color: normalizeColor(req.query.color, '#3B82F6'),
-                    memberIds: await familyMemberIds(req.query.member_ids, req.userId!),
+                    color: fallbackColor,
+                    memberIds: defaultMembers,
                     events: parsed.events,
                     removeMissing: false,
+                    matchMembers: smartMode,
+                    people,
+                    deduplicate,
                 });
                 await client.query('COMMIT');
                 broadcast(req.userId!, { type: 'update', entity: 'appointments', action: 'created' });
@@ -140,6 +212,8 @@ router.post('/subscriptions', authMiddleware, requireParent, async (req: AuthReq
             : parsed.name ?? url.hostname).slice(0, 100);
         const color = normalizeColor(req.body?.color, '#3B82F6');
         const memberIds = await familyMemberIds(req.body?.family_member_ids, req.userId!);
+        const matchMembers = parseBool(req.body?.match_members, false);
+        const people = matchMembers ? await loadFamilyMatchers(req.userId!) : [];
 
         const client = await getClient();
         let subscription: any;
@@ -147,11 +221,11 @@ router.post('/subscriptions', authMiddleware, requireParent, async (req: AuthReq
             await client.query('BEGIN');
             const inserted = await client.query(
                 `INSERT INTO calendar_subscriptions
-                    (user_id, name, encrypted_url, url_host, color, family_member_ids, last_synced_at, event_count)
-                 VALUES ($1, $2, $3, $4, $5, $6::jsonb, now(), $7)
+                    (user_id, name, encrypted_url, url_host, color, family_member_ids, match_members, last_synced_at, event_count)
+                 VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, now(), $8)
                  RETURNING *`,
                 [req.userId, name, encryptCredentials({ url: url.toString() }), url.hostname.slice(0, 255),
-                    color, JSON.stringify(memberIds), parsed.events.length]
+                    color, JSON.stringify(memberIds), matchMembers, parsed.events.length]
             );
             subscription = inserted.rows[0];
             await storeEvents(client, {
@@ -161,6 +235,9 @@ router.post('/subscriptions', authMiddleware, requireParent, async (req: AuthReq
                 memberIds,
                 events: parsed.events,
                 removeMissing: false,
+                matchMembers,
+                people,
+                deduplicate: matchMembers,
             });
             await client.query('COMMIT');
         } catch (error) {
@@ -176,7 +253,7 @@ router.post('/subscriptions', authMiddleware, requireParent, async (req: AuthReq
     }
 });
 
-// Name, colour and members; the colour and members apply to its events too.
+// Name, colour, members and auto-matching; applied to its existing events too.
 router.put('/subscriptions/:id', authMiddleware, requireParent, async (req: AuthRequest, res) => {
     try {
         const current = await query(
@@ -188,20 +265,49 @@ router.put('/subscriptions/:id', authMiddleware, requireParent, async (req: Auth
 
         const name = typeof req.body?.name === 'string' && req.body.name.trim() ? req.body.name.trim().slice(0, 100) : sub.name;
         const color = req.body?.color !== undefined ? normalizeColor(req.body.color, sub.color) : sub.color;
-        const memberIds = req.body?.family_member_ids !== undefined
+        const memberIds: string[] = req.body?.family_member_ids !== undefined
             ? await familyMemberIds(req.body.family_member_ids, req.userId!)
-            : sub.family_member_ids;
+            : (Array.isArray(sub.family_member_ids) ? sub.family_member_ids : []);
+        const matchMembers = req.body?.match_members !== undefined
+            ? parseBool(req.body.match_members, Boolean(sub.match_members))
+            : Boolean(sub.match_members);
 
         const updated = await query(
-            `UPDATE calendar_subscriptions SET name = $2, color = $3, family_member_ids = $4::jsonb, updated_at = now()
+            `UPDATE calendar_subscriptions
+             SET name = $2, color = $3, family_member_ids = $4::jsonb, match_members = $5, updated_at = now()
              WHERE id = $1 RETURNING *`,
-            [sub.id, name, color, JSON.stringify(memberIds)]
+            [sub.id, name, color, JSON.stringify(memberIds), matchMembers]
         );
-        if (color !== sub.color) {
-            await query('UPDATE appointments SET color = $2 WHERE subscription_id = $1', [sub.id, color]);
-        }
-        if (req.body?.family_member_ids !== undefined) {
-            await query('UPDATE appointments SET family_member_ids = $2::jsonb WHERE subscription_id = $1', [sub.id, JSON.stringify(memberIds)]);
+
+        if (matchMembers) {
+            // Re-match stored events against the current family members so toggling
+            // smart matching or changing the fallback colour takes effect immediately.
+            const people = await loadFamilyMatchers(req.userId!);
+            const compiled = compilePersonMatchers(people);
+            const colorById = new Map(people.map((p) => [p.id, p.color]));
+            const subEvents = await query(
+                'SELECT id, title, description FROM appointments WHERE subscription_id = $1',
+                [sub.id],
+            );
+            for (const row of subEvents.rows) {
+                const matched = matchPeopleInEvent(
+                    { title: row.title, description: row.description },
+                    compiled,
+                );
+                const nextMembers = matched.length > 0 ? matched : memberIds;
+                const nextColor = matched.length > 0 ? (colorById.get(matched[0]) ?? color) : color;
+                await query(
+                    'UPDATE appointments SET color = $2, family_member_ids = $3::jsonb WHERE id = $1',
+                    [row.id, nextColor, JSON.stringify(nextMembers)],
+                );
+            }
+        } else {
+            if (color !== sub.color || Boolean(sub.match_members)) {
+                await query('UPDATE appointments SET color = $2 WHERE subscription_id = $1', [sub.id, color]);
+            }
+            if (req.body?.family_member_ids !== undefined || Boolean(sub.match_members)) {
+                await query('UPDATE appointments SET family_member_ids = $2::jsonb WHERE subscription_id = $1', [sub.id, JSON.stringify(memberIds)]);
+            }
         }
         broadcast(req.userId!, { type: 'update', entity: 'appointments', action: 'updated' });
         res.json({ success: true, data: publicSubscription(updated.rows[0]) });

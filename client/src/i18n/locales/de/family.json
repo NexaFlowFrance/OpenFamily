@@ -105,7 +105,9 @@
     "contactPhone": "Telefon des Kontakts",
     "contactPhonePlaceholder": "z. B. +49 30 1234567",
     "notes": "Notizen (optional)",
-    "notesPlaceholder": "Weitere Notizen…"
+    "notesPlaceholder": "Weitere Notizen…",
+    "matchAliases": "Kalender-Spitznamen / Schlüsselwörter (optional, kommagetrennt)",
+    "matchAliasesPlaceholder": "z. B. Al, Papa"
   },
   "confirm": {
     "kick": "Dieses Konto aus der Familie entfernen?",

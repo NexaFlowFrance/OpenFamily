@@ -478,4 +478,15 @@ export const coreMigrations: readonly Migration[] = [
             'CREATE UNIQUE INDEX idx_pantry_items_grocy ON pantry_items(user_id, grocy_product_id) WHERE grocy_product_id IS NOT NULL',
         ],
     },
+    {
+        // Smart iCal import and followed calendar matching: optional nicknames
+        // or keywords on each family member (matched alongside their name when
+        // reading external events), and a flag on followed calendars so each
+        // sync assigns matching people and their colours automatically.
+        id: 'core/0023-ical-smart-people-import',
+        statements: [
+            "ALTER TABLE family_members ADD COLUMN IF NOT EXISTS match_aliases JSONB NOT NULL DEFAULT '[]'::jsonb",
+            'ALTER TABLE calendar_subscriptions ADD COLUMN IF NOT EXISTS match_members BOOLEAN NOT NULL DEFAULT false',
+        ],
+    },
 ];

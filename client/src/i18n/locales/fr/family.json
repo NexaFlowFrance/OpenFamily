@@ -105,7 +105,9 @@
     "contactPhone": "Téléphone du contact",
     "contactPhonePlaceholder": "Ex : +33 6 12 34 56 78",
     "notes": "Notes (facultatif)",
-    "notesPlaceholder": "Notes supplémentaires…"
+    "notesPlaceholder": "Notes supplémentaires…",
+    "matchAliases": "Surnoms / mots-clés calendrier (optionnel, séparés par des virgules)",
+    "matchAliasesPlaceholder": "ex. Al, Papa"
   },
   "confirm": {
     "kick": "Retirer ce compte de la famille ?",

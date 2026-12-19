@@ -105,7 +105,9 @@
     "contactPhone": "Contact phone",
     "contactPhonePlaceholder": "e.g. +1 555 123 4567",
     "notes": "Notes (optional)",
-    "notesPlaceholder": "Additional notes…"
+    "notesPlaceholder": "Additional notes…",
+    "matchAliases": "Calendar nicknames / keywords (optional, comma-separated)",
+    "matchAliasesPlaceholder": "e.g. Al, Dad"
   },
   "confirm": {
     "kick": "Remove this account from the family?",

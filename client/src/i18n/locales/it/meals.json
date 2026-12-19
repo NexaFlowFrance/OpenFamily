@@ -1,0 +1,87 @@
+{
+  "loading": "Caricamento del piano pasti…",
+  "title": "Piano pasti",
+  "subtitle": "Pianifica i pasti della settimana",
+  "thisWeek": "Questa settimana",
+  "weekOf": "Settimana dal {{start}} al {{end}}",
+  "weeksShown": "Settimane",
+  "mealTypes": {
+    "Petit-déjeuner": "Colazione",
+    "Déjeuner": "Pranzo",
+    "Dîner": "Cena",
+    "Snack": "Spuntino"
+  },
+  "dialog": {
+    "editTitle": "Modifica il pasto",
+    "addTitle": "Aggiungi un pasto",
+    "descriptionFmt": "{{type}}, {{date}}"
+  },
+  "form": {
+    "date": "Giorno",
+    "mealType": "Tipo di pasto",
+    "recipe": "Ricetta (facoltativa)",
+    "noRecipe": "Nessuna ricetta",
+    "customMeal": "Oppure pasto personalizzato",
+    "customMealPlaceholder": "es. Pizza fatta in casa",
+    "notes": "Note (facoltative)",
+    "notesPlaceholder": "Altre note…",
+    "recipeSearch": "Cerca tra le ricette…"
+  },
+  "recipeBook": {
+    "button": "Ricettario",
+    "title": "Ricettario",
+    "hint": "Trascina una ricetta su un pasto.",
+    "tags": "Tag",
+    "allTags": "Tutti",
+    "empty": "Nessuna ricetta corrisponde."
+  },
+  "shopping": {
+    "button": "Aggiungi gli ingredienti alla lista della spesa",
+    "dialogTitle": "Aggiungi gli ingredienti alla lista della spesa",
+    "dialogDescription": "Ingredienti delle ricette pianificate dal {{start}} al {{end}}. Togli la spunta a ciò che non ti serve.",
+    "empty": "Nessun pasto con una ricetta è pianificato per le settimane mostrate.",
+    "selectedCount": "Ingredienti selezionati: {{selected}} su {{total}}",
+    "alreadyOnList": "già nella lista",
+    "confirm_one": "Aggiungi {{count}} ingrediente",
+    "confirm_other": "Aggiungi {{count}} ingredienti",
+    "successTitle": "Ingredienti aggiunti",
+    "successDescription_one": "{{count}} articolo aggiunto alla lista della spesa.",
+    "successDescription_other": "{{count}} articoli aggiunti alla lista della spesa.",
+    "partialTitle": "Alcuni ingredienti non sono stati aggiunti",
+    "partialDescription": "Aggiunti: {{added}}, non riusciti: {{failed}}.",
+    "errorTitle": "Impossibile aggiungere gli ingredienti",
+    "errorDescription": "Non è stato aggiunto nulla alla lista della spesa. Riprova."
+  },
+  "tandoor": {
+    "button": "Importa da Tandoor",
+    "dialogTitle": "Importa il piano pasti di Tandoor",
+    "dialogDescription": "Pasti pianificati in Tandoor dal {{start}} al {{end}}.",
+    "loading": "Lettura del piano pasti di Tandoor…",
+    "empty": "Nessun pasto è pianificato in Tandoor per questa settimana.",
+    "error": "Impossibile leggere il piano pasti di Tandoor.",
+    "mappingTitle": "Corrispondenza dei pasti",
+    "mappingHelp": "Scegli a quale pasto di OpenFamily corrisponde ogni tipo di pasto di Tandoor.",
+    "skipType": "Non importare",
+    "previewTitle": "Anteprima",
+    "replaces": "sostituirà “{{name}}”",
+    "keeps": "“{{name}}” già pianificato, mantenuto",
+    "notImported_one": "{{count}} pasto di Tandoor non verrà importato (tipo senza corrispondenza).",
+    "notImported_other": "{{count}} pasti di Tandoor non verranno importati (tipi senza corrispondenza).",
+    "overwrite": "Sostituisci i pasti già pianificati",
+    "confirm_one": "Importa {{count}} pasto",
+    "confirm_other": "Importa {{count}} pasti",
+    "successTitle": "Piano pasti importato",
+    "successDescription_one": "{{count}} pasto importato da Tandoor.",
+    "successDescription_other": "{{count}} pasti importati da Tandoor.",
+    "keptDescription_one": "{{count}} pasto già pianificato è stato mantenuto.",
+    "keptDescription_other": "{{count}} pasti già pianificati sono stati mantenuti."
+  },
+  "confirmDelete": "Vuoi davvero eliminare questo pasto?",
+  "errors": {
+    "loadPlans": "Impossibile caricare il piano pasti.",
+    "loadRecipes": "Impossibile caricare le ricette.",
+    "save": "Impossibile salvare questo pasto.",
+    "delete": "Impossibile eliminare questo pasto.",
+    "move": "Impossibile spostare questo pasto."
+  }
+}

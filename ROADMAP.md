@@ -188,9 +188,9 @@ can shift based on feedback: issues and discussions are welcome.
 ## Under consideration
 
 - **More languages**: the interface is available in English, French, German,
-  Portuguese, Russian, Spanish, Catalan, Simplified Chinese and Japanese. The i18n
+  Portuguese, Russian, Spanish, Catalan, Simplified Chinese, Japanese and Italian. The i18n
   infrastructure is in place (namespaced JSON locales); the goal is to add
-  Italian, Dutch and more, ideally through a community translation workflow
+  Dutch and more, ideally through a community translation workflow
   (e.g. Weblate). Contributions welcome.
 - **Two-way Google Calendar / CalDAV sync** (today: one-way from Nextcloud or any
   iCal address, including Google, plus iCal export). CalDAV two-way first (covers Nextcloud, iCloud, Fastmail), Google later

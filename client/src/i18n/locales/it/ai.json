@@ -1,0 +1,74 @@
+{
+  "magic": {
+    "open": "Assistente IA",
+    "title": "Assistente IA ✨",
+    "description": "Descrivi cosa vuoi aggiungere: al resto pensa l'assistente.",
+    "placeholder": "Aggiungi le lasagne giovedì sera e ricorda a Mia la borsa della palestra…",
+    "parse": "Analizza",
+    "parsing": "Analisi in corso…",
+    "nothingFound": "In questa nota non c'è nulla da aggiungere. Prova a riformularla.",
+    "back": "Indietro",
+    "reviewHint": "Controlla le proposte, togli la spunta a ciò che non vuoi, poi conferma.",
+    "confirm": "Aggiungi ({{count}})",
+    "confirming": "Aggiunta in corso…",
+    "successTitle": "Fatto ✨",
+    "successDescription": "Elementi aggiunti: {{count}}.",
+    "partialTitle": "Aggiunti solo in parte",
+    "partialDescription": "Aggiunti: {{added}}, non riusciti: {{failed}}.",
+    "allFailed": "Non è stato possibile aggiungere alcun elemento. Riprova.",
+    "types": {
+      "task": "Attività",
+      "appointment": "Appuntamento",
+      "shopping_item": "Spesa",
+      "budget_entry": "Budget"
+    }
+  },
+  "meals": {
+    "button": "Suggerisci un menu ✨",
+    "dialogTitle": "Idee per la cena",
+    "dialogDescription": "Settimana dal {{start}} al {{end}}, in base alle tue ricette.",
+    "loading": "L'assistente sta componendo il menu…",
+    "empty": "Le cene di questa settimana sono già tutte pianificate.",
+    "confirm": "Aggiungi al piano ({{count}})",
+    "successTitle": "Menu aggiunto ✨",
+    "successDescription": "Cene pianificate: {{count}}.",
+    "partialTitle": "Aggiunto solo in parte",
+    "partialDescription": "Aggiunte: {{added}}, non riuscite: {{failed}}."
+  },
+  "settings": {
+    "title": "Assistente IA",
+    "subtitle": "Collega un modello di IA (locale o nel cloud) per aggiungere elementi in linguaggio naturale e ricevere idee per i menu.",
+    "provider": "Fornitore",
+    "providers": {
+      "ollama": "Ollama (locale)",
+      "openai": "API compatibile con OpenAI",
+      "anthropic": "Anthropic Claude",
+      "gemini": "Google Gemini"
+    },
+    "baseUrl": "URL del server",
+    "apiKey": "Chiave API",
+    "keyKept": "••• (conservata)",
+    "clearKey": "Cancella la chiave salvata",
+    "model": "Modello",
+    "enabled": "Assistente attivo",
+    "privacy": "Privacy: la chiave API è cifrata e conservata solo sul TUO server. Con Ollama nulla esce di casa: le note vengono elaborate in locale.",
+    "parentOnly": "Solo i genitori possono modificare queste impostazioni.",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "saved": "Impostazioni salvate.",
+    "test": "Prova la connessione",
+    "testing": "Prova in corso…",
+    "testSuccess": "Connessione riuscita: il modello risponde correttamente."
+  },
+  "errors": {
+    "AI_NOT_CONFIGURED": "L'assistente IA non è configurato. Vai nelle Impostazioni.",
+    "AI_DISABLED": "L'assistente IA è disattivato nelle Impostazioni.",
+    "AI_UNREACHABLE": "Impossibile raggiungere il fornitore di IA. Controlla l'URL e che il servizio sia in funzione.",
+    "AI_CONNECTION_DROPPED": "Il fornitore di IA ha interrotto la connessione prima di rispondere. Di solito dipende da un proxy intermedio o da un arresto anomalo del modello.",
+    "AI_UNAUTHORIZED": "Chiave API rifiutata. Controllala nelle Impostazioni.",
+    "AI_MODEL_NOT_FOUND": "Il fornitore non trova questo modello. Controllane il nome (es. llama3.1).",
+    "AI_INVALID_RESPONSE": "Il modello ha restituito una risposta non valida. Riprova o cambia modello.",
+    "AI_PROVIDER_ERROR": "Il fornitore di IA ha restituito un errore. Riprova.",
+    "AI_NOT_ENOUGH_RECIPES": "Aggiungi almeno 5 ricette perché l'assistente possa comporre un menu."
+  }
+}

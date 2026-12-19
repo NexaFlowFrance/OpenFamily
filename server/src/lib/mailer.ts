@@ -213,7 +213,7 @@ const deliver = async (to: string, content: EmailContent, kind: string): Promise
 
 const formatDate = (date: Date, lang: Language): string =>
     new Intl.DateTimeFormat(
-        lang === 'en' ? 'en-GB' : lang === 'pt' ? 'pt-BR' : lang === 'ru' ? 'ru-RU' : lang === 'es' ? 'es-ES' : lang === 'ca' ? 'ca-ES' : lang === 'zh' ? 'zh-CN' : lang === 'de' ? 'de-DE' : lang === 'ja' ? 'ja-JP' : 'fr-FR', {
+        lang === 'en' ? 'en-GB' : lang === 'pt' ? 'pt-BR' : lang === 'ru' ? 'ru-RU' : lang === 'es' ? 'es-ES' : lang === 'ca' ? 'ca-ES' : lang === 'zh' ? 'zh-CN' : lang === 'de' ? 'de-DE' : lang === 'ja' ? 'ja-JP' : lang === 'it' ? 'it-IT' : 'fr-FR', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -565,6 +565,44 @@ export const sendFamilyInviteEmail = async (
                 footer: 'OpenFamily はオープンソースの家族向けオーガナイザーです。このメールは、OpenFamily のメンバーがこのアドレスを家族に招待したため送信されました。',
             }),
         };
+    } else if (lang === 'it') {
+        const text = [
+            `${inviterName} ti invita a unirti alla sua famiglia su OpenFamily.`,
+            '',
+            'OpenFamily riunisce il calendario di famiglia, le liste della spesa, le attività, i pasti e il budget in un unico spazio condiviso, senza pubblicità né tracciamento.',
+            '',
+            `Per accettare, apri questo link e crea il tuo account (o accedi se ne hai già uno): ${joinUrl}`,
+            '',
+            `Questo invito scade il ${expires}. Se non conosci ${inviterName}, ignora semplicemente questa email.`,
+            '',
+            'A presto,',
+            'Il team di OpenFamily',
+        ].join('\n');
+        content = {
+            subject: `${inviterName} ti invita nella sua famiglia su OpenFamily`,
+            text,
+            html: renderEmailHtml({
+                lang: 'it',
+                subject: `${inviterName} ti invita nella sua famiglia su OpenFamily`,
+                tagline: 'La vita di famiglia, ben organizzata.',
+                preheader: 'Unisciti alla tua famiglia su OpenFamily in pochi passaggi.',
+                greeting: `${name} ti invita`,
+                intro: `${name} ti invita a unirti al suo spazio di famiglia su OpenFamily: calendario condiviso, liste della spesa, attività, pasti e budget, tutto in un unico posto, senza pubblicità né tracciamento.`,
+                cta: { label: 'Unisciti alla famiglia', url: joinUrl },
+                stepsIntro: 'Come accettare:',
+                stepsHtml: [
+                    'Tocca il pulsante Unisciti alla famiglia qui sopra.',
+                    'Crea il tuo account (o accedi se ne hai già uno): verrà collegato automaticamente alla famiglia.',
+                    'È tutto: i dati condivisi della famiglia compaiono subito.',
+                ],
+                noteText: `Questo invito scade il ${escapeHtml(expires)}. Se il pulsante non funziona, copia questo link nel tuo browser: ${linkHtml}. Se non conosci ${name}, ignora semplicemente questa email.`,
+                service: { label: 'Indirizzo del servizio', url: originOf(joinUrl), host },
+                supportHtml: `Hai domande? Scrivi a <a href="mailto:${escapeHtml(SUPPORT_EMAIL)}" style="color:#dc4a60;text-decoration:none;font-weight:600;">${escapeHtml(SUPPORT_EMAIL)}</a>.`,
+                signoff: 'A presto,',
+                team: 'Il team di OpenFamily',
+                footer: 'OpenFamily, il tuo organizer familiare open source. Ricevi questa email perché un membro di OpenFamily ha invitato questo indirizzo a unirsi alla sua famiglia.',
+            }),
+        };
     } else {
         const text = [
             `${inviterName} vous invite à rejoindre sa famille sur OpenFamily.`,
@@ -891,6 +929,39 @@ export const sendPasswordResetEmail = async (
                 signoff: 'それでは、また。',
                 team: 'OpenFamily チーム',
                 footer: 'OpenFamily はオープンソースの家族向けオーガナイザーです。このメールは、このアカウントのパスワードリセットがリクエストされたため送信されました。',
+            }),
+        };
+    } else if (lang === 'it') {
+        const greetingName = cleanName ? `Ciao ${cleanName}` : 'Ciao';
+        const text = [
+            `${greetingName},`,
+            '',
+            `È stata richiesta la reimpostazione della password del tuo account OpenFamily (${email}).`,
+            '',
+            `Per scegliere una nuova password, apri questo link: ${resetUrl}`,
+            '',
+            'Il link è valido per 60 minuti e può essere usato una sola volta. Se non hai fatto tu questa richiesta, ignora questa email: la tua password resta invariata.',
+            '',
+            'A presto,',
+            'Il team di OpenFamily',
+        ].join('\n');
+        content = {
+            subject: 'Reimposta la tua password di OpenFamily',
+            text,
+            html: renderEmailHtml({
+                lang: 'it',
+                subject: 'Reimposta la tua password di OpenFamily',
+                tagline: 'La vita di famiglia, ben organizzata.',
+                preheader: 'Scegli una nuova password per il tuo account OpenFamily.',
+                greeting: escapeHtml(greetingName),
+                intro: `È stata richiesta la reimpostazione della password del tuo account OpenFamily (<span style="font-weight:700;color:#2a2028;">${escapeHtml(email)}</span>). Clicca sul pulsante qui sotto per scegliere una nuova password.`,
+                cta: { label: 'Scegli una nuova password', url: resetUrl },
+                noteText: `Il link è valido per 60 minuti e può essere usato una sola volta. Se il pulsante non funziona, copia questo link nel tuo browser: ${linkHtml}. Se non hai fatto tu questa richiesta, ignora questa email: la tua password resta invariata.`,
+                service: { label: 'Indirizzo del servizio', url: originOf(resetUrl), host },
+                supportHtml: `Hai domande? Scrivi a <a href="mailto:${escapeHtml(SUPPORT_EMAIL)}" style="color:#dc4a60;text-decoration:none;font-weight:600;">${escapeHtml(SUPPORT_EMAIL)}</a>.`,
+                signoff: 'A presto,',
+                team: 'Il team di OpenFamily',
+                footer: 'OpenFamily, il tuo organizer familiare open source. Ricevi questa email perché è stata richiesta la reimpostazione della password di questo account.',
             }),
         };
     } else {

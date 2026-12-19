@@ -51,6 +51,7 @@ const TITLE_PREFIX: Record<Language, string> = {
     zh: '⏰ 提醒：',
     de: '⏰ Erinnerung: ',
     ja: '⏰ リマインド: ',
+    it: '⏰ Promemoria: ',
 };
 const NOW_TEXT: Record<Language, string> = {
     fr: 'Maintenant',
@@ -62,9 +63,10 @@ const NOW_TEXT: Record<Language, string> = {
     zh: '现在',
     de: 'Jetzt',
     ja: '今',
+    it: 'Adesso',
 };
 const LOCALE: Record<Language, string> = {
-    fr: 'fr-FR', en: 'en-GB', pt: 'pt-BR', ru: 'ru-RU', es: 'es-ES', ca: 'ca-ES', zh: 'zh-CN', de: 'de-DE', ja: 'ja-JP',
+    fr: 'fr-FR', en: 'en-GB', pt: 'pt-BR', ru: 'ru-RU', es: 'es-ES', ca: 'ca-ES', zh: 'zh-CN', de: 'de-DE', ja: 'ja-JP', it: 'it-IT',
 };
 
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1);

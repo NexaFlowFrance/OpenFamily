@@ -1,0 +1,33 @@
+{
+  "mode": {
+    "classic": "Classico",
+    "kakeibo": "Kakeibo"
+  },
+  "availableTitle": "Disponibile da spendere",
+  "availableSub": "{{income}} di entrate − {{goal}} di obiettivo di risparmio",
+  "spentSoFar": "Speso: {{amount}}",
+  "householdIncome": "Entrate della famiglia",
+  "extraIncome": "Entrate extra di questo mese",
+  "totalIncome": "Entrate totali",
+  "savingsGoal": "Obiettivo di risparmio",
+  "pillarsTitle": "Dove vanno i soldi?",
+  "pillars": {
+    "survival": "Sopravvivenza",
+    "wants": "Desideri",
+    "culture": "Cultura",
+    "extra": "Extra"
+  },
+  "pillarHint": {
+    "survival": "necessità",
+    "wants": "piaceri",
+    "culture": "crescita personale",
+    "extra": "imprevisti"
+  },
+  "noExpenses": "Nessuna spesa registrata questo mese.",
+  "reviewTitle": "Bilancio di fine mese",
+  "actualSavings": "Risparmio effettivo",
+  "goalReached": "Obiettivo raggiunto: {{amount}} in più del previsto!",
+  "goalMissed": "Mancano {{amount}} al tuo obiettivo.",
+  "notesLabel": "Note di riflessione",
+  "notesPlaceholder": "Cosa è andato bene? Cosa puoi migliorare il mese prossimo?"
+}

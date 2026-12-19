@@ -1,6 +1,6 @@
 # Translating OpenFamily
 
-The interface of OpenFamily exists in English, French, German, Spanish, Portuguese, Russian, Catalan and Simplified Chinese. Most of these came from the people who use it.
+The interface of OpenFamily exists in English, French, German, Spanish, Portuguese, Russian, Catalan, Simplified Chinese, Japanese and Italian. Most of these came from the people who use it.
 
 A translation does not have to be finished to be useful. A language can arrive with a part of its texts: the app shows the rest in English, and the next person continues.
 
@@ -35,7 +35,7 @@ Edit the file, and open a pull request. On GitHub this can be done entirely in t
 
 ## Starting a new language
 
-1. Copy the folder `client/src/i18n/locales/en` to a folder named after the code of your language, in two letters: `it` for Italian, `nl` for Dutch.
+1. Copy the folder `client/src/i18n/locales/en` to a folder named after the code of your language, in two letters: `nl` for Dutch, `pl` for Polish.
 2. Translate what you can. A text you leave in English stays in English, and you may remove a file you have not started.
 3. To give the language its name in the menu, add it to `client/src/i18n/languages.ts`. Without that it appears under its code.
 4. Open a pull request. It does not need to be complete.

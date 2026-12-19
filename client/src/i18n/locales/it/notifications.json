@@ -1,0 +1,17 @@
+{
+  "title": "Notifiche",
+  "markAll": "Segna tutte come lette",
+  "empty": "Nessuna notifica",
+  "manage": "Gestisci le notifiche →",
+  "timeAgo": {
+    "justNow": "proprio ora",
+    "minutes": "{{count}} min fa",
+    "hours": "{{count}} h fa",
+    "days": "{{count}} g fa"
+  },
+  "push": {
+    "unsupported": "Notifiche push non supportate da questo browser",
+    "denied": "Autorizzazione negata",
+    "noVapid": "Chiave VAPID non disponibile"
+  }
+}

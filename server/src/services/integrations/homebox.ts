@@ -30,6 +30,7 @@ const MAINTENANCE_TITLE: Record<Language, (item: string, task: string) => string
     zh: (item, task) => `${item}：${task}`,
     de: (item, task) => `${item}: ${task}`,
     ja: (item, task) => `${item}：${task}`,
+    it: (item, task) => `${item}: ${task}`,
 };
 
 const WARRANTY_TITLE: Record<Language, (item: string) => string> = {
@@ -42,6 +43,7 @@ const WARRANTY_TITLE: Record<Language, (item: string) => string> = {
     zh: (item) => `保修到期：${item}`,
     de: (item) => `Garantie endet: ${item}`,
     ja: (item) => `保証終了：${item}`,
+    it: (item) => `Fine della garanzia: ${item}`,
 };
 
 interface HomeboxMaintenance {

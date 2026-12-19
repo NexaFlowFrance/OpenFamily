@@ -1,0 +1,67 @@
+{
+  "header": {
+    "title": "Dispensa",
+    "count_one": "{{count}} prodotto in casa",
+    "count_other": "{{count}} prodotti in casa"
+  },
+  "soon": {
+    "banner_one": "{{count}} prodotto da consumare presto",
+    "banner_other": "{{count}} prodotti da consumare presto"
+  },
+  "add": {
+    "title": "Aggiungi un prodotto"
+  },
+  "edit": {
+    "title": "Modifica il prodotto"
+  },
+  "empty": "Ancora niente qui. Aggiungi ciò che hai in casa: i prodotti da consumare prima compariranno per primi.",
+  "form": {
+    "namePlaceholder": "Es. Latte, Riso",
+    "quantity": "Qtà",
+    "unit": "Unità",
+    "unitPlaceholder": "L, kg, conf.",
+    "location": "Dove",
+    "expiresOn": "Scadenza"
+  },
+  "locations": {
+    "fridge": "Frigo",
+    "freezer": "Congelatore",
+    "cupboard": "Credenza",
+    "other": "Altrove"
+  },
+  "barcode": {
+    "label": "Codice a barre",
+    "placeholder": "Digitalo o scansionalo",
+    "find": "Cerca",
+    "invalid": "Un codice a barre è composto da 6 a 20 cifre.",
+    "found": "Trovato in Open Food Facts.",
+    "known": "Riconosciuto: avevi già questo prodotto.",
+    "unknown": "Codice a barre sconosciuto. Scrivi il nome: la prossima volta verrà riconosciuto.",
+    "unavailable": "Il database dei prodotti non è raggiungibile. Scrivi il nome."
+  },
+  "scan": {
+    "button": "Scansiona",
+    "title": "Scansiona un codice a barre",
+    "description": "Tieni il codice a barre davanti alla fotocamera.",
+    "unavailable": "La fotocamera non è disponibile. Digita il codice a barre."
+  },
+  "expiry": {
+    "past": "Scaduto ({{date}})",
+    "today": "Da consumare oggi",
+    "soon_one": "Da consumare entro {{count}} giorno",
+    "soon_other": "Da consumare entro {{count}} giorni",
+    "date": "Da consumare entro il {{date}}"
+  },
+  "actions": {
+    "less": "Uno in meno",
+    "more": "Uno in più"
+  },
+  "toShopping": {
+    "button": "Aggiungi alla lista della spesa",
+    "done": "Aggiunto alla lista della spesa: {{name}}"
+  },
+  "errors": {
+    "load": "Impossibile caricare la dispensa.",
+    "save": "Impossibile salvare la modifica."
+  }
+}

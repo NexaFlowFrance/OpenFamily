@@ -1,0 +1,35 @@
+{
+  "welcome": {
+    "title": "Ti diamo il benvenuto, {{name}}",
+    "text": "Tre domande e OpenFamily è pronto. Tutto ciò che ti chiediamo qui si può cambiare in seguito nelle Impostazioni.",
+    "language": "Lingua"
+  },
+  "family": {
+    "title": "Chi fa parte della famiglia?",
+    "text": "Aggiungi le persone di casa, con o senza un account. Con la data di nascita, il compleanno compare nel calendario.",
+    "namePlaceholder": "Nome",
+    "birthdate": "Data di nascita",
+    "add": "Aggiungi una persona",
+    "remove": "Rimuovi"
+  },
+  "modules": {
+    "title": "Cosa serve alla tua famiglia?",
+    "text": "Togli la spunta a ciò che non userai: sparisce dal menu e puoi riattivarlo quando vuoi dalle Impostazioni."
+  },
+  "done": {
+    "title": "È tutto pronto",
+    "text": "La tua famiglia è configurata. Tre cose da fare adesso:",
+    "tipInvite": "Invita gli altri adulti dalla pagina Famiglia, così ognuno ha il proprio accesso.",
+    "tipPhone": "Metti OpenFamily sui vostri telefoni: con l'app Android o con \"Aggiungi a schermata Home\" dal browser.",
+    "tipHome": "Organizza la pagina iniziale con il pulsante \"Personalizza\": ogni membro ha la propria."
+  },
+  "actions": {
+    "next": "Avanti",
+    "back": "Indietro",
+    "skip": "Salta",
+    "finish": "Fine",
+    "open": "Apri OpenFamily"
+  },
+  "step": "Passaggio {{current}} di {{total}}",
+  "error": "Non è stato possibile salvare tutto. Controlla la connessione e riprova."
+}

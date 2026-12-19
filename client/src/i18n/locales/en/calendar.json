@@ -206,5 +206,20 @@
     "age_other": "{{count}} years old",
     "notice": "This birthday comes from the date of birth on the Family page.",
     "openFamily": "Open the Family page"
+  },
+  "smartParse": {
+    "button": "Smart parse",
+    "title": "Smart parse existing calendar",
+    "description": "Scan your current calendar entries to assign matching people and apply each person’s colour (split bars for shared events).",
+    "deduplicateHint": "Merges existing duplicate entries that share the same title and time.",
+    "enableSubscriptionsLabel": "Keep followed calendars auto-matched on future refreshes",
+    "enableSubscriptionsHint": "Turns on smart person-matching for your followed iCal feeds so colours stay applied after sync.",
+    "scanning": "Scanning existing events…",
+    "summary": "{{scanned}} events scanned · {{updated}} to update · {{shared}} shared",
+    "noEvents": "There are no calendar events to scan yet.",
+    "alreadyUpToDate": "Every matching event already has the right people and colours.",
+    "done": "{{updated}} of {{scanned}} events updated.",
+    "applyButton_one": "Update {{count}} event",
+    "applyButton_other": "Update {{count}} events"
   }
 }

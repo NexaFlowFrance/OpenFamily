@@ -21,8 +21,11 @@ import { decryptCredentials } from '../utils/crypto';
 import { IcsEvent, IcsError, parseIcs } from './icsCalendar';
 import {
     PersonMatcher,
+    RetroactiveSmartParsePlan,
+    StoredAppointmentForParse,
     eventDedupSignature,
     mergeMemberIds,
+    planRetroactiveSmartParse,
     resolveAndDeduplicateEvents,
 } from './calendarMatching';
 import { parseStringArray } from './normalize';
@@ -663,4 +666,109 @@ export function startCalendarSubscriptionScheduler(): void {
         void refreshAll();
     }, { timezone: serverTimeZone() });
     logger.info('calendar_subscription.scheduler_started', { everyMinutes: REFRESH_EVERY_MINUTES });
+}
+
+/** Loads all appointments for a family in the shape needed by planRetroactiveSmartParse. */
+export async function loadStoredAppointmentsForParse(
+    userId: string,
+    runner: { query: (sql: string, params?: any[]) => Promise<{ rows: any[] }> } = { query },
+): Promise<StoredAppointmentForParse[]> {
+    const res = await runner.query(
+        `SELECT id, title, description, start_time, end_time, is_all_day,
+                recurrence_frequency, recurrence_interval, recurrence_until,
+                subscription_id, color, family_member_ids,
+                linked_budget_entry_id, linked_recurring_expense_id
+         FROM appointments
+         WHERE user_id = $1
+         ORDER BY created_at ASC, id ASC`,
+        [userId],
+    );
+    return res.rows.map((r: any) => ({
+        id: String(r.id),
+        title: String(r.title ?? ''),
+        description: r.description ?? null,
+        start_time: String(r.start_time ?? ''),
+        end_time: r.end_time ? String(r.end_time) : null,
+        is_all_day: Boolean(r.is_all_day),
+        recurrence_frequency: r.recurrence_frequency ?? 'none',
+        recurrence_interval: r.recurrence_interval ?? 1,
+        recurrence_until: r.recurrence_until ? String(r.recurrence_until) : null,
+        subscription_id: r.subscription_id ? String(r.subscription_id) : null,
+        color: r.color ?? null,
+        family_member_ids: Array.isArray(r.family_member_ids) ? r.family_member_ids.map(String) : [],
+        linked_budget_entry_id: r.linked_budget_entry_id ? String(r.linked_budget_entry_id) : null,
+        linked_recurring_expense_id: r.linked_recurring_expense_id ? String(r.linked_recurring_expense_id) : null,
+    }));
+}
+
+export interface RetroactiveSmartParseResult {
+    scanned: number;
+    updated: number;
+    unchanged: number;
+    duplicatesRemoved: number;
+    matchedEvents: number;
+    sharedEvents: number;
+    unmatchedEvents: number;
+    subscriptionsEnabled: number;
+}
+
+/**
+ * Applies a retroactive smart-parse pass inside the caller's transaction:
+ * deletes redundant duplicate rows, updates matched appointments with their
+ * people & colours, and optionally enables auto-matching on followed calendars.
+ */
+export async function applyRetroactiveSmartParse(
+    client: PoolClient,
+    options: {
+        userId: string;
+        people: PersonMatcher[];
+        deduplicate: boolean;
+        enableSubscriptions: boolean;
+    },
+): Promise<{ plan: RetroactiveSmartParsePlan; result: RetroactiveSmartParseResult }> {
+    const rows = await loadStoredAppointmentsForParse(options.userId, client);
+    const plan = planRetroactiveSmartParse(rows, options.people, { deduplicate: options.deduplicate });
+
+    if (plan.deleteIds.length > 0) {
+        await client.query(
+            'DELETE FROM appointments WHERE user_id = $1 AND id = ANY($2::uuid[])',
+            [options.userId, plan.deleteIds],
+        );
+    }
+
+    for (const change of plan.updates) {
+        await client.query(
+            `UPDATE appointments
+             SET color = $1, family_member_ids = $2::jsonb, updated_at = CURRENT_TIMESTAMP
+             WHERE id = $3 AND user_id = $4`,
+            [change.nextColor, JSON.stringify(change.memberIds), change.id, options.userId],
+        );
+    }
+
+    let subscriptionsEnabled = 0;
+    if (options.enableSubscriptions) {
+        const subRes = await client.query(
+            `UPDATE calendar_subscriptions
+             SET match_members = true, updated_at = now()
+             WHERE user_id = $1 AND match_members = false
+             RETURNING id`,
+            [options.userId],
+        );
+        subscriptionsEnabled = subRes.rowCount ?? 0;
+    }
+
+    const surviving = plan.totalScanned - plan.deleteIds.length;
+    return {
+        plan,
+        result: {
+            scanned: plan.totalScanned,
+            updated: plan.updates.length,
+            unchanged: Math.max(0, surviving - plan.updates.length),
+            duplicatesRemoved: plan.deleteIds.length,
+            matchedEvents: plan.matchedEvents,
+            sharedEvents: plan.sharedEvents,
+            unmatchedEvents: plan.unmatchedEvents,
+            subscriptionsEnabled,
+        },
+    };
 }

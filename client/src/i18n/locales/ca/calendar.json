@@ -206,5 +206,20 @@
     "age_other": "{{count}} anys",
     "notice": "Aquest aniversari ve de la data de naixement indicada a la pàgina Família.",
     "openFamily": "Obre la pàgina Família"
+  },
+  "smartParse": {
+    "button": "Anàlisi intel·ligent",
+    "title": "Analitzar el calendari existent",
+    "description": "Escaneja els esdeveniments actuals per assignar les persones coincidents i aplicar-ne els colors (barra dividida en esdeveniments compartits).",
+    "deduplicateHint": "Fusiona els duplicats existents que tenen el mateix títol i horari.",
+    "enableSubscriptionsLabel": "Mantenir l’assignació automàtica als calendaris seguits",
+    "enableSubscriptionsHint": "Activa la detecció de persones als canals iCal seguits perquè els colors es mantinguin després de cada actualització.",
+    "scanning": "Escanejant esdeveniments existents…",
+    "summary": "{{scanned}} esdeveniments escanejats · {{updated}} per actualitzar · {{shared}} compartits",
+    "noEvents": "Encara no hi ha esdeveniments al calendari per escanejar.",
+    "alreadyUpToDate": "Tots els esdeveniments coincidents ja tenen les persones i colors correctes.",
+    "done": "{{updated}} de {{scanned}} esdeveniments actualitzats.",
+    "applyButton_one": "Actualitzar {{count}} esdeveniment",
+    "applyButton_other": "Actualitzar {{count}} esdeveniments"
   }
 }

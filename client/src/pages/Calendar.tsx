@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useWebSocketUpdates } from '../hooks/useWebSocketUpdates';
 import { api } from '../lib/api';
 import { apiBase } from '../lib/serverConfig';
-import { Plus, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Edit2, Trash2, MapPin, Clock, CalendarPlus, Copy, Check, RefreshCw, Search, X, Cake } from 'lucide-react';
+import { Plus, ChevronLeft, ChevronRight, Calendar as CalendarIcon, Edit2, Trash2, MapPin, Clock, CalendarPlus, Copy, Check, RefreshCw, Search, X, Cake, Sparkles } from 'lucide-react';
 import { Card, CardContent, Button, Dialog, Input, Textarea, Badge, Select, DatePicker } from '../components/ui';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, isToday, addMonths, subMonths, startOfWeek, endOfWeek, startOfDay, endOfDay } from 'date-fns';
 import { dateLocale, formatTime, orderIsoWeekdays, weekStartsOn, datePattern } from '../i18n/format';
@@ -13,6 +13,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useCategories } from '../hooks/useCategories';
 import ReminderPicker, { reminderMinutesOf } from '../components/app/ReminderPicker';
 import ExternalCalendars from '../components/app/ExternalCalendars';
+import SmartParseDialog from '../components/app/SmartParseDialog';
 import { getEventColors, splitBarBackground, splitDotBackground, splitTintBackground } from '../lib/eventColors';
 
 interface Appointment {
@@ -186,6 +187,7 @@ const Calendar: React.FC = () => {
     const navigate = useNavigate();
 
     const [feedDialogOpen, setFeedDialogOpen] = useState(false);
+    const [smartParseDialogOpen, setSmartParseDialogOpen] = useState(false);
     const [feedToken, setFeedToken] = useState<string | null>(null);
     const [feedCopied, setFeedCopied] = useState(false);
 
@@ -743,6 +745,17 @@ const Calendar: React.FC = () => {
                     <p className="text-muted-foreground text-body">{t('calendar:subtitle')}</p>
                 </div>
                 <div className="flex items-center gap-2">
+                    {canBudgetEdit && (
+                        <Button
+                            variant="secondary"
+                            onClick={() => setSmartParseDialogOpen(true)}
+                            title={t('calendar:smartParse.button')}
+                            aria-label={t('calendar:smartParse.button')}
+                        >
+                            <Sparkles className="w-4 h-4 sm:mr-2" />
+                            <span className="hidden sm:inline">{t('calendar:smartParse.button')}</span>
+                        </Button>
+                    )}
                     <Button
                         variant="secondary"
                         onClick={openFeedDialog}
@@ -1726,6 +1739,10 @@ const Calendar: React.FC = () => {
                         onMembersChanged={() => {
                             void loadFamilyMembers();
                         }}
+                        onOpenSmartParse={() => {
+                            setFeedDialogOpen(false);
+                            setSmartParseDialogOpen(true);
+                        }}
                     />
                     <div className="border-t border-border pt-4">
                         <h3 className="text-body font-semibold text-foreground">{t('calendar:feed.title')}</h3>
@@ -1778,6 +1795,19 @@ const Calendar: React.FC = () => {
                     )}
                 </div>
             </Dialog>
+
+            <SmartParseDialog
+                open={smartParseDialogOpen}
+                onOpenChange={setSmartParseDialogOpen}
+                members={familyMembers}
+                onEventsChanged={() => {
+                    void loadAppointments();
+                    void loadAllAppointments();
+                }}
+                onMembersChanged={() => {
+                    void loadFamilyMembers();
+                }}
+            />
         </div>
     );
 };

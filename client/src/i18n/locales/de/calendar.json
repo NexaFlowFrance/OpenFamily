@@ -206,5 +206,20 @@
     "age_other": "{{count}} Jahre alt",
     "notice": "Dieser Geburtstag stammt aus dem Geburtsdatum auf der Seite Familie.",
     "openFamily": "Seite Familie öffnen"
+  },
+  "smartParse": {
+    "button": "Smart-Analyse",
+    "title": "Bestehenden Kalender analysieren",
+    "description": "Durchsucht deine aktuellen Termine, ordnet passende Personen zu und übernimmt ihre Farben (geteilte Leiste bei gemeinsamen Terminen).",
+    "deduplicateHint": "Führt vorhandene Duplikate mit gleichem Titel und gleicher Zeit zusammen.",
+    "enableSubscriptionsLabel": "Automatische Zuordnung für abonnierte Kalender aktivieren",
+    "enableSubscriptionsHint": "Aktiviert die Personenerkennung für abonnierte iCal-Feeds, damit die Farben nach jeder Aktualisierung erhalten bleiben.",
+    "scanning": "Vorhandene Termine werden durchsucht…",
+    "summary": "{{scanned}} Termine geprüft · {{updated}} zu aktualisieren · {{shared}} gemeinsam",
+    "noEvents": "Es sind noch keine Kalendereinträge zum Prüfen vorhanden.",
+    "alreadyUpToDate": "Alle passenden Termine haben bereits die richtigen Personen und Farben.",
+    "done": "{{updated}} von {{scanned}} Terminen aktualisiert.",
+    "applyButton_one": "{{count}} Termin aktualisieren",
+    "applyButton_other": "{{count}} Termine aktualisieren"
   }
 }

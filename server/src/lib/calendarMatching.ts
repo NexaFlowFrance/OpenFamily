@@ -404,3 +404,182 @@ export function buildImportPreview(
         sampleEvents,
     };
 }
+
+export interface StoredAppointmentForParse {
+    id: string;
+    title: string;
+    description: string | null;
+    start_time: string;
+    end_time: string | null;
+    is_all_day: boolean;
+    recurrence_frequency: string | null;
+    recurrence_interval: number | null;
+    recurrence_until: string | null;
+    subscription_id: string | null;
+    color: string | null;
+    family_member_ids: string[];
+    linked_budget_entry_id: string | null;
+    linked_recurring_expense_id: string | null;
+}
+
+export interface SmartParsePlannedUpdate {
+    id: string;
+    title: string;
+    start: string;
+    previousColor: string;
+    nextColor: string;
+    memberIds: string[];
+    isShared: boolean;
+}
+
+export interface RetroactiveSmartParsePlan {
+    totalScanned: number;
+    updates: SmartParsePlannedUpdate[];
+    deleteIds: string[];
+    matchedEvents: number;
+    sharedEvents: number;
+    unmatchedEvents: number;
+    byMember: PreviewMemberSummary[];
+    sampleChanges: SmartParsePlannedUpdate[];
+}
+
+const sameIds = (a: string[], b: string[]) =>
+    a.length === b.length && a.every((v, i) => v === b[i]);
+
+const isBudgetLinked = (row: StoredAppointmentForParse) =>
+    Boolean(row.linked_budget_entry_id || row.linked_recurring_expense_id);
+
+/**
+ * Plans a retroactive smart-parse pass across existing calendar appointments:
+ * matches each event against the configured people/aliases, aligns each
+ * matched (or already assigned) event's colour with its person(s), and
+ * optionally identifies redundant duplicate rows to merge and remove.
+ */
+export function planRetroactiveSmartParse(
+    rows: StoredAppointmentForParse[],
+    people: PersonMatcher[],
+    options: { deduplicate: boolean },
+): RetroactiveSmartParsePlan {
+    const compiled = compilePersonMatchers(people);
+    const colorById = new Map(people.map((p) => [p.id, p.color.toUpperCase()]));
+    const countByMember = new Map<string, number>();
+    for (const p of people) countByMember.set(p.id, 0);
+
+    const groups = new Map<string, StoredAppointmentForParse[]>();
+    if (options.deduplicate) {
+        for (const row of rows) {
+            const sig = eventDedupSignature({
+                title: row.title,
+                start: row.start_time,
+                end: row.end_time,
+                allDay: Boolean(row.is_all_day),
+                recurrenceFrequency: row.recurrence_frequency,
+                recurrenceInterval: row.recurrence_interval,
+                recurrenceUntil: row.recurrence_until,
+            });
+            const list = groups.get(sig) ?? [];
+            list.push(row);
+            groups.set(sig, list);
+        }
+    } else {
+        for (const row of rows) {
+            groups.set(row.id, [row]);
+        }
+    }
+
+    const updates: SmartParsePlannedUpdate[] = [];
+    const deleteIds: string[] = [];
+    let matchedEvents = 0;
+    let sharedEvents = 0;
+    let unmatchedEvents = 0;
+
+    for (const group of groups.values()) {
+        // Pick the best row to keep when collapsing duplicates: budget-linked
+        // first, then a followed calendar event, otherwise the earliest row.
+        const survivor = group.find(isBudgetLinked)
+            ?? group.find((r) => r.subscription_id !== null)
+            ?? group[0];
+
+        let extraMergedMembers: string[] = [];
+        for (const extra of group) {
+            if (extra.id === survivor.id) continue;
+            const deletable = !isBudgetLinked(extra)
+                && (extra.subscription_id === null || extra.subscription_id === survivor.subscription_id);
+            if (deletable) {
+                deleteIds.push(extra.id);
+                extraMergedMembers = mergeMemberIds(extraMergedMembers, extra.family_member_ids);
+            }
+        }
+
+        // Process the survivor (and any non-deletable siblings if two different
+        // active subscriptions both had an event with the same signature).
+        const survivingRows = group.filter((r) => !deleteIds.includes(r.id));
+        for (const row of survivingRows) {
+            const matched = matchPeopleInEvent(
+                { title: row.title, description: row.description },
+                compiled,
+            );
+            let nextMemberIds: string[];
+            if (matched.length > 0) {
+                nextMemberIds = matched;
+            } else if (row.id === survivor.id && extraMergedMembers.length > 0) {
+                nextMemberIds = mergeMemberIds(row.family_member_ids, extraMergedMembers);
+            } else {
+                nextMemberIds = [...row.family_member_ids];
+            }
+
+            const prevColor = (row.color || '#DC4A60').toUpperCase();
+            let nextColor = prevColor;
+            if (nextMemberIds.length > 0) {
+                const firstColor = colorById.get(nextMemberIds[0]);
+                if (firstColor) nextColor = firstColor;
+            }
+
+            if (nextMemberIds.length > 0) {
+                matchedEvents++;
+                if (nextMemberIds.length >= 2) sharedEvents++;
+                for (const id of nextMemberIds) {
+                    if (countByMember.has(id)) {
+                        countByMember.set(id, (countByMember.get(id) ?? 0) + 1);
+                    }
+                }
+            } else {
+                unmatchedEvents++;
+            }
+
+            if (nextColor !== prevColor || !sameIds(row.family_member_ids, nextMemberIds)) {
+                updates.push({
+                    id: row.id,
+                    title: row.title,
+                    start: row.start_time,
+                    previousColor: prevColor,
+                    nextColor,
+                    memberIds: nextMemberIds,
+                    isShared: nextMemberIds.length >= 2,
+                });
+            }
+        }
+    }
+
+    const sharedSamples = updates.filter((u) => u.isShared).slice(0, 12);
+    const soloSamples = updates.filter((u) => !u.isShared).slice(0, 15);
+    const sampleChanges = [...sharedSamples, ...soloSamples]
+        .slice(0, 25)
+        .sort((a, b) => a.start.localeCompare(b.start));
+
+    return {
+        totalScanned: rows.length,
+        updates,
+        deleteIds,
+        matchedEvents,
+        sharedEvents,
+        unmatchedEvents,
+        byMember: people.map((p) => ({
+            memberId: p.id,
+            name: p.name,
+            color: p.color,
+            count: countByMember.get(p.id) ?? 0,
+        })),
+        sampleChanges,
+    };
+}

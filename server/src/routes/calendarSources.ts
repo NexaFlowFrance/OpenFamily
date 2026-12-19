@@ -9,9 +9,11 @@ import {
     CalendarSourceError,
     MAX_ICS_BYTES,
     MAX_SUBSCRIPTIONS,
+    applyRetroactiveSmartParse,
     fetchIcs,
     loadExistingSignatures,
     loadFamilyMatchers,
+    loadStoredAppointmentsForParse,
     normalizeCalendarUrl,
     parseForStorage,
     storeEvents,
@@ -21,6 +23,7 @@ import {
     buildImportPreview,
     compilePersonMatchers,
     matchPeopleInEvent,
+    planRetroactiveSmartParse,
 } from '../lib/calendarMatching';
 
 const router = Router();
@@ -340,6 +343,74 @@ router.delete('/subscriptions/:id', authMiddleware, requireParent, async (req: A
         res.json({ success: true });
     } catch (error) {
         return sourceErrorResponse(res, error, 'calendar_subscriptions.delete_failed');
+    }
+});
+
+// ─── retroactive smart parse of existing calendar events ────────────────────
+const resolveIncludedPeople = async (rawInclude: unknown, userId: string) => {
+    if (rawInclude === undefined) return loadFamilyMatchers(userId);
+    const ids = await familyMemberIds(rawInclude, userId);
+    if (ids.length === 0) return [];
+    return loadFamilyMatchers(userId, ids);
+};
+
+router.post('/smart-parse/preview', authMiddleware, requireParent, async (req: AuthRequest, res) => {
+    try {
+        const deduplicate = parseBool(req.body?.deduplicate, true);
+        const people = await resolveIncludedPeople(req.body?.include_member_ids, req.userId!);
+        const rows = await loadStoredAppointmentsForParse(req.userId!);
+        const plan = planRetroactiveSmartParse(rows, people, { deduplicate });
+        const subsRes = await query(
+            'SELECT COUNT(*)::int AS n FROM calendar_subscriptions WHERE user_id = $1 AND match_members = false',
+            [req.userId],
+        );
+        res.json({
+            success: true,
+            data: {
+                totalScanned: plan.totalScanned,
+                wouldUpdate: plan.updates.length,
+                duplicatesToRemove: plan.deleteIds.length,
+                matchedEvents: plan.matchedEvents,
+                sharedEvents: plan.sharedEvents,
+                unmatchedEvents: plan.unmatchedEvents,
+                unmatchedSubscriptions: Number(subsRes.rows[0]?.n ?? 0),
+                byMember: plan.byMember,
+                sampleChanges: plan.sampleChanges,
+            },
+        });
+    } catch (error) {
+        return sourceErrorResponse(res, error, 'calendar_smart_parse.preview_failed');
+    }
+});
+
+router.post('/smart-parse', authMiddleware, requireParent, async (req: AuthRequest, res) => {
+    try {
+        const deduplicate = parseBool(req.body?.deduplicate, true);
+        const enableSubscriptions = parseBool(req.body?.enable_subscriptions, false);
+        const people = await resolveIncludedPeople(req.body?.include_member_ids, req.userId!);
+
+        const client = await getClient();
+        try {
+            await client.query('BEGIN');
+            const { result } = await applyRetroactiveSmartParse(client, {
+                userId: req.userId!,
+                people,
+                deduplicate,
+                enableSubscriptions,
+            });
+            await client.query('COMMIT');
+            if (result.updated > 0 || result.duplicatesRemoved > 0) {
+                broadcast(req.userId!, { type: 'update', entity: 'appointments', action: 'updated' });
+            }
+            res.json({ success: true, data: result });
+        } catch (error) {
+            await client.query('ROLLBACK').catch(() => undefined);
+            throw error;
+        } finally {
+            client.release();
+        }
+    } catch (error) {
+        return sourceErrorResponse(res, error, 'calendar_smart_parse.apply_failed');
     }
 });
 

@@ -206,5 +206,20 @@
     "age_other": "{{count}} años",
     "notice": "Este cumpleaños viene de la fecha de nacimiento indicada en la página Familia.",
     "openFamily": "Abrir la página Familia"
+  },
+  "smartParse": {
+    "button": "Análisis inteligente",
+    "title": "Analizar calendario existente",
+    "description": "Escanea tus eventos actuales para asignar a las personas coincidentes y aplicar el color de cada una (barra dividida en eventos compartidos).",
+    "deduplicateHint": "Fusiona los duplicados existentes con el mismo título y horario.",
+    "enableSubscriptionsLabel": "Mantener coincidencia automática en calendarios seguidos",
+    "enableSubscriptionsHint": "Activa la detección automática en tus calendarios iCal seguidos para conservar los colores tras cada actualización.",
+    "scanning": "Escaneando eventos existentes…",
+    "summary": "{{scanned}} eventos analizados · {{updated}} por actualizar · {{shared}} compartidos",
+    "noEvents": "Todavía no hay eventos en el calendario para analizar.",
+    "alreadyUpToDate": "Todos los eventos coincidentes ya tienen las personas y colores correctos.",
+    "done": "{{updated}} de {{scanned}} eventos actualizados.",
+    "applyButton_one": "Actualizar {{count}} evento",
+    "applyButton_other": "Actualizar {{count}} eventos"
   }
 }

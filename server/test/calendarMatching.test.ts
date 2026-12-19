@@ -6,6 +6,7 @@ import {
     compilePersonMatchers,
     eventDedupSignature,
     matchPeopleInEvent,
+    planRetroactiveSmartParse,
     resolveAndDeduplicateEvents,
 } from '../src/lib/calendarMatching';
 
@@ -373,5 +374,154 @@ describe('smart iCal person matching & deduplication', () => {
         const chad = rows.find((r) => r.title === 'Chad Work');
         expect(chad.family_member_ids).toEqual(['chad']);
         expect(chad.color).toBe('#2563EB');
+    });
+
+    it('retroactively smart-parses existing calendar entries, assigns per-person colours, and removes duplicates', async () => {
+        const { applyRetroactiveSmartParse } = await import('../src/lib/calendarSources');
+
+        const existingRows = [
+            {
+                id: 'apt-1',
+                title: 'Allen Dr. Appointment',
+                description: null,
+                start_time: '2026-07-10T14:00:00',
+                end_time: '2026-07-10T15:00:00',
+                is_all_day: false,
+                recurrence_frequency: 'none',
+                recurrence_interval: 1,
+                recurrence_until: null,
+                subscription_id: null,
+                color: '#3B82F6',
+                family_member_ids: [],
+                linked_budget_entry_id: null,
+                linked_recurring_expense_id: null,
+            },
+            {
+                id: 'apt-2',
+                title: 'We the Kings Concert - Rachel and Kayleigh',
+                description: null,
+                start_time: '2026-07-12T19:00:00',
+                end_time: '2026-07-12T22:00:00',
+                is_all_day: false,
+                recurrence_frequency: 'none',
+                recurrence_interval: 1,
+                recurrence_until: null,
+                subscription_id: null,
+                color: '#3B82F6',
+                family_member_ids: [],
+                linked_budget_entry_id: null,
+                linked_recurring_expense_id: null,
+            },
+            // Duplicate of apt-2 that should be removed during retroactive parse
+            {
+                id: 'apt-2-dup',
+                title: 'We the Kings Concert - Rachel and Kayleigh',
+                description: null,
+                start_time: '2026-07-12T19:00:00',
+                end_time: '2026-07-12T22:00:00',
+                is_all_day: false,
+                recurrence_frequency: 'none',
+                recurrence_interval: 1,
+                recurrence_until: null,
+                subscription_id: null,
+                color: '#3B82F6',
+                family_member_ids: [],
+                linked_budget_entry_id: null,
+                linked_recurring_expense_id: null,
+            },
+            // Already assigned manually to Chad, but still has default coral colour -> syncs to Chad's blue
+            {
+                id: 'apt-3',
+                title: 'Dentist Visit',
+                description: null,
+                start_time: '2026-07-15T10:00:00',
+                end_time: '2026-07-15T11:00:00',
+                is_all_day: false,
+                recurrence_frequency: 'none',
+                recurrence_interval: 1,
+                recurrence_until: null,
+                subscription_id: null,
+                color: '#DC4A60',
+                family_member_ids: ['chad'],
+                linked_budget_entry_id: null,
+                linked_recurring_expense_id: null,
+            },
+            // Unmatched & unassigned -> left untouched
+            {
+                id: 'apt-4',
+                title: 'Family Movie Night',
+                description: null,
+                start_time: '2026-07-18T20:00:00',
+                end_time: '2026-07-18T22:00:00',
+                is_all_day: false,
+                recurrence_frequency: 'none',
+                recurrence_interval: 1,
+                recurrence_until: null,
+                subscription_id: null,
+                color: '#F97316',
+                family_member_ids: [],
+                linked_budget_entry_id: null,
+                linked_recurring_expense_id: null,
+            },
+        ];
+
+        const plan = planRetroactiveSmartParse(existingRows, MERKLE_FAMILY, { deduplicate: true });
+        expect(plan.totalScanned).toBe(5);
+        expect(plan.deleteIds).toEqual(['apt-2-dup']);
+        expect(plan.updates).toHaveLength(3);
+        expect(plan.sharedEvents).toBe(1);
+        expect(plan.unmatchedEvents).toBe(1);
+
+        // Verify transactional execution against a fake PoolClient
+        const rows = existingRows.map((r) => ({ ...r, family_member_ids: [...r.family_member_ids] }));
+        let subsEnabled = 0;
+        const fakeClient: any = {
+            query: async (sql: string, params: any[] = []) => {
+                const normalized = sql.replace(/\s+/g, ' ').trim();
+                if (normalized.startsWith('SELECT id, title, description')) {
+                    return { rows: rows.map((r) => ({ ...r })) };
+                }
+                if (normalized.startsWith('DELETE FROM appointments WHERE user_id = $1 AND id = ANY($2::uuid[])')) {
+                    const toDelete = new Set<string>(params[1]);
+                    for (let i = rows.length - 1; i >= 0; i--) {
+                        if (toDelete.has(rows[i].id)) rows.splice(i, 1);
+                    }
+                    return { rowCount: toDelete.size, rows: [] };
+                }
+                if (normalized.startsWith('UPDATE appointments SET color = $1, family_member_ids = $2::jsonb')) {
+                    const row = rows.find((r) => r.id === params[2]);
+                    if (row) {
+                        row.color = params[0];
+                        row.family_member_ids = JSON.parse(params[1]);
+                    }
+                    return { rowCount: row ? 1 : 0, rows: [] };
+                }
+                if (normalized.startsWith('UPDATE calendar_subscriptions SET match_members = true')) {
+                    subsEnabled = 1;
+                    return { rowCount: 1, rows: [{ id: 'sub-1' }] };
+                }
+                throw new Error(`Unexpected SQL in retroactive test: ${normalized}`);
+            },
+        };
+
+        const { result } = await applyRetroactiveSmartParse(fakeClient, {
+            userId: 'user-1',
+            people: MERKLE_FAMILY,
+            deduplicate: true,
+            enableSubscriptions: true,
+        });
+
+        expect(result.scanned).toBe(5);
+        expect(result.updated).toBe(3);
+        expect(result.unchanged).toBe(1);
+        expect(result.duplicatesRemoved).toBe(1);
+        expect(result.subscriptionsEnabled).toBe(1);
+        expect(subsEnabled).toBe(1);
+        expect(rows).toHaveLength(4);
+
+        expect(rows.find((r) => r.id === 'apt-1')).toMatchObject({ color: '#16A34A', family_member_ids: ['allen'] });
+        expect(rows.find((r) => r.id === 'apt-2')).toMatchObject({ color: '#DC2626', family_member_ids: ['rachel', 'kayleigh'] });
+        expect(rows.find((r) => r.id === 'apt-3')).toMatchObject({ color: '#2563EB', family_member_ids: ['chad'] });
+        expect(rows.find((r) => r.id === 'apt-4')).toMatchObject({ color: '#F97316', family_member_ids: [] });
     });
 });

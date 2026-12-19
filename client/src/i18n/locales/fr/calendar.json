@@ -165,6 +165,40 @@
       "TOO_MANY": "Vous suivez déjà 10 agendas, le maximum.",
       "DEMO_UNAVAILABLE": "Non disponible dans la démo.",
       "generic": "Une erreur est survenue. Réessayez."
+    },
+    "smartBadge": "Par personne",
+    "matchMembersLabel": "Associer les personnes et couleurs automatiquement",
+    "matchMembersHint": "Lit les titres et détails pour attribuer les membres correspondants, appliquer leurs couleurs et diviser la barre des événements partagés. Les doublons sont fusionnés.",
+    "fallbackColorLabel": "Couleur des événements non associés",
+    "fallbackMembersLabel": "Membres par défaut si personne ne correspond",
+    "importDuplicatesRemoved_one": "{{count}} doublon supprimé.",
+    "importDuplicatesRemoved_other": "{{count}} doublons supprimés.",
+    "importWizard": {
+      "analyzing": "Lecture des événements du calendrier…",
+      "summaryLine": "{{total}} événements · {{shared}} partagés · {{unmatched}} sans personne",
+      "modeSmartTitle": "Import intelligent par personne",
+      "modeSmartDesc": "Détecte les personnes, applique leurs couleurs et divise les barres partagées.",
+      "modeStraightTitle": "Import direct",
+      "modeStraightDesc": "Importer tous les événements dans une seule couleur.",
+      "peopleTitle": "Personnes et couleurs",
+      "addPerson": "Ajouter une personne",
+      "personNameLabel": "Nom",
+      "personNamePlaceholder": "ex. Allen",
+      "aliasesLabel": "Surnoms / mots-clés (optionnel, séparés par des virgules)",
+      "aliasesPlaceholder": "ex. Al, Papa",
+      "aliasesShort": "Surnoms",
+      "editAliases": "Modifier les surnoms / mots-clés",
+      "changeColor": "Changer la couleur",
+      "noPeopleHint": "Ajoutez des personnes ci-dessus pour associer et colorer leurs événements automatiquement.",
+      "deduplicateLabel": "Supprimer les doublons",
+      "deduplicateHint": "Fusionne les événements ayant le même titre et horaire dans ce fichier et votre calendrier.",
+      "duplicatesFound_one": "{{count}} doublon",
+      "duplicatesFound_other": "{{count}} doublons",
+      "previewTitle": "Aperçu",
+      "unmatchedTag": "Non associé",
+      "duplicateTag": "Doublon",
+      "confirmButton_one": "Importer {{count}} événement",
+      "confirmButton_other": "Importer {{count}} événements"
     }
   },
   "birthday": {
@@ -172,5 +206,20 @@
     "age_other": "{{count}} ans",
     "notice": "Cet anniversaire vient de la date de naissance indiquée sur la page Famille.",
     "openFamily": "Ouvrir la page Famille"
+  },
+  "smartParse": {
+    "button": "Analyse intelligente",
+    "title": "Analyser le calendrier existant",
+    "description": "Parcourt vos événements actuels pour associer les personnes correspondantes et appliquer leurs couleurs (barre divisée pour les événements partagés).",
+    "deduplicateHint": "Fusionne les doublons existants ayant le même titre et le même horaire.",
+    "enableSubscriptionsLabel": "Maintenir l’association automatique sur les calendriers suivis",
+    "enableSubscriptionsHint": "Active la détection des personnes sur vos flux iCal suivis pour conserver les couleurs après chaque actualisation.",
+    "scanning": "Analyse des événements existants…",
+    "summary": "{{scanned}} événements analysés · {{updated}} à mettre à jour · {{shared}} partagés",
+    "noEvents": "Aucun événement à analyser pour le moment.",
+    "alreadyUpToDate": "Tous les événements correspondants ont déjà les bonnes personnes et couleurs.",
+    "done": "{{updated}} événements sur {{scanned}} mis à jour.",
+    "applyButton_one": "Mettre à jour {{count}} événement",
+    "applyButton_other": "Mettre à jour {{count}} événements"
   }
 }

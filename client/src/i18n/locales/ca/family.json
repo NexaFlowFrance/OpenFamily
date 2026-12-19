@@ -105,7 +105,9 @@
     "contactPhone": "Telèfon del contacte",
     "contactPhonePlaceholder": "p. ex., +34 600 123 456",
     "notes": "Notes (opcional)",
-    "notesPlaceholder": "Més notes…"
+    "notesPlaceholder": "Més notes…",
+    "matchAliases": "Sobrenoms / paraules clau del calendari (opcional, separats per comes)",
+    "matchAliasesPlaceholder": "p. ex. Al, Papa"
   },
   "confirm": {
     "kick": "Vols expulsar aquest compte de la família?",

@@ -33,6 +33,8 @@ export interface IcsEvent {
     allDay: boolean;
     recurrence: { frequency: Frequency; interval: number; until: string | null } | null;
     exceptions: IcsException[];
+    attendees?: string[];
+    categories?: string[];
 }
 
 export interface IcsParseOptions {
@@ -318,11 +320,38 @@ export function parseIcs(input: string, options: IcsParseOptions): IcsParseResul
         }
     }
 
-    const describe = (comp: ICAL.Component) => ({
-        title: text(comp, 'summary', 255) ?? options.untitled,
-        description: text(comp, 'description', 10000),
-        location: text(comp, 'location', 1000),
-    });
+    const attendeesOf = (comp: ICAL.Component): string[] | undefined => {
+        const names: string[] = [];
+        for (const prop of comp.getAllProperties('attendee')) {
+            const cn = prop.getParameter('cn');
+            const label = typeof cn === 'string' ? cn.trim() : '';
+            if (label) names.push(label.slice(0, 120));
+        }
+        return names.length > 0 ? names : undefined;
+    };
+
+    const categoriesOf = (comp: ICAL.Component): string[] | undefined => {
+        const cats: string[] = [];
+        for (const prop of comp.getAllProperties('categories')) {
+            for (const raw of prop.getValues()) {
+                const value = String(raw ?? '').trim();
+                if (value) cats.push(value.slice(0, 120));
+            }
+        }
+        return cats.length > 0 ? cats : undefined;
+    };
+
+    const describe = (comp: ICAL.Component) => {
+        const attendees = attendeesOf(comp);
+        const categories = categoriesOf(comp);
+        return {
+            title: text(comp, 'summary', 255) ?? options.untitled,
+            description: text(comp, 'description', 10000),
+            location: text(comp, 'location', 1000),
+            ...(attendees ? { attendees } : {}),
+            ...(categories ? { categories } : {}),
+        };
+    };
 
     const endsBeforeWindow = (span: Span) =>
         windowStartNaive !== null && (span.end ?? span.start) < windowStartNaive;

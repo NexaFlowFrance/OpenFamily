@@ -165,6 +165,40 @@
       "TOO_MANY": "Ya sigues 10 calendarios, el máximo.",
       "DEMO_UNAVAILABLE": "No disponible en la demo.",
       "generic": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "smartBadge": "Por persona",
+    "matchMembersLabel": "Asignar personas y colores automáticamente",
+    "matchMembersHint": "Lee títulos y detalles para asignar a cada miembro, usar su color y dividir la barra en eventos compartidos. Los duplicados se fusionan.",
+    "fallbackColorLabel": "Color para eventos sin coincidencia",
+    "fallbackMembersLabel": "Miembros por defecto si nadie coincide",
+    "importDuplicatesRemoved_one": "{{count}} duplicado eliminado.",
+    "importDuplicatesRemoved_other": "{{count}} duplicados eliminados.",
+    "importWizard": {
+      "analyzing": "Leyendo eventos del calendario…",
+      "summaryLine": "{{total}} eventos · {{shared}} compartidos · {{unmatched}} sin asignar",
+      "modeSmartTitle": "Importación inteligente por persona",
+      "modeSmartDesc": "Detecta personas, aplica sus colores y divide barras en eventos compartidos.",
+      "modeStraightTitle": "Importación directa",
+      "modeStraightDesc": "Importar todos los eventos en un solo color.",
+      "peopleTitle": "Personas y colores",
+      "addPerson": "Añadir persona",
+      "personNameLabel": "Nombre",
+      "personNamePlaceholder": "ej. Allen",
+      "aliasesLabel": "Apodos / palabras clave (opcional, separados por comas)",
+      "aliasesPlaceholder": "ej. Al, Papá",
+      "aliasesShort": "Apodos",
+      "editAliases": "Editar apodos / palabras clave",
+      "changeColor": "Cambiar color",
+      "noPeopleHint": "Añade personas arriba para asociar y colorear sus eventos automáticamente.",
+      "deduplicateLabel": "Eliminar entradas duplicadas",
+      "deduplicateHint": "Fusiona eventos con el mismo título y horario en este archivo y tu calendario.",
+      "duplicatesFound_one": "{{count}} duplicado",
+      "duplicatesFound_other": "{{count}} duplicados",
+      "previewTitle": "Vista previa",
+      "unmatchedTag": "Sin asignar",
+      "duplicateTag": "Duplicado",
+      "confirmButton_one": "Importar {{count}} evento",
+      "confirmButton_other": "Importar {{count}} eventos"
     }
   },
   "birthday": {
@@ -172,5 +206,20 @@
     "age_other": "{{count}} años",
     "notice": "Este cumpleaños viene de la fecha de nacimiento indicada en la página Familia.",
     "openFamily": "Abrir la página Familia"
+  },
+  "smartParse": {
+    "button": "Análisis inteligente",
+    "title": "Analizar calendario existente",
+    "description": "Escanea tus eventos actuales para asignar a las personas coincidentes y aplicar el color de cada una (barra dividida en eventos compartidos).",
+    "deduplicateHint": "Fusiona los duplicados existentes con el mismo título y horario.",
+    "enableSubscriptionsLabel": "Mantener coincidencia automática en calendarios seguidos",
+    "enableSubscriptionsHint": "Activa la detección automática en tus calendarios iCal seguidos para conservar los colores tras cada actualización.",
+    "scanning": "Escaneando eventos existentes…",
+    "summary": "{{scanned}} eventos analizados · {{updated}} por actualizar · {{shared}} compartidos",
+    "noEvents": "Todavía no hay eventos en el calendario para analizar.",
+    "alreadyUpToDate": "Todos los eventos coincidentes ya tienen las personas y colores correctos.",
+    "done": "{{updated}} de {{scanned}} eventos actualizados.",
+    "applyButton_one": "Actualizar {{count}} evento",
+    "applyButton_other": "Actualizar {{count}} eventos"
   }
 }

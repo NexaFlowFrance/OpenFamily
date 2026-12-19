@@ -105,7 +105,9 @@
     "contactPhone": "Telefone do contato",
     "contactPhonePlaceholder": "ex: (11) 99999-9999",
     "notes": "Observações (opcional)",
-    "notesPlaceholder": "Observações adicionais…"
+    "notesPlaceholder": "Observações adicionais…",
+    "matchAliases": "Apelidos / palavras-chave do calendário (opcional, separados por vírgula)",
+    "matchAliasesPlaceholder": "ex. Al, Pai"
   },
   "confirm": {
     "kick": "Remover esta conta da família?",

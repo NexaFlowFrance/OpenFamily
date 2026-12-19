@@ -105,7 +105,9 @@
     "contactPhone": "联系电话",
     "contactPhonePlaceholder": "例如：+86 138 0000 0000",
     "notes": "备注（可选）",
-    "notesPlaceholder": "更多备注……"
+    "notesPlaceholder": "更多备注……",
+    "matchAliases": "日历匹配昵称 / 关键词（可选，逗号分隔）",
+    "matchAliasesPlaceholder": "例如：Al, 爸爸"
   },
   "confirm": {
     "kick": "将此账号移出家庭？",

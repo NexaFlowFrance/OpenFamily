@@ -165,6 +165,40 @@
       "TOO_MANY": "Du folgst bereits 10 Kalendern, dem Maximum.",
       "DEMO_UNAVAILABLE": "In der Demo nicht verfügbar.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    },
+    "smartBadge": "Nach Person",
+    "matchMembersLabel": "Personen und Farben automatisch zuordnen",
+    "matchMembersHint": "Liest Titel und Details, ordnet passende Familienmitglieder mit ihrer Farbe zu und teilt die Leiste bei gemeinsamen Terminen. Duplikate werden zusammengeführt.",
+    "fallbackColorLabel": "Farbe für nicht zugeordnete Termine",
+    "fallbackMembersLabel": "Standardpersonen ohne Treffer",
+    "importDuplicatesRemoved_one": "{{count}} Duplikat entfernt.",
+    "importDuplicatesRemoved_other": "{{count}} Duplikate entfernt.",
+    "importWizard": {
+      "analyzing": "Kalendertermine werden gelesen…",
+      "summaryLine": "{{total}} Termine · {{shared}} gemeinsam · {{unmatched}} ohne Zuordnung",
+      "modeSmartTitle": "Intelligenter Import nach Personen",
+      "modeSmartDesc": "Erkennt Personen, färbt Termine ein und teilt Balken bei gemeinsamen Terminen.",
+      "modeStraightTitle": "Direkter Import",
+      "modeStraightDesc": "Alle Termine in einer Farbe ohne Personenzuordnung importieren.",
+      "peopleTitle": "Personen & Farben",
+      "addPerson": "Person hinzufügen",
+      "personNameLabel": "Name",
+      "personNamePlaceholder": "z. B. Allen",
+      "aliasesLabel": "Spitznamen / Schlüsselwörter (optional, kommagetrennt)",
+      "aliasesPlaceholder": "z. B. Al, Papa",
+      "aliasesShort": "Aliase",
+      "editAliases": "Spitznamen / Schlüsselwörter bearbeiten",
+      "changeColor": "Farbe ändern",
+      "noPeopleHint": "Füge oben Personen hinzu, damit ihre Termine automatisch erkannt und eingefärbt werden.",
+      "deduplicateLabel": "Duplikate entfernen",
+      "deduplicateHint": "Führt Termine mit gleichem Titel und gleicher Zeit in Datei und Kalender zusammen.",
+      "duplicatesFound_one": "{{count}} Duplikat",
+      "duplicatesFound_other": "{{count}} Duplikate",
+      "previewTitle": "Vorschau",
+      "unmatchedTag": "Ohne Zuordnung",
+      "duplicateTag": "Duplikat",
+      "confirmButton_one": "{{count}} Termin importieren",
+      "confirmButton_other": "{{count}} Termine importieren"
     }
   },
   "birthday": {
@@ -172,5 +206,20 @@
     "age_other": "{{count}} Jahre alt",
     "notice": "Dieser Geburtstag stammt aus dem Geburtsdatum auf der Seite Familie.",
     "openFamily": "Seite Familie öffnen"
+  },
+  "smartParse": {
+    "button": "Smart-Analyse",
+    "title": "Bestehenden Kalender analysieren",
+    "description": "Durchsucht deine aktuellen Termine, ordnet passende Personen zu und übernimmt ihre Farben (geteilte Leiste bei gemeinsamen Terminen).",
+    "deduplicateHint": "Führt vorhandene Duplikate mit gleichem Titel und gleicher Zeit zusammen.",
+    "enableSubscriptionsLabel": "Automatische Zuordnung für abonnierte Kalender aktivieren",
+    "enableSubscriptionsHint": "Aktiviert die Personenerkennung für abonnierte iCal-Feeds, damit die Farben nach jeder Aktualisierung erhalten bleiben.",
+    "scanning": "Vorhandene Termine werden durchsucht…",
+    "summary": "{{scanned}} Termine geprüft · {{updated}} zu aktualisieren · {{shared}} gemeinsam",
+    "noEvents": "Es sind noch keine Kalendereinträge zum Prüfen vorhanden.",
+    "alreadyUpToDate": "Alle passenden Termine haben bereits die richtigen Personen und Farben.",
+    "done": "{{updated}} von {{scanned}} Terminen aktualisiert.",
+    "applyButton_one": "{{count}} Termin aktualisieren",
+    "applyButton_other": "{{count}} Termine aktualisieren"
   }
 }

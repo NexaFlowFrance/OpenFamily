@@ -1,0 +1,66 @@
+{
+  "appName": "OpenFamily",
+  "demo": {
+    "notice": "Modalità demo: le modifiche non vengono salvate e si azzerano quando ricarichi la pagina.",
+    "reset": "Azzera",
+    "star": "Metti una stella su GitHub"
+  },
+  "language": {
+    "syncError": "Impossibile salvare la lingua scelta.",
+    "currencySyncError": "Impossibile aggiornare la valuta predefinita."
+  },
+  "actions": {
+    "add": "Aggiungi",
+    "edit": "Modifica",
+    "delete": "Elimina",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "saveChanges": "Salva le modifiche",
+    "close": "Chiudi",
+    "confirm": "Conferma",
+    "create": "Crea",
+    "update": "Aggiorna",
+    "search": "Cerca",
+    "filter": "Filtra",
+    "back": "Indietro",
+    "today": "Oggi",
+    "retry": "Riprova",
+    "apply": "Applica",
+    "reset": "Reimposta",
+    "export": "Esporta",
+    "import": "Importa",
+    "clear": "Cancella",
+    "send": "Invia",
+    "loadMore": "Carica altro"
+  },
+  "states": {
+    "loading": "Caricamento…",
+    "saving": "Salvataggio…",
+    "empty": "Ancora niente qui",
+    "error": "Si è verificato un errore"
+  },
+  "labels": {
+    "name": "Nome",
+    "fullName": "Nome e cognome",
+    "description": "Descrizione",
+    "date": "Data",
+    "time": "Ora",
+    "startTime": "Ora di inizio",
+    "endTime": "Ora di fine",
+    "location": "Luogo",
+    "notes": "Note",
+    "category": "Categoria",
+    "quantity": "Quantità",
+    "price": "Prezzo",
+    "amount": "Importo",
+    "email": "Email",
+    "password": "Password",
+    "optional": "facoltativo",
+    "all": "Tutti",
+    "none": "Nessuno"
+  },
+  "days": ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"],
+  "daysShort": ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"],
+  "months": ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno", "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"],
+  "monthsShort": ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"]
+}

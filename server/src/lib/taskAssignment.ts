@@ -23,6 +23,7 @@ const TEXTS: Record<Language, (title: string, who: string) => { title: string; m
     zh: (title, who) => ({ title: '📋 你有一项新任务', message: `${who} 给你分配了“${title}”。` }),
     de: (title, who) => ({ title: '📋 Eine neue Aufgabe für dich', message: `${who} hat dir „${title}“ zugewiesen.` }),
     ja: (title, who) => ({ title: '📋 新しいタスクがあります', message: `${who} さんから「${title}」が割り当てられました。` }),
+    it: (title, who) => ({ title: '📋 Una nuova attività per te', message: `${who} ti ha assegnato «${title}».` }),
 };
 
 /**

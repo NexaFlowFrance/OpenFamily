@@ -96,7 +96,8 @@ describe('birthdays in the calendar', () => {
         expect(await titleIn('en')).toBe("Zoé's birthday");
         expect(await titleIn('de')).toBe('Geburtstag von Zoé');
         // A language the server has no texts for: English.
-        expect(await titleIn('it')).toBe("Zoé's birthday");
+        expect(await titleIn('it')).toBe('Compleanno di Zoé');
+        expect(await titleIn('nl')).toBe("Zoé's birthday");
     });
 
     it('belong to one family only, and are not listed without a range', async () => {

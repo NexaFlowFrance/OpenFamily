@@ -33,6 +33,9 @@ export const LANGUAGE_CONFIG: Record<string, LanguageConfig> = {
     ja: {
         label: '日本語',
     },
+    it: {
+        label: 'IT',
+    },
 };
 
 export const CONFIGURED_LANGUAGE_ORDER = Object.keys(LANGUAGE_CONFIG);

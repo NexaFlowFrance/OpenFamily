@@ -1,0 +1,19 @@
+{
+  "title": "Connettiti al tuo server",
+  "subtitle": "OpenFamily è self-hosted: indica all'app il tuo server.",
+  "urlLabel": "Indirizzo del server",
+  "placeholder": "http://192.168.1.10:3001",
+  "hint": "Usa lo stesso indirizzo che apri nel browser (es. http://192.168.1.10:3001) oppure il tuo indirizzo HTTPS / Tailscale.",
+  "connect": "Connetti",
+  "connecting": "Connessione…",
+  "errors": {
+    "invalid": "Inserisci un URL valido che inizi con http:// o https://",
+    "unreachable": "Impossibile raggiungere questo server. Controlla l'indirizzo e che il server sia in funzione."
+  },
+  "settings": {
+    "title": "Server",
+    "connectedTo": "Connesso a {{url}}",
+    "change": "Cambia server",
+    "disconnect": "Disconnetti"
+  }
+}

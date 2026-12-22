@@ -1,0 +1,92 @@
+{
+  "loading": "Caricamento degli orari…",
+  "noMembers": {
+    "title": "Aggiungi prima i membri",
+    "subtitle": "Gli orari settimanali si basano sui profili della famiglia.",
+    "cta": "Vai a Famiglia"
+  },
+  "title": "Orari settimanali",
+  "subtitle": "Orari di lavoro e di scuola ricorrenti, settimana per settimana.",
+  "newEntry": "Nuovo orario",
+  "thisWeek": "Questa settimana",
+  "allMembers": "Tutti i membri",
+  "allTypes": "Tutti i tipi",
+  "types": {
+    "work": "Lavoro",
+    "school": "Scuola",
+    "study": "Studio",
+    "activity": "Attività",
+    "other": "Altro"
+  },
+  "add": "Aggiungi",
+  "nextDayShort": "+1g",
+  "dayFallback": "Giorno {{n}}",
+  "dialog": {
+    "editTitle": "Modifica un orario",
+    "createTitle": "Nuovo orario",
+    "description": "Definisci un orario e applicalo a uno o più giorni."
+  },
+  "form": {
+    "member": "Membro",
+    "type": "Tipo",
+    "title": "Titolo",
+    "titlePlaceholder": "es. Ufficio - Team prodotto / Matematica",
+    "days": "Giorni interessati",
+    "weekdays": "Lun-Ven",
+    "fullWeek": "Tutta la settimana",
+    "selectedDay": "Giorno selezionato: {{day}}",
+    "selectedDays": "{{count}} giorni selezionati",
+    "start": "Inizio",
+    "end": "Fine",
+    "nextDayHint": "Finisce il giorno dopo (+1 giorno)",
+    "thisWeekOnlyStrong": "Solo questa settimana",
+    "thisWeekOnlyRest": ". L'orario vale solo per la settimana del {{date}}. Altrimenti si ripete ogni settimana.",
+    "replaceConflicts": "Sostituisci gli orari che si sovrappongono a questo nei giorni selezionati. Altrimenti vengono mantenuti entrambi.",
+    "location": "Luogo (facoltativo)",
+    "locationPlaceholder": "es. Ufficio di Milano / Scuola Dante Alighieri",
+    "notes": "Note (facoltative)",
+    "notesPlaceholder": "Informazioni utili, aula, materia, trasporto…",
+    "participants": "Partecipanti",
+    "participantsHint": "Scegli una o più persone. La prima dà il suo colore all'orario.",
+    "repeatEvery": "Ripeti ogni",
+    "repeatWeeks_one": "settimana",
+    "repeatWeeks_other": "settimane",
+    "repeatHint": "A partire dalla settimana del {{date}}."
+  },
+  "submit": {
+    "applyToDays": "Applica ai giorni selezionati"
+  },
+  "notice": {
+    "saved": "Orario salvato.",
+    "savedOverlap": "Orario salvato. Si sovrappone a {{titles}}.",
+    "savedDays_one": "Salvato per {{count}} giorno.",
+    "savedDays_other": "Salvato per {{count}} giorni.",
+    "savedDaysConflicts_one": "Salvato per {{count}} giorno. Sovrapposizioni: {{days}}.",
+    "savedDaysConflicts_other": "Salvato per {{count}} giorni. Sovrapposizioni: {{days}}.",
+    "skipped": "Saltato per questa data",
+    "restored": "Ripristinato"
+  },
+  "confirmDelete": "Eliminare questo orario?",
+  "errors": {
+    "loadMembers": "Impossibile caricare i membri.",
+    "loadEntries": "Impossibile caricare gli orari.",
+    "deleteEntry": "Impossibile eliminare questo orario.",
+    "memberTitleRequired": "Il membro e il titolo sono obbligatori.",
+    "timesSame": "L'ora di inizio e l'ora di fine non possono coincidere.",
+    "selectDay": "Seleziona almeno un giorno.",
+    "save": "Impossibile salvare questo orario.",
+    "skipOccurrence": "Impossibile modificare questa occorrenza",
+    "skipUnsupported": "Il tuo server non permette ancora di saltare un'occorrenza. Aggiornalo."
+  },
+  "occurrence": {
+    "skip": "Salta questa volta",
+    "restore": "Ripristina questa volta"
+  },
+  "appointments": {
+    "badge": "APP.",
+    "openCalendar": "Apri nel calendario"
+  },
+  "everyWeeks_one": "Ogni settimana",
+  "everyWeeks_other": "Ogni {{count}} settimane",
+  "overlapsWith": "Si sovrappone a {{titles}}"
+}

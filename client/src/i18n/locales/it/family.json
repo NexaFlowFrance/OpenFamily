@@ -1,0 +1,130 @@
+{
+  "loading": "Caricamento della famiglia…",
+  "title": "Famiglia",
+  "subtitle": "Gestisci i membri della tua famiglia",
+  "addMember": "Aggiungi un membro",
+  "empty": "Nessun membro della famiglia. Aggiungi il primo!",
+  "roles": {
+    "Parent": "Genitore",
+    "Enfant": "Figlio/a",
+    "Etudiant": "Studente/ssa",
+    "Autre": "Altro"
+  },
+  "colors": {
+    "coral": "Corallo",
+    "orange": "Arancione",
+    "yellow": "Giallo",
+    "green": "Verde",
+    "cyan": "Ciano",
+    "blue": "Blu",
+    "indigo": "Indaco",
+    "pink": "Rosa"
+  },
+  "card": {
+    "age_one": "{{count}} anno",
+    "age_other": "{{count}} anni",
+    "health": "Salute",
+    "allergies": "Allergie:",
+    "medications": "Farmaci:",
+    "emergency": "Contatto di emergenza"
+  },
+  "shared": {
+    "title": "Account condivisi",
+    "subtitle": "Condividi l'accesso ai dati della tua famiglia con altri account.",
+    "you": "(tu)",
+    "owner": "Proprietario",
+    "child": "🧒 Figlio/a",
+    "parent": "👨 Genitore",
+    "none": "Nessun altro account condivide ancora questa famiglia.",
+    "roleParent": "Genitore",
+    "roleChild": "Figlio/a",
+    "roleTitle": "Ruolo del membro",
+    "transferTitle": "Trasferisci la proprietà a questo account",
+    "kickTitle": "Rimuovi questo account"
+  },
+  "link": {
+    "label": "Account collegato",
+    "none": "Nessun account collegato",
+    "hint": "Collega questo profilo a un account condiviso: chi ha un account da figlio/a vedrà il proprio salvadanaio e i propri obiettivi."
+  },
+  "requests": {
+    "title": "Richieste di accesso",
+    "accept": "Accetta",
+    "rejectTitle": "Rifiuta"
+  },
+  "myRequest": {
+    "pendingTitle": "Richiesta in attesa",
+    "sentTo": "Inviata a {{name}} ({{email}})"
+  },
+  "join": {
+    "title": "Unisciti a una famiglia",
+    "desc": "Inserisci l'indirizzo email del proprietario della famiglia a cui vuoi unirti. Riceverà una richiesta da accettare o rifiutare.",
+    "rejected": "La tua ultima richiesta è stata rifiutata.",
+    "emailPlaceholder": "email@esempio.com",
+    "sending": "Invio in corso…",
+    "send": "Invia la richiesta",
+    "emailRequired": "L'indirizzo email è obbligatorio"
+  },
+  "invite": {
+    "roleLabel": "Invita come",
+    "generate": "Genera un link di invito",
+    "generating": "Generazione…",
+    "copyTitle": "Copia",
+    "title": "Invita un membro",
+    "desc": "Invia l'invito via email o condividi tu il link. La persona invitata crea il proprio account da questo link: si unisce alla tua famiglia senza pagare un altro abbonamento.",
+    "emailLabel": "Email (facoltativa)",
+    "emailPlaceholder": "membro@esempio.com",
+    "send": "Invia l'invito",
+    "sent": "Invito inviato a {{email}}.",
+    "sendFailed": "Non è stato possibile inviare l'email. Condividi tu il link qui sotto.",
+    "linkHint": "Questo link è valido per 7 giorni. Per unirsi alla tua famiglia, la persona invitata deve creare il proprio account da questo link."
+  },
+  "leave": {
+    "leaving": "Uscita in corso…",
+    "leave": "Lascia la famiglia condivisa"
+  },
+  "dialog": {
+    "editTitle": "Modifica il membro",
+    "addTitle": "Aggiungi un membro",
+    "description": "Inserisci i dati del membro della famiglia"
+  },
+  "form": {
+    "name": "Nome",
+    "namePlaceholder": "es. Maria Rossi",
+    "role": "Ruolo",
+    "color": "Colore",
+    "birthdate": "Data di nascita (facoltativa)",
+    "healthInfo": "Informazioni sanitarie",
+    "allergies": "Allergie (separate da virgole)",
+    "allergiesPlaceholder": "es. Arachidi, Lattosio",
+    "medications": "Farmaci (separati da virgole)",
+    "medicationsPlaceholder": "es. Aspirina, Insulina",
+    "emergencyContact": "Contatto di emergenza",
+    "contactName": "Nome del contatto",
+    "contactNamePlaceholder": "es. Mario Rossi",
+    "contactPhone": "Telefono del contatto",
+    "contactPhonePlaceholder": "es. +39 333 123 4567",
+    "notes": "Note (facoltative)",
+    "notesPlaceholder": "Altre note…"
+  },
+  "confirm": {
+    "kick": "Rimuovere questo account dalla famiglia?",
+    "transfer": "Trasferire la proprietà della famiglia a {{name}}?\n\nDiventerai un membro come gli altri. Tutti i dati della famiglia verranno conservati e gestiti dal nuovo proprietario. Questa azione è irreversibile.",
+    "delete": "Vuoi davvero eliminare questo membro della famiglia?",
+    "leave": "Lasciare la famiglia condivisa? Ritroverai i tuoi dati personali."
+  },
+  "errors": {
+    "load": "Impossibile caricare la famiglia.",
+    "save": "Impossibile salvare questo membro.",
+    "delete": "Impossibile eliminare questo membro.",
+    "kick": "Impossibile rimuovere questo membro.",
+    "role": "Impossibile cambiare il ruolo.",
+    "transfer": "Impossibile trasferire la proprietà.",
+    "leave": "Impossibile lasciare la famiglia.",
+    "invite": "Impossibile creare un link di invito.",
+    "cancelRequest": "Impossibile annullare la richiesta.",
+    "sendRequest": "Impossibile inviare la richiesta.",
+    "approve": "Impossibile approvare la richiesta.",
+    "reject": "Impossibile rifiutare la richiesta."
+  }
+}

@@ -20,6 +20,7 @@ export const BIRTHDAY_TITLE: Record<Language, (name: string) => string> = {
     zh: (name) => `${name}的生日`,
     de: (name) => `Geburtstag von ${name}`,
     ja: (name) => `${name}の誕生日`,
+    it: (name) => `Compleanno di ${name}`,
 };
 
 /** What the notification of the day says under its title. */
@@ -33,6 +34,7 @@ const BIRTHDAY_TODAY: Record<Language, string> = {
     zh: '就是今天！',
     de: 'Heute ist es so weit!',
     ja: '今日です！',
+    it: 'È oggi!',
 };
 
 /** The hours of the day, on the family's clocks, between which the family is told. */

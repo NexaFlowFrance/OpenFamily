@@ -6,7 +6,7 @@ import i18n from './index';
 // only needs an extra entry here (falls back to English otherwise).
 const DATE_LOCALES: Record<string, Locale> = { en: enUS, fr, es, ca, de, it, ja, pt: ptBR, nl, ru, zh: zhCN };
 // BCP-47 tags for Intl.* — falls back to the bare language code.
-const INTL_TAGS: Record<string, string> = { pt: 'pt-BR', en: 'en-US', fr: 'fr-FR', ru: 'ru-RU', zh: 'zh-CN', es: 'es-ES', ca: 'ca-ES', de: 'de-DE', ja: 'ja-JP' };
+const INTL_TAGS: Record<string, string> = { pt: 'pt-BR', en: 'en-US', fr: 'fr-FR', ru: 'ru-RU', zh: 'zh-CN', es: 'es-ES', ca: 'ca-ES', de: 'de-DE', ja: 'ja-JP', it: 'it-IT' };
 
 const lang = () => (i18n.language || 'en').split('-')[0];
 

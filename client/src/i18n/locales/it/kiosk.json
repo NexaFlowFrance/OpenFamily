@@ -1,0 +1,48 @@
+{
+  "exit": "Esci",
+  "fullscreen": "Schermo intero",
+  "exitFullscreen": "Esci da schermo intero",
+  "schedule": "Programma di oggi",
+  "meals": "Pasti di oggi",
+  "tasks": "Da fare oggi",
+  "whereabouts": "Chi è dove oggi",
+  "shopping": "Lista della spesa",
+  "allDay": "Tutto il giorno",
+  "undo": "Annulla",
+  "empty": {
+    "appointments": "Niente in programma oggi",
+    "meals": "Nessun pasto pianificato",
+    "tasks": "Tutto fatto ✨",
+    "whereabouts": "Nessuno ha impegni oggi",
+    "shopping": "Niente da comprare"
+  },
+  "displaySettings": {
+    "open": "Impostazioni dello schermo",
+    "title": "Impostazioni dello schermo",
+    "close": "Chiudi",
+    "location": "Località per il meteo",
+    "searchPlaceholder": "Cerca una città…",
+    "noResults": "Nessun risultato",
+    "noLocation": "Scegli una località per mostrare il meteo su questo schermo.",
+    "change": "Cambia",
+    "temperatureUnit": "Unità di temperatura",
+    "photoBackground": "Foto di sfondo",
+    "photoBackgroundHint": "Mostra come sfondo foto casuali della tua libreria. Richiede l'integrazione Immich collegata.",
+    "screensaver": "Salvaschermo",
+    "screensaverHint": "Se nessuno tocca lo schermo per questo tempo, mostra delle foto o un orologio in movimento, così uno schermo acceso tutto il giorno non si rovina.",
+    "screensaverOff": "Disattivato",
+    "screensaverMinutes": "{{minutes}} min",
+    "screensaverStyle": "Cosa mostra il salvaschermo",
+    "screensaverPhotos": "Foto",
+    "screensaverClock": "Orologio in movimento",
+    "screensaverStyleHint": "Le foto provengono dalla tua integrazione Immich; se non c'è, viene mostrato l'orologio."
+  },
+  "settings": {
+    "title": "Schermo kiosk",
+    "subtitle": "Una vista a schermo intero e in sola lettura per un tablet a parete o lo schermo del frigo: calendario di oggi, pasti, attività e chi è dove.",
+    "open": "Apri lo schermo kiosk"
+  },
+  "screensaver": {
+    "wake": "Tocca lo schermo per riattivarlo"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "loading": "Caricamento delle ricette…",
+  "title": "Ricette",
+  "subtitle": "Il ricettario della tua famiglia",
+  "newRecipe": "Nuova ricetta",
+  "categories": {
+    "Entrée": "Antipasto",
+    "Plat": "Piatto principale",
+    "Dessert": "Dolce",
+    "Snack": "Spuntino"
+  },
+  "difficulties": {
+    "Facile": "Facile",
+    "Moyen": "Media",
+    "Difficile": "Difficile"
+  },
+  "durations": {
+    "under15": "≤ 15 min",
+    "under30": "≤ 30 min",
+    "under60": "≤ 1 h",
+    "over60": "> 1 h"
+  },
+  "searchPlaceholder": "Cerca una ricetta…",
+  "allCategories": "Tutte le categorie",
+  "allDifficulties": "Tutte le difficoltà",
+  "anyDuration": "Qualsiasi durata",
+  "filters": {
+    "toggle": "Filtri",
+    "clear": "Cancella i filtri",
+    "ingredientsPlaceholder": "Ho… (un ingrediente, poi Invio)",
+    "ingredientsMore": "Aggiungi un ingrediente",
+    "ingredientsHelp": "Vengono mostrate solo le ricette che contengono tutti questi ingredienti.",
+    "removeIngredient": "Rimuovi {{name}}"
+  },
+  "empty": {
+    "none": "Ancora nessuna ricetta. Crea la prima!",
+    "noMatch": "Nessuna ricetta corrisponde alla ricerca."
+  },
+  "card": {
+    "min": "{{n}} min",
+    "servings_one": "{{count}} porzione",
+    "servings_other": "{{count}} porzioni",
+    "view": "Vedi"
+  },
+  "dialog": {
+    "editTitle": "Modifica la ricetta",
+    "createTitle": "Nuova ricetta",
+    "description": "Inserisci i dettagli della ricetta"
+  },
+  "form": {
+    "name": "Nome della ricetta",
+    "namePlaceholder": "es. Torta di mele",
+    "category": "Categoria",
+    "difficulty": "Difficoltà",
+    "description": "Descrizione (facoltativa)",
+    "descriptionPlaceholder": "Breve descrizione della ricetta…",
+    "prep": "Preparazione (min)",
+    "prepPlaceholder": "30",
+    "cook": "Cottura (min)",
+    "cookPlaceholder": "45",
+    "servings": "Porzioni",
+    "servingsPlaceholder": "4",
+    "ingredients": "Ingredienti (uno per riga)",
+    "ingredientsPlaceholder": "200 g farina\n3 uova\n100 g zucchero",
+    "instructions": "Procedimento (un passaggio per riga)",
+    "instructionsPlaceholder": "Preriscalda il forno a 180 °C\nMescola la farina e lo zucchero\nAggiungi le uova",
+    "tags": "Tag (separati da virgole)",
+    "tagsPlaceholder": "vegetariano, veloce, economico",
+    "image": "URL dell'immagine (facoltativo)",
+    "imagePlaceholder": "https://…"
+  },
+  "import": {
+    "button": "Importa da un link",
+    "title": "Importa una ricetta",
+    "description": "Incolla il link alla pagina di una ricetta (Marmiton, 750g, un blog…) e compileremo il modulo per te.",
+    "urlLabel": "URL della pagina della ricetta",
+    "urlPlaceholder": "https://www.marmiton.org/recettes/…",
+    "submit": "Importa",
+    "importing": "Importazione…",
+    "successTitle": "Ricetta importata",
+    "successDescription": "Controlla i dettagli, poi salva.",
+    "errors": {
+      "notFoundTitle": "Nessuna ricetta trovata",
+      "notFound": "Questa pagina non contiene una ricetta leggibile.",
+      "fetchTitle": "Importazione non riuscita",
+      "fetch": "Impossibile recuperare questa pagina. Controlla il link e riprova."
+    }
+  },
+  "shopping": {
+    "button": "Aggiungi alla lista della spesa",
+    "title": "Aggiungi alla lista della spesa",
+    "description": "Scegli gli ingredienti di \"{{recipe}}\" da aggiungere alla tua lista della spesa.",
+    "selectAll": "Seleziona tutto",
+    "deselectAll": "Deseleziona tutto",
+    "submit": "Aggiungi alla lista",
+    "sending": "Aggiunta in corso…",
+    "successTitle": "Lista della spesa aggiornata",
+    "successDescription_one": "{{count}} ingrediente aggiunto alla tua lista.",
+    "successDescription_other": "{{count}} ingredienti aggiunti alla tua lista.",
+    "duplicates_one": "{{count}} c'era già.",
+    "duplicates_other": "{{count}} c'erano già.",
+    "errorTitle": "Aggiunta non riuscita",
+    "error": "Non è stato possibile aggiungere questi ingredienti. Riprova.",
+    "original": "Ricetta: {{line}}",
+    "selectedCount": "Selezionati: {{count}} su {{total}}"
+  },
+  "refine": {
+    "button": "Perfeziona con l'IA",
+    "hint": "Riordina titolo, ingredienti e procedimento con l'IA configurata",
+    "refining": "Perfezionamento…",
+    "successTitle": "Ricetta perfezionata",
+    "successDescription": "Sezioni e passaggi riorganizzati. Controlla, poi salva.",
+    "notConfiguredTitle": "IA non configurata",
+    "notConfigured": "Attiva e configura l'assistente IA in Impostazioni → Assistente IA.",
+    "errorTitle": "Perfezionamento non riuscito",
+    "error": "L'assistente IA non ha risposto. Controlla la configurazione e riprova.",
+    "cost": "{{total}} token ({{in}} in ingresso / {{out}} in uscita)"
+  },
+  "detail": {
+    "prep": "Preparazione:",
+    "cook": "Cottura:",
+    "servings": "Porzioni:",
+    "minUnit": "min",
+    "ingredients": "Ingredienti",
+    "instructions": "Procedimento"
+  },
+  "confirmDelete": "Vuoi davvero eliminare questa ricetta?",
+  "errors": {
+    "load": "Impossibile caricare le ricette.",
+    "save": "Impossibile salvare questa ricetta.",
+    "delete": "Impossibile eliminare questa ricetta.",
+    "invalidImage": "Il link dell'immagine non è valido. Usa un indirizzo web che inizi con https:// o lascia il campo vuoto."
+  }
+}

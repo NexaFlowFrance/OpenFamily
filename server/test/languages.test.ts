@@ -30,10 +30,10 @@ describe('the language a person chooses', () => {
     });
 
     it('is kept as well when only the interface has it', async () => {
-        const answer = await setLanguage('it');
+        const answer = await setLanguage('nl');
         expect(answer.status).toBe(200);
-        expect(answer.body.data.user.language).toBe('it');
-        expect((await me(parent.token)).body.data.user.language).toBe('it');
+        expect(answer.body.data.user.language).toBe('nl');
+        expect((await me(parent.token)).body.data.user.language).toBe('nl');
     });
 
     it.each([['italiano'], ['IT'], ['i'], ['it-IT'], ['<b>'], [''], [42], [null], [undefined]])('refuses %j', async (language) => {
@@ -47,11 +47,12 @@ describe('the language the server writes in', () => {
     it("is the person's when the server has it, whatever the region", () => {
         expect(writingLanguage('de')).toBe('de');
         expect(writingLanguage('pt-BR')).toBe('pt');
+        expect(writingLanguage('it-IT')).toBe('it');
         expect(writingLanguage(' ZH_cn ')).toBe('zh');
     });
 
     it('is English for a language only the interface has', () => {
-        expect(writingLanguage('it')).toBe('en');
+        expect(writingLanguage('nl')).toBe('en');
         expect(writingLanguage('nl-BE')).toBe('en');
     });
 
@@ -67,19 +68,19 @@ describe('the language the server writes in', () => {
     it('reminds in English someone whose language it has no texts for', () => {
         const now = new Date('2026-06-01T08:00:00Z');
         const event = { title: 'Dentist', start_time: '2026-06-01T09:30:00', location: null, is_all_day: true, timezone: 'UTC' };
-        const italian = buildReminderTexts({ ...event, language: 'it' }, 0, now);
-        expect(italian).toEqual(buildReminderTexts({ ...event, language: 'en' }, 0, now));
-        expect(italian).not.toEqual(buildReminderTexts({ ...event, language: 'fr' }, 0, now));
+        const dutch = buildReminderTexts({ ...event, language: 'nl' }, 0, now);
+        expect(dutch).toEqual(buildReminderTexts({ ...event, language: 'en' }, 0, now));
+        expect(dutch).not.toEqual(buildReminderTexts({ ...event, language: 'fr' }, 0, now));
     });
 
     it('notifies them in English too', async () => {
-        const texts = Object.fromEntries(['fr', 'en', 'pt', 'ru', 'es', 'ca', 'zh', 'de', 'ja']
+        const texts = Object.fromEntries(['fr', 'en', 'pt', 'ru', 'es', 'ca', 'zh', 'de', 'ja', 'it']
             .map((language) => [language, { title: `title-${language}`, message: `message-${language}` }])) as LocalizedTexts;
         const titleOf = async () => (await query(
             'SELECT title FROM notifications WHERE user_id = $1 ORDER BY created_at DESC, id DESC LIMIT 1', [parent.user.id],
         )).rows[0]?.title;
 
-        await setLanguage('it');
+        await setLanguage('nl');
         await createLocalizedNotification({ userId: parent.user.id, type: 'info', texts });
         expect(await titleOf()).toBe('title-en');
 

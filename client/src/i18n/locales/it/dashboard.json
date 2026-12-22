@@ -1,0 +1,86 @@
+{
+  "heading": {
+    "before": "La tua ",
+    "highlight": "giornata",
+    "after": ", a colpo d'occhio."
+  },
+  "budgetAlert": {
+    "title": "Avviso sul budget",
+    "message_one": "{{count}} categoria ha superato il budget mensile.",
+    "message_other": "{{count}} categorie hanno superato il budget mensile.",
+    "cta": "Vedi i dettagli"
+  },
+  "stats": {
+    "appointments": "Appuntamenti",
+    "tasks": "Attività",
+    "shopping": "Spesa",
+    "monthExpenses": "Spese di questo mese"
+  },
+  "today": {
+    "title": "Oggi",
+    "viewWeek": "Settimana",
+    "emptyTitle": "Niente in programma.",
+    "emptySubtitle": "Aggiungi un appuntamento per vederlo comparire qui.",
+    "emptyCta": "Aggiungi un appuntamento",
+    "weekTitle": "Questa settimana",
+    "viewDay": "Giorno",
+    "emptyWeekSubtitle": "Nessun appuntamento questa settimana."
+  },
+  "aside": {
+    "shopping": "Spesa",
+    "shoppingCount_one": "articolo da comprare",
+    "shoppingCount_other": "articoli da comprare",
+    "budget": "Budget di questo mese",
+    "budgetSubtitle": "spesi questo mese",
+    "tasks": "Attività in sospeso",
+    "tasksCount_one": "attività da completare",
+    "tasksCount_other": "attività da completare"
+  },
+  "planning": {
+    "title": "Orari di questa settimana",
+    "viewAll": "Vedi gli orari",
+    "empty": "Nessun orario salvato per questa settimana."
+  },
+  "customize": {
+    "button": "Personalizza",
+    "title": "Personalizza la tua pagina iniziale",
+    "description": "Scegli cosa mostrare nella pagina iniziale e in quale ordine. Questa impostazione vale solo per il tuo account.",
+    "agendaViewLabel": "Visualizzazione dell'agenda",
+    "widgetsLabel": "Blocchi mostrati",
+    "moveUp": "Sposta su",
+    "moveDown": "Sposta giù",
+    "show": "Mostra",
+    "hide": "Nascondi",
+    "reset": "Reimposta",
+    "allHidden": "Tutti i blocchi sono nascosti. Personalizza la pagina iniziale per mostrarne di nuovo qualcuno.",
+    "moduleDisabled": "(modulo disattivato)",
+    "widgets": {
+      "stats": "Dati principali",
+      "agenda": "Agenda (appuntamenti)",
+      "planning": "Orari di questa settimana",
+      "quick": "Accesso rapido (spesa, budget, attività)",
+      "notes": "Note di famiglia"
+    }
+  },
+  "latestPost": {
+    "title": "Ultimo post della famiglia",
+    "viewAll": "Vedi tutti i post",
+    "seenBy": "Visto da: {{names}}",
+    "notSeen": "Non ancora visto da nessuno",
+    "seen": "Visto",
+    "markSeen": "Segna come visto"
+  },
+  "cards": {
+    "tasks": "Da fare",
+    "meals": "Nel menu di oggi",
+    "shopping": "Da comprare",
+    "birthdays": "Compleanni",
+    "eatSoon": "Da consumare presto",
+    "seeAll": "Vedi tutto",
+    "tasksEmpty": "Non resta niente da fare.",
+    "mealsEmpty": "Niente in programma per oggi.",
+    "shoppingEmpty": "La lista è vuota.",
+    "birthdaysEmpty": "Nessun compleanno nei prossimi mesi. Aggiungi le date di nascita nella pagina Famiglia.",
+    "pantryEmpty": "Niente da consumare presto."
+  }
+}

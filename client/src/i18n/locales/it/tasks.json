@@ -1,0 +1,92 @@
+{
+  "loading": "Caricamento delle attività…",
+  "title": "Attività",
+  "subtitle": "Gestisci le attività della tua famiglia e segui i progressi",
+  "newTask": "Nuova attività",
+  "priorities": {
+    "Haute": "Alta",
+    "Moyenne": "Media",
+    "Basse": "Bassa"
+  },
+  "frequencies": {
+    "Une fois": "Una volta",
+    "Quotidien": "Ogni giorno",
+    "Hebdomadaire": "Ogni settimana",
+    "Mensuel": "Ogni mese",
+    "Trimestriel": "Ogni 3 mesi",
+    "Quadrimestriel": "Ogni 4 mesi",
+    "Annuel": "Ogni anno"
+  },
+  "stats": {
+    "total": "Totale",
+    "completed": "Completate",
+    "pending": "In sospeso",
+    "completionRate": "Tasso di completamento"
+  },
+  "filters": {
+    "label": "Filtri:",
+    "statusAll": "Tutte",
+    "statusPending": "In sospeso",
+    "statusCompleted": "Completate",
+    "allPriorities": "Tutte le priorità",
+    "allMembers": "Tutti i membri",
+    "unassigned": "Non assegnate",
+    "allFrequencies": "Tutte le frequenze",
+    "allCategories": "Tutte le categorie",
+    "noCategory": "Senza categoria"
+  },
+  "empty": {
+    "none": "Ancora nessuna attività. Crea la prima!",
+    "noMatch": "Nessuna attività corrisponde ai filtri selezionati."
+  },
+  "due": "Scadenza: {{date}}",
+  "dialog": {
+    "editTitle": "Modifica l'attività",
+    "createTitle": "Nuova attività",
+    "description": "Inserisci i dettagli dell'attività"
+  },
+  "form": {
+    "title": "Titolo",
+    "titlePlaceholder": "es. Fare la spesa",
+    "description": "Descrizione (facoltativa)",
+    "descriptionPlaceholder": "Altri dettagli…",
+    "priority": "Priorità",
+    "frequency": "Frequenza",
+    "dueDate": "Scadenza (facoltativa)",
+    "dueTime": "Ora (facoltativa)",
+    "assignTo": "Assegna a (facoltativo)",
+    "noMembers": "Nessun membro disponibile",
+    "points": "Punti da guadagnare (facoltativi)",
+    "pointsHint": "I membri assegnati guadagnano questi punti quando l'attività viene completata.",
+    "category": "Categoria (facoltativa)",
+    "noCategory": "Nessuna"
+  },
+  "approval": {
+    "pendingBadge": "In attesa di approvazione",
+    "approve": "Approva",
+    "reject": "Rifiuta",
+    "toastTitle": "Complimenti, attività completata!",
+    "toastDescription": "I tuoi punti verranno aggiunti quando un genitore avrà approvato."
+  },
+  "confirmDelete": "Vuoi davvero eliminare questa attività?",
+  "errors": {
+    "loadTasks": "Impossibile caricare le attività.",
+    "loadMembers": "Impossibile caricare i membri.",
+    "loadStats": "Impossibile caricare le statistiche.",
+    "saveTask": "Impossibile salvare questa attività.",
+    "toggleTask": "Impossibile aggiornare questa attività.",
+    "deleteTask": "Impossibile eliminare questa attività.",
+    "approveTask": "Impossibile approvare questa attività.",
+    "rejectTask": "Impossibile rifiutare questa attività."
+  },
+  "categories": {
+    "Cuisine": "Cucina",
+    "Chambre": "Camera da letto",
+    "Salle de bain": "Bagno",
+    "Salon": "Soggiorno",
+    "Extérieur": "Esterno",
+    "École": "Scuola",
+    "Administratif": "Pratiche",
+    "Autre": "Altro"
+  }
+}

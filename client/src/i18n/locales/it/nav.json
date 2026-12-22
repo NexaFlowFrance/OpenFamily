@@ -1,0 +1,88 @@
+{
+  "items": {
+    "today": "Oggi",
+    "shopping": "Spesa",
+    "tasks": "Attività",
+    "rewards": "Paghetta",
+    "calendar": "Appuntamenti",
+    "planning": "Orari",
+    "recipes": "Ricette",
+    "meals": "Pasti",
+    "pantry": "Dispensa",
+    "budget": "Budget",
+    "family": "Famiglia",
+    "integrations": "Integrazioni",
+    "settings": "Impostazioni",
+    "posts": "Bacheca"
+  },
+  "mobile": {
+    "home": "Home",
+    "calendar": "Calendario",
+    "tasks": "Attività",
+    "shopping": "Spesa",
+    "more": "Altro"
+  },
+  "more": {
+    "title": "Tutto il resto",
+    "darkTheme": "Tema scuro",
+    "lightTheme": "Tema chiaro"
+  },
+  "quickActions": {
+    "title": "Azioni rapide",
+    "addShopping": "Aggiungi un articolo alla lista",
+    "addTask": "Aggiungi un'attività",
+    "addAppointment": "Aggiungi un appuntamento",
+    "addSchedule": "Aggiungi un orario",
+    "addRecipe": "Aggiungi una ricetta",
+    "addMeal": "Aggiungi un pasto",
+    "addExpense": "Aggiungi una spesa al budget",
+    "addMember": "Aggiungi un membro",
+    "addPost": "Nuovo post"
+  },
+  "user": {
+    "profile": "Profilo",
+    "toggleTheme": "Cambia tema",
+    "logout": "Esci",
+    "openMenu": "Apri il menu"
+  },
+  "offline": "Modalità offline. I dati mostrati provengono dalla cache. Potrai di nuovo fare modifiche quando tornerà la connessione.",
+  "pageTitleFallback": "Pagina iniziale",
+  "posts": {
+    "title": "Bacheca di famiglia",
+    "subtitle": "Condividi con la tua famiglia un pensiero, una foto o un link.",
+    "newPost": "Nuovo post",
+    "editPost": "Modifica il post",
+    "editing": "Stai modificando uno dei tuoi post.",
+    "placeholder": "A cosa stai pensando?",
+    "linkPlaceholder": "Condividi un link (facoltativo)",
+    "addPhoto": "Aggiungi una foto",
+    "post": "Pubblica",
+    "saveChanges": "Salva le modifiche",
+    "cancel": "Annulla",
+    "photoPreview": "Anteprima della foto",
+    "removePhoto": "Rimuovi la foto",
+    "sharedPhoto": "Foto condivisa",
+    "empty": "Ancora nessun post in famiglia.",
+    "emptySubtitle": "Inizia tu: condividi qualcosa.",
+    "edited": "modificato",
+    "edit": "Modifica il post",
+    "delete": "Elimina il post",
+    "confirmDelete": "Eliminare questo post?",
+    "seen": "Visto",
+    "markSeen": "Segna come visto",
+    "seenBy": "Visto da: {{names}}",
+    "notSeen": "Non ancora visto da nessuno",
+    "errors": {
+      "load": "Impossibile caricare i post.",
+      "save": "Impossibile salvare il post.",
+      "delete": "Impossibile eliminare il post.",
+      "seen": "Impossibile segnare il post come visto.",
+      "empty": "Aggiungi prima un testo, una foto o un link.",
+      "image": "Non è stato possibile usare questa foto.",
+      "imageTooLarge": "Questa foto è ancora troppo grande dopo il ridimensionamento."
+    }
+  },
+  "rail": {
+    "label": "Sezioni"
+  }
+}

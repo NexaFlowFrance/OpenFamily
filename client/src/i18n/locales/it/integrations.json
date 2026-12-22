@@ -1,0 +1,171 @@
+{
+  "title": "Integrazioni",
+  "subtitle": "Collega le tue app self-hosted per riunire ricette, menu, spesa e calendario.",
+  "connected": "Collegate",
+  "available": "Disponibili",
+  "status": {
+    "error": "Errore",
+    "connected": "Collegata"
+  },
+  "lastSync": "Sincronizzata: {{date}}",
+  "syncTitle": "Sincronizza",
+  "autoSync": {
+    "label": "Sincronizzazione automatica",
+    "off": "Mai",
+    "hourly": "Ogni ora",
+    "six": "Ogni 6 ore",
+    "daily": "Una volta al giorno"
+  },
+  "disconnectTitle": "Scollega",
+  "confirmDisconnect": "Scollegare questa integrazione?",
+  "modal": {
+    "connect": "Collega {{name}}",
+    "test": "Prova",
+    "testing": "Prova in corso…",
+    "connecting": "Collegamento…",
+    "connectBtn": "Collega",
+    "encrypted": "Le credenziali sono cifrate con AES-256 e conservate solo sul tuo server.",
+    "error": "Errore"
+  },
+  "syncs": {
+    "recipes": "Ricette",
+    "menus": "Menu",
+    "shopping": "Lista della spesa",
+    "stock": "Scorte",
+    "calendar": "Calendario",
+    "appointments": "Appuntamenti",
+    "photos": "Foto"
+  },
+  "catalog": {
+    "mealie": {
+      "tagline": "Gestore di ricette",
+      "description": "Importa le tue ricette e ciò che resta da comprare nelle tue liste della spesa di Mealie.",
+      "urlLabel": "URL dell'istanza",
+      "urlPlaceholder": "https://mealie.miodominio.com",
+      "keyLabel": "Chiave API",
+      "keyPlaceholder": "Da Mealie > Profilo > Chiavi API"
+    },
+    "tandoor": {
+      "tagline": "Ricettario",
+      "description": "Importa le tue ricette da Tandoor, il gestore open source.",
+      "urlLabel": "URL dell'istanza",
+      "urlPlaceholder": "https://tandoor.miodominio.com",
+      "keyLabel": "Token API",
+      "keyPlaceholder": "Da Tandoor > Impostazioni > Token"
+    },
+    "homeassistant": {
+      "tagline": "Casa intelligente",
+      "description": "Sincronizza la tua lista della spesa con quella di Home Assistant.",
+      "urlLabel": "URL dell'istanza",
+      "urlPlaceholder": "http://homeassistant.local:8123",
+      "tokenLabel": "Token a lunga durata",
+      "tokenPlaceholder": "eyJ… (da Profilo > Sicurezza)",
+      "entityLabel": "Entità todo (facoltative, separate da virgole)",
+      "entityPlaceholder": "todo.shopping_list, todo.groceries"
+    },
+    "grocy": {
+      "tagline": "Gestione della casa",
+      "description": "Importa la tua lista della spesa di Grocy e le sue scorte nella dispensa.",
+      "urlLabel": "URL dell'istanza",
+      "urlPlaceholder": "https://grocy.miodominio.com",
+      "keyLabel": "Chiave API",
+      "keyPlaceholder": "Da Grocy > Gestisci > Chiavi API"
+    },
+    "homebox": {
+      "tagline": "Inventario di casa",
+      "description": "Porta nel tuo calendario le manutenzioni e le scadenze delle garanzie di Homebox.",
+      "urlLabel": "URL dell'istanza",
+      "urlPlaceholder": "https://homebox.miodominio.com",
+      "keyLabel": "Chiave API",
+      "keyPlaceholder": "Una chiave API creata in Homebox"
+    },
+    "nextcloud": {
+      "tagline": "Cloud personale",
+      "description": "Importa gli eventi del tuo calendario Nextcloud tra i tuoi appuntamenti.",
+      "urlLabel": "URL di Nextcloud",
+      "urlPlaceholder": "https://cloud.miodominio.com",
+      "userLabel": "Nome utente",
+      "userPlaceholder": "il.tuo.utente",
+      "passwordLabel": "Password (o password per l'app)",
+      "passwordPlaceholder": "****"
+    },
+    "immich": {
+      "tagline": "Libreria fotografica",
+      "description": "Mostra foto casuali della tua libreria Immich self-hosted come sfondo dello schermo kiosk.",
+      "urlLabel": "URL dell'istanza",
+      "urlPlaceholder": "https://immich.miodominio.com",
+      "keyLabel": "Chiave API",
+      "keyPlaceholder": "Da Immich > Impostazioni account > Chiavi API"
+    }
+  },
+  "outside": {
+    "title": "Si collega anche con",
+    "subtitle": "Da configurare nell'altra app o nelle Impostazioni.",
+    "items": {
+      "gladys": {
+        "name": "Gladys Assistant",
+        "desc": "Il calendario di famiglia, la lista della spesa e le attività in Gladys, l'assistente domestico open source. Si installa dallo store delle integrazioni di Gladys, con un token API creato nelle Impostazioni."
+      },
+      "api": {
+        "name": "Home Assistant, n8n, script",
+        "desc": "Un'API documentata, token personali e webhook: le tue automazioni leggono la giornata della famiglia e aggiungono elementi alle sue liste."
+      },
+      "calendars": {
+        "name": "Google Calendar, Apple Calendar, Outlook",
+        "desc": "Iscriviti al calendario di famiglia da qualsiasi app di calendario, o segui i loro calendari in OpenFamily."
+      },
+      "displays": {
+        "name": "Cornici e-paper e schermi a parete",
+        "desc": "Una pagina con la giornata della famiglia che non richiede l'accesso, per una cornice e-paper, un e-reader o qualsiasi schermo."
+      },
+      "ai": {
+        "name": "Ollama e fornitori di IA",
+        "desc": "Un assistente facoltativo, con un modello locale o un'API compatibile con OpenAI, Anthropic Claude o Google Gemini."
+      },
+      "sso": {
+        "name": "Single sign-on",
+        "desc": "Accedi con Authentik, Keycloak, Pocket ID o qualsiasi provider OpenID Connect. Si configura sul server."
+      }
+    }
+  },
+  "immichPhotos": {
+    "title": "Foto sullo schermo kiosk",
+    "hint": "Quali foto possono mostrare lo schermo kiosk e il suo salvaschermo.",
+    "sources": {
+      "all": "Tutte le foto",
+      "favorites": "Preferite",
+      "albums": "Album"
+    },
+    "noAlbums": "Questo Immich non ha ancora nessun album.",
+    "unnamed": "Album senza titolo",
+    "pickOne": "Scegli almeno un album.",
+    "saved": "Salvato.",
+    "error": "Impossibile salvare. Riprova.",
+    "unreachable": "Al momento Immich non è raggiungibile.",
+    "gone_one": "Un album scelto non esiste più in Immich.",
+    "gone_other": "{{count}} album scelti non esistono più in Immich."
+  },
+  "nextcloudCalendars": {
+    "title": "Calendari da importare",
+    "hint": "Scegli quali calendari importare in OpenFamily e per chi sono i loro eventi. Gli eventi già importati senza nessuno ricevono queste persone alla prossima sincronizzazione; quelle che hai cambiato a mano restano.",
+    "for": "Per",
+    "none": "Questo account non ha calendari.",
+    "saved": "Salvato. Si applica alla prossima sincronizzazione.",
+    "error": "Impossibile salvare. Riprova.",
+    "unreachable": "Al momento Nextcloud non è raggiungibile."
+  },
+  "homeboxSearch": {
+    "title": "Cerca in Homebox",
+    "hint": "Scopri dove si trova un oggetto e quanti ce ne sono.",
+    "pantryTitle": "Altrove in casa",
+    "pantryHint": "Cerca nell'inventario di Homebox: attrezzi, ricambi, elettrodomestici.",
+    "label": "Cerca in Homebox",
+    "placeholder": "Es. trapano, lampadine",
+    "search": "Cerca",
+    "searching": "Ricerca in corso…",
+    "empty": "Nessun risultato in Homebox per “{{query}}”.",
+    "unreachable": "Al momento Homebox non è raggiungibile.",
+    "quantity": "Qtà: {{value}}",
+    "open": "Apri in Homebox"
+  }
+}

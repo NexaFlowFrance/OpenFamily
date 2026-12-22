@@ -8,7 +8,8 @@ import { syncGrocy } from '../services/integrations/grocy';
 import { syncNextcloud } from '../services/integrations/nextcloud';
 import { syncImmich } from '../services/integrations/immich';
 import { syncHomebox } from '../services/integrations/homebox';
-import { broadcast, type WsEntity } from './broadcaster';
+import { pushGoogleCalendar } from '../services/integrations/googlecalendar';
+import { broadcast, onBroadcast, type WsEntity } from './broadcaster';
 import { logger } from './logger';
 import { serverTimeZone } from './timeZone';
 
@@ -30,7 +31,7 @@ export type SyncResult = { imported: number; errors: number } & Record<string, u
 export const AUTO_SYNC_HOURS = [0, 1, 6, 24] as const;
 
 /** Immich has nothing to bring in: its photos are read when the kiosk shows them. */
-export const AUTO_SYNC_TYPES = new Set(['mealie', 'tandoor', 'homeassistant', 'grocy', 'nextcloud', 'homebox']);
+export const AUTO_SYNC_TYPES = new Set(['mealie', 'tandoor', 'homeassistant', 'grocy', 'nextcloud', 'homebox', 'googlecalendar']);
 
 /** What each sync can change in the family's data, so open pages reload it. */
 const TOUCHES: Record<string, WsEntity[]> = {
@@ -41,6 +42,8 @@ const TOUCHES: Record<string, WsEntity[]> = {
     nextcloud: ['appointments'],
     homebox: ['appointments'],
     immich: [],
+    // Sends to Google, changes nothing here.
+    googlecalendar: [],
 };
 
 // A sync already running for an integration is not started a second time.
@@ -74,6 +77,7 @@ export async function runIntegrationSync(integ: IntegrationRow): Promise<SyncRes
                 case 'nextcloud':     result = await syncNextcloud(integ.id, familyId, integ.base_url, integ.encrypted_credentials, config); break;
                 case 'immich':        result = await syncImmich(integ.id, familyId, integ.base_url, integ.encrypted_credentials); break;
                 case 'homebox':       result = await syncHomebox(integ.id, familyId, integ.base_url, integ.encrypted_credentials); break;
+                case 'googlecalendar': result = await pushGoogleCalendar(integ.id, familyId, integ.encrypted_credentials, config); break;
                 default: throw new Error('Type inconnu');
             }
             await query(
@@ -141,3 +145,73 @@ export function startIntegrationSyncScheduler(): void {
     }, { timezone: serverTimeZone() });
     logger.info('integration.auto_sync_scheduler_started', { everyMinutes: 15 });
 }
+
+// ─── Google Calendar, kept up to date as the family writes (#184) ───────────
+
+let pushDelayMs = 5000;
+const pushTimers = new Map<string, NodeJS.Timeout>();
+const pushes = new Set<Promise<void>>();
+
+const pushFamily = async (familyId: string): Promise<void> => {
+    const found = await query(
+        `SELECT id, family_id, type, base_url, encrypted_credentials, config
+         FROM integrations WHERE family_id = $1 AND type = 'googlecalendar'`,
+        [familyId]
+    );
+    const integ = found.rows[0] as IntegrationRow | undefined;
+    if (!integ) return;
+    try {
+        await runIntegrationSync(integ);
+    } catch (error) {
+        // A push already under way may have read the calendar before this
+        // change: one more, once it is over.
+        if (error instanceof SyncAlreadyRunningError) {
+            schedulePush(familyId);
+            return;
+        }
+        logger.warn('integration.google_push_failed', {
+            integrationId: integ.id,
+            error: error instanceof Error ? error.message : String(error),
+        });
+    }
+};
+
+/** A few seconds after the last change of a burst, the calendar is brought up to date. */
+const schedulePush = (familyId: string): void => {
+    const pending = pushTimers.get(familyId);
+    if (pending) clearTimeout(pending);
+    const timer = setTimeout(() => {
+        pushTimers.delete(familyId);
+        const run = pushFamily(familyId)
+            .catch((error) => {
+                logger.error('integration.google_push_error', { error: error instanceof Error ? error.message : String(error) });
+            })
+            .finally(() => pushes.delete(run));
+        pushes.add(run);
+    }, pushDelayMs);
+    timer.unref?.();
+    pushTimers.set(familyId, timer);
+};
+
+let pushStarted = false;
+
+/** Follows the changes to appointments of families that send them to Google. Safe to call more than once. */
+export const startGoogleCalendarPush = (): void => {
+    if (pushStarted) return;
+    pushStarted = true;
+    onBroadcast((familyId, data) => {
+        if (data.entity === 'appointments') schedulePush(familyId);
+    });
+};
+
+/** Tests: how long to wait after a change, and a way to wait until every push is over. */
+export const setGooglePushDelayForTests = (ms: number): void => {
+    pushDelayMs = ms;
+};
+
+export const settleGooglePushes = async (): Promise<void> => {
+    while (pushTimers.size > 0 || pushes.size > 0) {
+        await Promise.all([...pushes]);
+        if (pushTimers.size > 0) await new Promise((resolve) => setTimeout(resolve, pushDelayMs + 5));
+    }
+};

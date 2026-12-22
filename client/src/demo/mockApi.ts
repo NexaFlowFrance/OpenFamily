@@ -873,6 +873,10 @@ async function route(method: string, path: string, q: Record<string, string>, bo
     // ── Integrations ────────────────────────────────────────────────────────────
     if (path === '/api/integrations' && method === 'GET') return ok(store.integrations);
     if (path === '/api/integrations/test') return { success: true, message: 'Connection successful (demo).' };
+    if (path === '/api/integrations' && method === 'POST' && body.type === 'googlecalendar') {
+        // The key is not kept, even in the demo: only the calendar is shown.
+        return ok(create('integrations', { type: 'googlecalendar', display_name: 'googlecalendar', base_url: 'https://www.googleapis.com', config: { calendar_id: body.calendar_id }, status: 'connected', last_synced_at: new Date().toISOString(), last_error: null }));
+    }
     if (path === '/api/integrations' && method === 'POST') return ok(create('integrations', { display_name: body.type, base_url: body.base_url, status: 'connected', last_synced_at: new Date().toISOString(), last_error: null, ...body }));
     if (seg[1] === 'integrations' && seg[3] === 'sync') return ok({});
     if (seg[1] === 'integrations' && seg[3] === 'auto-sync' && method === 'PUT') {

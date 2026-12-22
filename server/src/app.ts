@@ -33,6 +33,7 @@ import displayLinksRoutes, { displayPageRouter } from './routes/displayLinks';
 import apiTokensRoutes from './routes/apiTokens';
 import webhooksRoutes from './routes/webhooks';
 import { startWebhookDispatcher } from './lib/webhooks';
+import { startGoogleCalendarPush } from './lib/integrationSync';
 import { buildOpenApiDocument } from './lib/openapi';
 import { loadEnv } from './config/loadEnv';
 import logger, { redactPath } from './lib/logger';
@@ -203,6 +204,7 @@ app.get('/.well-known/assetlinks.json', (req, res) => {
 // API Routes
 // Outgoing webhooks follow what is broadcast to the apps (lib/webhooks).
 startWebhookDispatcher();
+startGoogleCalendarPush();
 
 app.use('/api/auth/login', authRateLimiter);
 app.use('/api/auth/register', authRateLimiter);

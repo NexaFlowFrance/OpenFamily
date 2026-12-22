@@ -104,6 +104,7 @@ OpenFamily は **Cozi や FamilyWall のようなアプリのセルフホスト�
 | **Grocy** | 🥦 買い物と在庫 | 買い物リスト（数量・単位つき）と、在庫をパントリーへ。同期のたびに更新 |
 | **Homebox** | 📦 家財の管理 | メンテナンス予定と保証終了日をカレンダーに表示、在庫の検索、購入した品をボタンひとつで在庫に追加（Homebox 0.26 以降） |
 | **Nextcloud** | ☁️ カレンダー | 自動発見と UID 単位の重複排除つき CalDAV 取り込み。取り込むカレンダーと、その予定の対象メンバーを選べます |
+| **Google カレンダー** | 📅 カレンダー | OpenFamily で書いた予定（繰り返しを含む）を、変更のたびに選んだ Google カレンダーへ送ります。Google のサービス アカウントで接続するので、インターネットから接続できないサーバーでも使えます |
 
 > 🎬 **[Makernix](https://www.youtube.com/@Makernix)** さんに感謝:
 > OpenFamily をセルフホストの家族向けエコシステム（Mealie、Grocy、Home Assistant、Nextcloud）と

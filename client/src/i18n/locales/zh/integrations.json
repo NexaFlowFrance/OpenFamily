@@ -25,7 +25,8 @@
     "connecting": "正在连接……",
     "connectBtn": "连接",
     "encrypted": "凭据使用 AES-256 加密，并且只存储在你的服务器上。",
-    "error": "错误"
+    "error": "错误",
+    "chooseFile": "选择文件"
   },
   "syncs": {
     "recipes": "食谱",
@@ -96,6 +97,19 @@
       "urlPlaceholder": "https://immich.mydomain.com",
       "keyLabel": "API 密钥",
       "keyPlaceholder": "在 Immich > 账号设置 > API 密钥中获取"
+    },
+    "googlecalendar": {
+      "name": "Google 日历",
+      "tagline": "您的约会同步到 Google 日历",
+      "description": "将在 OpenFamily 中写下的约会随时发送到您选择的 Google 日历。即使您的服务器无法从互联网访问也能使用。",
+      "keyLabel": "服务账号密钥（JSON 文件）",
+      "keyPlaceholder": "粘贴密钥文件的内容，或在下方选择该文件",
+      "calendarLabel": "日历 ID",
+      "calendarPlaceholder": "abc123@group.calendar.google.com",
+      "step1": "在 Google Cloud 控制台中创建一个项目，启用 Google Calendar API，然后创建一个服务账号并为其下载 JSON 密钥。",
+      "step2": "在 Google 日历中打开要填写的日历的设置，将其共享给服务账号的地址，并选择“更改活动”权限。",
+      "step3": "在此粘贴密钥，以及同一设置中“集成日历”下显示的日历 ID。",
+      "confirmDisconnect": "断开 Google 日历？OpenFamily 放入该日历的约会将从中移除。"
     }
   },
   "outside": {

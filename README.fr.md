@@ -31,7 +31,7 @@ OpenFamily est une **alternative auto-hébergée à des applications comme Cozi 
 | | |
 |---|---|
 | 📱 **Une vraie application Android** | Un [APK](https://github.com/NexaFlowFrance/OpenFamily/releases/latest/download/OpenFamily.apk) qui se connecte à votre propre serveur, tenu à jour avec Obtainium. Sur les autres téléphones, l'application web s'installe sur l'écran d'accueil. |
-| 🔌 **Ouvert au reste de la maison** | Une [API documentée](API.md) avec jetons personnels et webhooks, et des intégrations avec Home Assistant, [Gladys Assistant](https://github.com/NexaFlowFrance/gladys-openfamily), Mealie, Tandoor, Grocy et Nextcloud. Votre domotique peut lire la journée de la famille et compléter la liste de courses. |
+| 🔌 **Ouvert au reste de la maison** | Une [API documentée](API.md) avec jetons personnels et webhooks, et des intégrations avec Home Assistant, [Gladys Assistant](https://github.com/NexaFlowFrance/gladys-openfamily), Mealie, Tandoor, Grocy, Nextcloud et Google Agenda. Votre domotique peut lire la journée de la famille et compléter la liste de courses. |
 | 🖼️ **À l'aise sur un mur** | Un mode kiosque pour une tablette dans la cuisine, avec écran de veille, et des pages sans connexion pensées pour un cadre e-paper ou une liseuse. |
 | 🤖 **Un assistant qui peut rester à la maison** | Ajoutez des éléments en langage naturel et recevez des idées de menus à partir de vos recettes, avec un modèle local via Ollama ou le fournisseur de votre choix. Facultatif, et éteint tant que vous ne l'avez pas configuré. |
 | 🐳 **En service en une commande** | [Un seul conteneur](#-docker-en-une-commande), rien à configurer. Sous Windows, un installateur sans Docker du tout. |
@@ -96,6 +96,7 @@ Chaque intégration se synchronise quand vous appuyez sur son bouton, ou toute s
 | **Grocy** | 🥦 Courses & stock | La liste de courses avec quantités et unités, et le stock dans le garde-manger (quantité, date de péremption, frigo, congélateur ou placard), tenu à jour à chaque synchronisation |
 | **Homebox** | 📦 Inventaire de la maison | Entretien prévu et fins de garantie dans le calendrier, recherche dans l'inventaire, et ajout d'un article acheté à l'inventaire en un bouton (Homebox 0.26 ou plus récent) |
 | **Nextcloud** | ☁️ Calendrier | Import CalDAV avec découverte automatique ; choix des agendas importés, et des membres à qui leurs événements reviennent |
+| **Google Agenda** | 📅 Calendrier | Les rendez-vous écrits dans OpenFamily envoyés vers un agenda Google de votre choix, au fil des changements, séries comprises. OpenFamily se connecte avec un compte de service Google : cela marche aussi sur un serveur qui n'est pas accessible depuis Internet |
 
 > 🎬 Merci à **[Makernix](https://www.youtube.com/@Makernix)** : c'est lors d'un échange direct avec lui que l'idée des intégrations tierces a émergé.
 

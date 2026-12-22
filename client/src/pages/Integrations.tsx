@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
+import { Textarea } from '../components/ui/Textarea';
 import { Select } from '../components/ui/Select';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/Card';
-import { CheckCircle2, AlertCircle, RefreshCw, Unplug, Plug, X, Clock, CalendarDays, ExternalLink, House, KeyRound, MonitorSmartphone, Sparkles, Webhook, ChevronRight, Package } from 'lucide-react';
+import { CheckCircle2, AlertCircle, RefreshCw, Unplug, Plug, X, Clock, CalendarDays, ExternalLink, House, KeyRound, MonitorSmartphone, Sparkles, Webhook, ChevronRight, Package, FileUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../lib/utils';
 import { intlLocale } from '../i18n/format';
@@ -43,6 +44,10 @@ const BRAND_SVG: Record<string, { path: string; hex: string }> = {
     immich: {
         hex: '4250AF',
         path: 'M11.9863.2695c-2.409 0-5.207 1.091-5.207 3.8946v.1523c1.3428.597 2.9347 1.6629 4.4121 2.9707 1.5713 1.3912 2.8374 2.8821 3.6524 4.2871 1.3997-2.5034 2.3358-5.4784 2.3476-7.373V4.164c0-2.8035-2.796-3.8946-5.205-3.8946m7.5117 4.4903c-.3778-.0081-.7747.0502-1.1914.1855-.0366.0118-.086.0278-.1445.0469-.1525 1.4611-.6756 3.304-1.4629 5.1133-.8373 1.9243-1.8627 3.5898-2.9472 4.7988 2.8132.558 5.9307.5273 7.7363-.0469.0126-.004.0246-.0065.0351-.0097 2.6665-.8666 2.84-3.8636 2.0957-6.1543-.6279-1.9332-2.081-3.89-4.121-3.9336m-14.996.039C2.4618 4.8424 1.0088 6.7973.3809 8.7305c-.7442 2.291-.5708 5.288 2.0957 6.1543l.1445.0468c.982-1.0926 2.4873-2.2761 4.1875-3.2773 1.8088-1.0646 3.619-1.808 5.207-2.1484-1.9483-2.1049-4.4884-3.9132-6.287-4.5098l-.0352-.0117c-.4167-.1354-.8136-.1936-1.1914-.1856m4.6718 6.7578c-2.6038 1.2025-5.1088 3.0598-6.2324 4.586l-.0215.0293c-1.6478 2.2683-.0272 4.7953 1.9219 6.211 1.9487 1.4159 4.8518 2.1765 6.5-.0919.0228-.0309.0536-.071.0898-.121-.7356-1.2717-1.396-3.0718-1.8222-4.9981-.4534-2.0492-.6023-4-.4356-5.6153m1.0723 3.338c.3387 2.8478 1.3315 5.8037 2.4355 7.3437l.0215.0293c1.6478 2.2683 4.551 1.5078 6.5.0918 1.9487-1.416 3.5697-3.943 1.9219-6.211-.0228-.0309-.0517-.073-.0879-.123-1.4367.3066-3.3522.3794-5.3164.1894-2.089-.2017-3.9895-.6623-5.4746-1.3203',
+    },
+    googlecalendar: {
+        hex: '4285F4',
+        path: 'M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z',
     },
     nextcloud: {
         hex: '0082C9',
@@ -88,13 +93,14 @@ interface Integration {
     last_error: string | null;
     /** Sync by itself every so many hours, 0 for only on demand (issue #176). */
     auto_sync_hours?: number;
+    config?: Record<string, unknown> | null;
 }
 
 interface FieldDef {
     key: string;
     label: string;
     placeholder: string;
-    type: 'text' | 'url' | 'password';
+    type: 'text' | 'url' | 'password' | 'json';
     optional?: boolean;
 }
 
@@ -105,6 +111,8 @@ interface CatalogItem {
     description: string;
     syncs: string[];
     fields: FieldDef[];
+    /** How to get what the fields ask for, when it takes more than one place. */
+    steps?: string[];
 }
 
 const Integrations: React.FC = () => {
@@ -177,6 +185,22 @@ const Integrations: React.FC = () => {
                 { key: 'base_url', label: t('integrations:catalog.nextcloud.urlLabel'), placeholder: t('integrations:catalog.nextcloud.urlPlaceholder'), type: 'url' },
                 { key: 'username', label: t('integrations:catalog.nextcloud.userLabel'), placeholder: t('integrations:catalog.nextcloud.userPlaceholder'), type: 'text' },
                 { key: 'password', label: t('integrations:catalog.nextcloud.passwordLabel'), placeholder: t('integrations:catalog.nextcloud.passwordPlaceholder'), type: 'password' },
+            ],
+        },
+        {
+            id: 'googlecalendar',
+            name: t('integrations:catalog.googlecalendar.name'),
+            tagline: t('integrations:catalog.googlecalendar.tagline'),
+            description: t('integrations:catalog.googlecalendar.description'),
+            syncs: [t('integrations:syncs.appointments')],
+            fields: [
+                { key: 'service_account', label: t('integrations:catalog.googlecalendar.keyLabel'), placeholder: t('integrations:catalog.googlecalendar.keyPlaceholder'), type: 'json' },
+                { key: 'calendar_id', label: t('integrations:catalog.googlecalendar.calendarLabel'), placeholder: t('integrations:catalog.googlecalendar.calendarPlaceholder'), type: 'text' },
+            ],
+            steps: [
+                t('integrations:catalog.googlecalendar.step1'),
+                t('integrations:catalog.googlecalendar.step2'),
+                t('integrations:catalog.googlecalendar.step3'),
             ],
         },
         {
@@ -260,8 +284,12 @@ const Integrations: React.FC = () => {
         }
     };
 
-    const handleDisconnect = async (id: string) => {
-        if (!confirm(t('integrations:confirmDisconnect'))) return;
+    const handleDisconnect = async (id: string, type: string) => {
+        // Google Calendar takes its events away from the calendar: said before.
+        const question = type === 'googlecalendar'
+            ? t('integrations:catalog.googlecalendar.confirmDisconnect')
+            : t('integrations:confirmDisconnect');
+        if (!confirm(question)) return;
         await api.delete(`/api/integrations/${id}`);
         setIntegrations((prev) => prev.filter((i) => i.id !== id));
     };
@@ -343,7 +371,12 @@ const Integrations: React.FC = () => {
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-micro text-muted-foreground truncate">{integ.base_url}</p>
+                                        <p className="text-micro text-muted-foreground truncate">
+                                            {/* Google is always at the same address: the calendar says more. */}
+                                            {item.id === 'googlecalendar' && typeof integ.config?.calendar_id === 'string'
+                                                ? integ.config.calendar_id
+                                                : integ.base_url}
+                                        </p>
                                         {integ.last_error && (
                                             <p className="text-micro text-danger mt-0.5 line-clamp-1">{integ.last_error}</p>
                                         )}
@@ -378,7 +411,7 @@ const Integrations: React.FC = () => {
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => handleDisconnect(integ.id)}
+                                            onClick={() => handleDisconnect(integ.id, integ.type)}
                                             title={t('integrations:disconnectTitle')}
                                             className="p-2 rounded-input text-muted-foreground hover:bg-danger/10 hover:text-danger transition-colors"
                                         >
@@ -469,9 +502,9 @@ const Integrations: React.FC = () => {
                 const item = CATALOG.find((c) => c.id === activeModal)!;
                 const canSubmit = item.fields.filter((f) => !f.optional).every((f) => formValues[f.key]);
                 return (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
                         <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={closeModal} />
-                        <Card className="relative w-full max-w-md shadow-lg" hover={false}>
+                        <Card className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-lg" hover={false}>
                             <CardHeader className="pb-4">
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="flex items-center gap-3">
@@ -495,7 +528,40 @@ const Integrations: React.FC = () => {
                                 </div>
                             </CardHeader>
                             <CardContent className="space-y-4">
-                                {item.fields.map((field) => (
+                                {item.steps && (
+                                    <ol className="list-decimal space-y-1.5 rounded-input border border-border bg-surface-2/60 py-3 pl-8 pr-3 text-caption text-muted-foreground">
+                                        {item.steps.map((step) => <li key={step}>{step}</li>)}
+                                    </ol>
+                                )}
+                                {item.fields.map((field) => field.type === 'json' ? (
+                                    <div key={field.key} className="space-y-2">
+                                        <Textarea
+                                            label={field.label}
+                                            placeholder={field.placeholder}
+                                            spellCheck={false}
+                                            autoComplete="off"
+                                            className="min-h-[88px] font-mono text-micro"
+                                            value={formValues[field.key] || ''}
+                                            onChange={(e) => setFormValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                                        />
+                                        {/* On a phone, the downloaded key is easier to pick than to paste. */}
+                                        <label className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-input border border-border px-3 py-1.5 text-caption text-foreground hover:bg-surface-2">
+                                            <FileUp className="h-3.5 w-3.5 shrink-0" />
+                                            <span className="truncate">{t('integrations:modal.chooseFile')}</span>
+                                            <input
+                                                type="file"
+                                                accept="application/json,.json"
+                                                className="sr-only"
+                                                onChange={(e) => {
+                                                    const file = e.target.files?.[0];
+                                                    e.target.value = '';
+                                                    if (!file || file.size > 20_000) return;
+                                                    void file.text().then((text) => setFormValues((prev) => ({ ...prev, [field.key]: text })));
+                                                }}
+                                            />
+                                        </label>
+                                    </div>
+                                ) : (
                                     <Input
                                         key={field.key}
                                         label={field.label}

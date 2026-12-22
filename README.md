@@ -104,6 +104,7 @@ Connect OpenFamily to the rest of your self-hosted setup from the Integrations p
 | **Grocy** | 🥦 Shopping & stock | The shopping list with amounts and units, and the stock into the pantry (quantity, best-before date, fridge, freezer or cupboard), kept up to date at each sync |
 | **Homebox** | 📦 Home inventory | Scheduled maintenance and warranty ends in the calendar, inventory search, and a bought item added to the inventory with one button (Homebox 0.26 or later) |
 | **Nextcloud** | ☁️ Calendar | CalDAV import with auto-discovery and per-UID deduplication; choose which calendars come in, and who their events are for |
+| **Google Calendar** | 📅 Calendar | The appointments written in OpenFamily sent to a Google calendar you choose, as they change, series included. OpenFamily signs in with a Google service account, so it works on a server that cannot be reached from the Internet |
 
 > 🎬 Thanks to **[Makernix](https://www.youtube.com/@Makernix)**: the idea of connecting
 > OpenFamily to the self-hosted family ecosystem (Mealie, Grocy, Home Assistant, Nextcloud)

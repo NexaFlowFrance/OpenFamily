@@ -25,7 +25,8 @@
     "connecting": "Verbinde…",
     "connectBtn": "Verbinden",
     "encrypted": "Zugangsdaten werden mit AES-256 verschlüsselt und nur auf deinem Server gespeichert.",
-    "error": "Fehler"
+    "error": "Fehler",
+    "chooseFile": "Datei auswählen"
   },
   "syncs": {
     "recipes": "Rezepte",
@@ -96,6 +97,19 @@
       "urlPlaceholder": "https://immich.meinedomain.de",
       "keyLabel": "API-Schlüssel",
       "keyPlaceholder": "Aus Immich > Kontoeinstellungen > API-Schlüssel"
+    },
+    "googlecalendar": {
+      "name": "Google Kalender",
+      "tagline": "Eure Termine im Google Kalender",
+      "description": "Sendet die in OpenFamily eingetragenen Termine an einen Google Kalender eurer Wahl, bei jeder Änderung. Funktioniert auch, wenn euer Server nicht aus dem Internet erreichbar ist.",
+      "keyLabel": "Schlüssel des Dienstkontos (JSON-Datei)",
+      "keyPlaceholder": "Inhalt der Schlüsseldatei einfügen oder die Datei unten auswählen",
+      "calendarLabel": "Kalender-ID",
+      "calendarPlaceholder": "abc123@group.calendar.google.com",
+      "step1": "Erstellt in der Google Cloud Console ein Projekt, aktiviert die Google Calendar API, legt dann ein Dienstkonto an und ladet einen JSON-Schlüssel dafür herunter.",
+      "step2": "Öffnet im Google Kalender die Einstellungen des zu füllenden Kalenders und teilt ihn mit der Adresse des Dienstkontos, mit „Änderungen an Terminen vornehmen“.",
+      "step3": "Fügt hier den Schlüssel ein, dazu die Kalender-ID, die in denselben Einstellungen unter „Kalender integrieren“ steht.",
+      "confirmDisconnect": "Google Kalender trennen? Die Termine, die OpenFamily in diesen Kalender gestellt hat, werden daraus entfernt."
     }
   },
   "outside": {

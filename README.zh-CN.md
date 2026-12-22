@@ -102,6 +102,7 @@ OpenFamily 是 **Cozi 和 FamilyWall 等应用的自托管替代方案**：将�
 | **Grocy** | 🥦 购物与库存 | 购物清单（含数量和单位），库存导入储藏室并在每次同步时更新 |
 | **Homebox** | 📦 家庭物品清单 | 维护计划和保修到期日进入日历，可搜索库存，并可一键把买到的物品加入库存（需要 Homebox 0.26 或更高版本） |
 | **Nextcloud** | ☁️ 日历 | 通过自动发现和按 UID 去重导入 CalDAV；可选择要导入的日历，以及其中事件属于哪些成员 |
+| **Google 日历** | 📅 日历 | 将在 OpenFamily 中写下的约会（包括重复约会）随时发送到您选择的 Google 日历。OpenFamily 通过 Google 服务账号连接，因此服务器无法从互联网访问时也能使用 |
 
 > 🎬 感谢 **[Makernix](https://www.youtube.com/@Makernix)**：将 OpenFamily 与自托管家庭生态系统
 > （Mealie、Grocy、Home Assistant、Nextcloud）连接起来的想法，来自与他的一次直接交流。

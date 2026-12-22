@@ -184,6 +184,9 @@ can shift based on feedback: issues and discussions are welcome.
   recipes dragged onto the planner.
 - **Overlaps that warn** *(v2.5)*: two planning entries at the same time are
   saved, with a warning on both.
+- **Google Calendar** *(v2.6)*: the appointments written in OpenFamily sent to
+  a Google calendar, as they change. Works on a server that cannot be reached
+  from the Internet.
 
 ## Under consideration
 
@@ -193,8 +196,8 @@ can shift based on feedback: issues and discussions are welcome.
   Dutch and more, ideally through a community translation workflow
   (e.g. Weblate). Contributions welcome.
 - **Two-way Google Calendar / CalDAV sync** (today: one-way from Nextcloud or any
-  iCal address, including Google, plus iCal export). CalDAV two-way first (covers Nextcloud, iCloud, Fastmail), Google later
-  (OAuth verification burden).
+  iCal address, including Google, plus iCal export, and OpenFamily's appointments
+  sent to a Google calendar). CalDAV two-way next (covers Nextcloud, iCloud, Fastmail).
 - **Self-hosted family location**: private location sharing via OwnTracks /
   Traccar / Home Assistant `device_tracker`, plus geo-reminders ("you're near the
   supermarket, 5 items on the list"). Would replace the static planning on the

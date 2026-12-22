@@ -25,7 +25,8 @@
     "connecting": "Conectando…",
     "connectBtn": "Conectar",
     "encrypted": "As credenciais são criptografadas com AES-256 e armazenadas apenas no seu servidor.",
-    "error": "Erro"
+    "error": "Erro",
+    "chooseFile": "Escolher o arquivo"
   },
   "syncs": {
     "recipes": "Receitas",
@@ -96,6 +97,19 @@
       "urlPlaceholder": "https://immich.meudominio.com",
       "keyLabel": "Chave de API",
       "keyPlaceholder": "Obtida em Immich > Configurações de conta > Chaves de API"
+    },
+    "googlecalendar": {
+      "name": "Google Agenda",
+      "tagline": "Seus compromissos no Google Agenda",
+      "description": "Envia os compromissos escritos no OpenFamily para uma agenda do Google à sua escolha, conforme mudam. Funciona mesmo quando o seu servidor não é acessível pela Internet.",
+      "keyLabel": "Chave da conta de serviço (arquivo JSON)",
+      "keyPlaceholder": "Cole o conteúdo do arquivo de chave, ou escolha o arquivo abaixo",
+      "calendarLabel": "ID da agenda",
+      "calendarPlaceholder": "abc123@group.calendar.google.com",
+      "step1": "No console do Google Cloud, crie um projeto, ative a API Google Calendar, depois crie uma conta de serviço e baixe uma chave JSON para ela.",
+      "step2": "No Google Agenda, abra as configurações da agenda a preencher e compartilhe-a com o endereço da conta de serviço, com “Fazer alterações nos eventos”.",
+      "step3": "Cole a chave aqui, com o ID da agenda mostrado em “Integrar agenda” nas mesmas configurações.",
+      "confirmDisconnect": "Desconectar o Google Agenda? Os compromissos que o OpenFamily colocou nessa agenda serão retirados dela."
     }
   },
   "outside": {

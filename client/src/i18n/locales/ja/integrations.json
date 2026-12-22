@@ -25,7 +25,8 @@
     "connecting": "接続中…",
     "connectBtn": "接続",
     "encrypted": "認証情報は AES-256 で暗号化され、お使いのサーバーにのみ保存されます。",
-    "error": "エラー"
+    "error": "エラー",
+    "chooseFile": "ファイルを選ぶ"
   },
   "syncs": {
     "recipes": "レシピ",
@@ -96,6 +97,19 @@
       "urlPlaceholder": "https://immich.mydomain.com",
       "keyLabel": "APIキー",
       "keyPlaceholder": "Immich > Account settings > API keys から取得"
+    },
+    "googlecalendar": {
+      "name": "Google カレンダー",
+      "tagline": "予定を Google カレンダーに",
+      "description": "OpenFamily で書いた予定を、変更のたびに選んだ Google カレンダーへ送ります。サーバーがインターネットから接続できなくても使えます。",
+      "keyLabel": "サービス アカウントのキー（JSON ファイル）",
+      "keyPlaceholder": "キー ファイルの内容を貼り付けるか、下でファイルを選んでください",
+      "calendarLabel": "カレンダー ID",
+      "calendarPlaceholder": "abc123@group.calendar.google.com",
+      "step1": "Google Cloud コンソールでプロジェクトを作成し、Google Calendar API を有効にしてから、サービス アカウントを作成して JSON キーをダウンロードします。",
+      "step2": "Google カレンダーで書き込み先のカレンダーの設定を開き、サービス アカウントのアドレスと「予定の変更」の権限で共有します。",
+      "step3": "ここにキーを貼り付け、同じ設定の「カレンダーの統合」にあるカレンダー ID を入力します。",
+      "confirmDisconnect": "Google カレンダーとの接続を解除しますか？OpenFamily がそのカレンダーに入れた予定は削除されます。"
     }
   },
   "outside": {

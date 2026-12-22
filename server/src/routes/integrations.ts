@@ -16,6 +16,10 @@ import {
 import {
     testImmichConnection, fetchImmichRandomPhoto, listImmichAlbums, immichPhotoChoice, parseImmichPhotoChoice,
 } from '../services/integrations/immich';
+import {
+    GOOGLE_API_BASE, parseCalendarId, parseServiceAccountKey, removeGoogleEvents, sentGoogleEvents, testGoogleCalendarConnection,
+} from '../services/integrations/googlecalendar';
+import { logger } from '../lib/logger';
 import { broadcast } from '../lib/broadcaster';
 import {
     AUTO_SYNC_HOURS, AUTO_SYNC_TYPES, runIntegrationSync, SyncAlreadyRunningError, type IntegrationRow,
@@ -360,6 +364,12 @@ router.post('/test', requireParent, async (req: AuthRequest, res) => {
     const { type, base_url, apiKey, token, ha_entity_id } = req.body as Record<string, string>;
     const cleanUrl = (base_url || '').replace(/\/$/, '');
 
+    // Google is always at the same address: only the key and the calendar are given.
+    if (type === 'googlecalendar') {
+        const body = req.body as Record<string, unknown>;
+        return res.json(await testGoogleCalendarConnection(body.service_account, body.calendar_id));
+    }
+
     try {
         await assertSafeIntegrationUrl(cleanUrl);
 
@@ -382,7 +392,20 @@ router.post('/test', requireParent, async (req: AuthRequest, res) => {
 
 // POST /api/integrations - connect
 router.post('/', requireParent, async (req: AuthRequest, res) => {
-    const { type, base_url, display_name, config: configFromBody, apiKey, token, username, password, ha_entity_id } = req.body as Record<string, string> & { config?: object };
+    const { type, display_name, config: configFromBody, apiKey, token, username, password, ha_entity_id } = req.body as Record<string, string> & { config?: object };
+    let { base_url } = req.body as Record<string, string>;
+
+    // Google Calendar (#184): a service account's key, and the calendar it may write to.
+    let googleKey: ReturnType<typeof parseServiceAccountKey> = null;
+    let googleCalendarId: string | null = null;
+    if (type === 'googlecalendar') {
+        const body = req.body as Record<string, unknown>;
+        googleKey = parseServiceAccountKey(body.service_account);
+        googleCalendarId = parseCalendarId(body.calendar_id);
+        if (!googleKey) return res.status(400).json({ success: false, error: "Ce n'est pas la clé JSON d'un compte de service Google" });
+        if (!googleCalendarId) return res.status(400).json({ success: false, error: "Identifiant d'agenda invalide" });
+        base_url = GOOGLE_API_BASE;
+    }
 
     if (!type || !base_url) {
         return res.status(400).json({ success: false, error: 'type et base_url sont requis' });
@@ -393,6 +416,7 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
     if (token) credentials.token = token;
     if (username) credentials.username = username;
     if (password) credentials.password = password;
+    if (googleKey) Object.assign(credentials, googleKey);
 
     // Merge any integration-specific config fields
     const extraConfig: Record<string, string> = {};
@@ -402,6 +426,7 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
         return res.status(400).json({ success: false, error: TOO_MANY_TODO_ENTITIES });
     }
     if (todoEntityIds.length > 0) extraConfig.ha_entity_id = todoEntityIds.join(', ');
+    if (googleCalendarId) extraConfig.calendar_id = googleCalendarId;
     const config = Object.keys(extraConfig).length > 0 ? { ...(configFromBody || {}), ...extraConfig } : (configFromBody || {});
 
     const cleanUrl = base_url.replace(/\/$/, '');
@@ -435,6 +460,17 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
             [req.userId, type, display_name || type, cleanUrl, encrypted, JSON.stringify(config || {})]
         );
         res.json({ success: true, data: result.rows[0] });
+        // The calendar gets the family's appointments at once, not at the next change.
+        if (type === 'googlecalendar') {
+            const integ = await query(
+                'SELECT id, family_id, type, base_url, encrypted_credentials, config FROM integrations WHERE id = $1',
+                [result.rows[0].id]
+            );
+            void runIntegrationSync(integ.rows[0] as IntegrationRow).catch((error) => {
+                if (error instanceof SyncAlreadyRunningError) return;
+                logger.warn('integration.google_push_failed', { error: error instanceof Error ? error.message : String(error) });
+            });
+        }
     } catch {
         res.status(500).json({ success: false, error: 'Internal server error' });
     }
@@ -491,6 +527,12 @@ router.put('/:id/auto-sync', requireParent, async (req: AuthRequest, res) => {
 // DELETE /api/integrations/:id
 router.delete('/:id', requireParent, async (req: AuthRequest, res) => {
     try {
+        // What was sent to Google is read before the integration and its records go.
+        const before = await query(
+            "SELECT type, encrypted_credentials FROM integrations WHERE id = $1 AND family_id = $2 AND type = 'googlecalendar'",
+            [req.params.id, req.userId]
+        );
+        const googleSent = before.rows.length > 0 ? await sentGoogleEvents(req.params.id) : [];
         const result = await query(
             'DELETE FROM integrations WHERE id = $1 AND family_id = $2 RETURNING id, type',
             [req.params.id, req.userId]
@@ -503,6 +545,12 @@ router.delete('/:id', requireParent, async (req: AuthRequest, res) => {
             broadcast(req.userId!, { type: 'update', entity: 'appointments', action: 'deleted' });
         }
         res.json({ success: true });
+        // The events OpenFamily put in the Google calendar are taken away with it.
+        if (googleSent.length > 0 && before.rows[0].encrypted_credentials) {
+            void removeGoogleEvents(before.rows[0].encrypted_credentials, googleSent).catch((error) => {
+                logger.warn('integration.google_cleanup_failed', { error: error instanceof Error ? error.message : String(error) });
+            });
+        }
     } catch {
         res.status(500).json({ success: false, error: 'Internal server error' });
     }

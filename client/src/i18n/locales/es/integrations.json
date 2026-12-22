@@ -25,7 +25,8 @@
     "connecting": "Conectando…",
     "connectBtn": "Conectar",
     "encrypted": "Las credenciales se cifran con AES-256 y se guardan solo en tu servidor.",
-    "error": "Error"
+    "error": "Error",
+    "chooseFile": "Elegir el archivo"
   },
   "syncs": {
     "recipes": "Recetas",
@@ -96,6 +97,19 @@
       "urlPlaceholder": "https://immich.midominio.com",
       "keyLabel": "Clave API",
       "keyPlaceholder": "Desde Immich > Ajustes de cuenta > Claves API"
+    },
+    "googlecalendar": {
+      "name": "Google Calendar",
+      "tagline": "Tus citas en Google Calendar",
+      "description": "Envía las citas escritas en OpenFamily a un calendario de Google que elijas, a medida que cambian. Funciona aunque tu servidor no sea accesible desde Internet.",
+      "keyLabel": "Clave de la cuenta de servicio (archivo JSON)",
+      "keyPlaceholder": "Pega el contenido del archivo de clave, o elige el archivo abajo",
+      "calendarLabel": "ID del calendario",
+      "calendarPlaceholder": "abc123@group.calendar.google.com",
+      "step1": "En la consola de Google Cloud, crea un proyecto, activa la API de Google Calendar, luego crea una cuenta de servicio y descarga una clave JSON para ella.",
+      "step2": "En Google Calendar, abre la configuración del calendario que quieres llenar y compártelo con la dirección de la cuenta de servicio, con «Hacer cambios en eventos».",
+      "step3": "Pega aquí la clave, con el ID del calendario que aparece en «Integrar el calendario» en la misma configuración.",
+      "confirmDisconnect": "¿Desconectar Google Calendar? Las citas que OpenFamily puso en ese calendario se quitarán de él."
     }
   },
   "outside": {

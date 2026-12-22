@@ -494,4 +494,21 @@ export const coreMigrations: readonly Migration[] = [
              WHERE a.subscription_id = s.id AND a.family_member_ids IS DISTINCT FROM s.family_member_ids`,
         ],
     },
+    {
+        // The family's appointments sent to a Google calendar (#184): each
+        // event written there, with the appointment it comes from and a hash
+        // of what was sent, so that only what changed is sent again and what
+        // was removed here is removed there.
+        id: 'core/0024-google-calendar-push',
+        statements: [
+            `CREATE TABLE IF NOT EXISTS google_calendar_events (
+                integration_id UUID NOT NULL REFERENCES integrations(id) ON DELETE CASCADE,
+                event_id TEXT NOT NULL,
+                appointment_id UUID NOT NULL,
+                calendar_id TEXT NOT NULL,
+                hash TEXT NOT NULL,
+                PRIMARY KEY (integration_id, event_id)
+            )`,
+        ],
+    },
 ];

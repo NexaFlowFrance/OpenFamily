@@ -25,7 +25,8 @@
     "connecting": "Connecting…",
     "connectBtn": "Connect",
     "encrypted": "Credentials are AES-256 encrypted and stored on your server only.",
-    "error": "Error"
+    "error": "Error",
+    "chooseFile": "Choose the file"
   },
   "syncs": {
     "recipes": "Recipes",
@@ -96,6 +97,19 @@
       "urlPlaceholder": "https://immich.mydomain.com",
       "keyLabel": "API key",
       "keyPlaceholder": "From Immich > Account settings > API keys"
+    },
+    "googlecalendar": {
+      "name": "Google Calendar",
+      "tagline": "Your appointments in Google Calendar",
+      "description": "Send the appointments written in OpenFamily to a Google calendar you choose, as they change. Works even when your server cannot be reached from the Internet.",
+      "keyLabel": "Service account key (JSON file)",
+      "keyPlaceholder": "Paste the content of the key file, or choose the file below",
+      "calendarLabel": "Calendar ID",
+      "calendarPlaceholder": "abc123@group.calendar.google.com",
+      "step1": "In the Google Cloud console, create a project, turn on the Google Calendar API, then create a service account and download a JSON key for it.",
+      "step2": "In Google Calendar, open the settings of the calendar to fill and share it with the service account’s address, with “Make changes to events”.",
+      "step3": "Paste the key here, with the calendar ID shown under “Integrate calendar” in the same settings.",
+      "confirmDisconnect": "Disconnect Google Calendar? The appointments OpenFamily put in that calendar will be removed from it."
     }
   },
   "outside": {

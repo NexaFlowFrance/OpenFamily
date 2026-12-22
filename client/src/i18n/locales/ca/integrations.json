@@ -25,7 +25,8 @@
     "connecting": "Connectant…",
     "connectBtn": "Connecta",
     "encrypted": "Les credencials es xifren amb AES-256 i només es desen al teu servidor.",
-    "error": "Error"
+    "error": "Error",
+    "chooseFile": "Tria el fitxer"
   },
   "syncs": {
     "recipes": "Receptes",
@@ -96,6 +97,19 @@
       "urlPlaceholder": "https://immich.mydomain.com",
       "keyLabel": "Clau de l'API",
       "keyPlaceholder": "de Immich > compte configuració > API keys"
+    },
+    "googlecalendar": {
+      "name": "Google Calendar",
+      "tagline": "Les vostres cites a Google Calendar",
+      "description": "Envia les cites escrites a OpenFamily a un calendari de Google que triïs, a mesura que canvien. Funciona encara que el teu servidor no sigui accessible des d’Internet.",
+      "keyLabel": "Clau del compte de servei (fitxer JSON)",
+      "keyPlaceholder": "Enganxa el contingut del fitxer de clau, o tria el fitxer a sota",
+      "calendarLabel": "ID del calendari",
+      "calendarPlaceholder": "abc123@group.calendar.google.com",
+      "step1": "A la consola de Google Cloud, crea un projecte, activa l’API de Google Calendar, després crea un compte de servei i baixa’n una clau JSON.",
+      "step2": "A Google Calendar, obre la configuració del calendari que vols omplir i comparteix-lo amb l’adreça del compte de servei, amb «Fer canvis als esdeveniments».",
+      "step3": "Enganxa aquí la clau, amb l’ID del calendari que surt a «Integra el calendari» a la mateixa configuració.",
+      "confirmDisconnect": "Vols desconnectar Google Calendar? Les cites que OpenFamily ha posat en aquest calendari se’n trauran."
     }
   },
   "outside": {

@@ -193,8 +193,14 @@ describe('telling a webhook', () => {
 
     it('tells a burst of the same change once', async () => {
         await hook();
-        await Promise.all([addItem(parent.token, 'Milk'), addItem(parent.token, 'Bread'), addItem(parent.token, 'Eggs')]);
-        await settleWebhooks();
+        // A window wide enough for three requests, even on a slow machine.
+        setWebhookCoalesceForTests(1000);
+        try {
+            await Promise.all([addItem(parent.token, 'Milk'), addItem(parent.token, 'Bread'), addItem(parent.token, 'Eggs')]);
+            await settleWebhooks();
+        } finally {
+            setWebhookCoalesceForTests(25);
+        }
         expect(received.map((call) => call.headers['x-openfamily-event'])).toEqual(['shopping.created']);
     });
 

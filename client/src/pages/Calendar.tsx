@@ -13,6 +13,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useCategories } from '../hooks/useCategories';
 import ReminderPicker, { reminderMinutesOf } from '../components/app/ReminderPicker';
 import ExternalCalendars from '../components/app/ExternalCalendars';
+import { getEventColors, splitBarBackground, splitDotBackground, splitTintBackground } from '../lib/eventColors';
 
 interface Appointment {
     id: string;
@@ -793,7 +794,9 @@ const Calendar: React.FC = () => {
                                 </p>
                             ) : (
                                 <div className="space-y-2">
-                                    {searchResults.map((apt) => (
+                                    {searchResults.map((apt) => {
+                                        const colors = getEventColors(apt);
+                                        return (
                                         <button
                                             key={apt.id}
                                             type="button"
@@ -802,7 +805,7 @@ const Calendar: React.FC = () => {
                                         >
                                             <span
                                                 className="mt-1 h-4 w-4 flex-shrink-0 rounded-full border border-border"
-                                                style={{ backgroundColor: apt.color || '#DC4A60' }}
+                                                style={{ background: splitDotBackground(colors) }}
                                             />
                                             <div className="min-w-0 flex-1">
                                                 <div className="font-semibold text-body">
@@ -824,7 +827,8 @@ const Calendar: React.FC = () => {
                                                 {(apt.family_members_data || []).length > 0 && (
                                                     <div className="mt-2 flex flex-wrap gap-1">
                                                         {(apt.family_members_data || []).map((member) => (
-                                                            <Badge key={member.id} variant="primary">
+                                                            <Badge key={member.id} variant="primary" className="inline-flex items-center gap-1">
+                                                                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: member.color }} />
                                                                 {member.name}
                                                             </Badge>
                                                         ))}
@@ -832,7 +836,8 @@ const Calendar: React.FC = () => {
                                                 )}
                                             </div>
                                         </button>
-                                    ))}
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>
@@ -921,44 +926,54 @@ const Calendar: React.FC = () => {
                                         on the day lists its events. */}
                                     {dayAppointments.length > 0 && (
                                         <div className="flex flex-wrap items-center justify-center gap-0.5 sm:hidden" aria-hidden>
-                                            {dayAppointments.slice(0, 4).map((apt) => (
-                                                <span
-                                                    key={apt.occurrence_id || apt.id}
-                                                    className="h-1.5 w-1.5 rounded-full"
-                                                    style={{ backgroundColor: apt.color || '#DC4A60' }}
-                                                />
-                                            ))}
+                                            {dayAppointments.slice(0, 4).map((apt) => {
+                                                const colors = getEventColors(apt);
+                                                return (
+                                                    <span
+                                                        key={apt.occurrence_id || apt.id}
+                                                        className={colors.length > 1 ? 'h-2 w-2 rounded-full' : 'h-1.5 w-1.5 rounded-full'}
+                                                        style={{ background: splitDotBackground(colors) }}
+                                                    />
+                                                );
+                                            })}
                                             {dayAppointments.length > 4 && (
                                                 <span className="text-[9px] leading-none text-muted-foreground">+{dayAppointments.length - 4}</span>
                                             )}
                                         </div>
                                     )}
                                     <div className="hidden space-y-1 sm:block">
-                                        {dayAppointments.slice(0, 3).map((apt) => (
-                                            <div
-                                                key={apt.occurrence_id || apt.id}
-                                                onClick={(e) => {
-                                                    e.stopPropagation();
-                                                    handleEdit(apt);
-                                                }}
-                                                className="text-[10px] p-1 rounded truncate hover:shadow-sm transition-shadow"
-                                                style={{
-                                                    backgroundColor: `${apt.color || '#DC4A60'}20`,
-                                                    borderLeft: `3px solid ${apt.color || '#DC4A60'}`,
-                                                }}
-                                            >
-                                                <div className="font-medium truncate">
-                                                    {apt.kind === 'birthday' && <Cake className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden="true" />}
-                                                    {apt.title}
-                                                </div>
-                                                {/* A birthday lasts the day: it has no hour to show. */}
-                                                {apt.kind !== 'birthday' && (
-                                                    <div className="text-muted-foreground">
-                                                        {formatTime(apt.start_time)}
+                                        {dayAppointments.slice(0, 3).map((apt) => {
+                                            const colors = getEventColors(apt);
+                                            return (
+                                                <div
+                                                    key={apt.occurrence_id || apt.id}
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        handleEdit(apt);
+                                                    }}
+                                                    className="relative overflow-hidden rounded py-1 pl-2 pr-1 text-[10px] truncate hover:shadow-sm transition-shadow"
+                                                    style={{
+                                                        background: splitTintBackground(colors, '20'),
+                                                    }}
+                                                >
+                                                    <span
+                                                        aria-hidden="true"
+                                                        className="absolute inset-y-0 left-0 w-[4px]"
+                                                        style={{ background: splitBarBackground(colors, 'to bottom') }}
+                                                    />
+                                                    <div className="font-medium truncate">
+                                                        {apt.kind === 'birthday' && <Cake className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden="true" />}
+                                                        {apt.title}
                                                     </div>
-                                                )}
-                                            </div>
-                                        ))}
+                                                    {/* A birthday lasts the day: it has no hour to show. */}
+                                                    {apt.kind !== 'birthday' && (
+                                                        <div className="text-muted-foreground">
+                                                            {formatTime(apt.start_time)}
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
                                         {dayAppointments.length > 3 && (
                                             <div className="text-[10px] text-muted-foreground text-center">
                                                 {t('calendar:moreOthers', { count: dayAppointments.length - 3 })}
@@ -981,14 +996,16 @@ const Calendar: React.FC = () => {
                             .filter((apt) => new Date(apt.start_time) >= new Date())
                             .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())
                             .slice(0, 5)
-                            .map((apt) => (
+                            .map((apt) => {
+                                const colors = getEventColors(apt);
+                                return (
                                 <div
                                     key={apt.occurrence_id || apt.id}
-                                    className="flex items-start gap-4 p-4 bg-nexus-background rounded-lg hover:shadow-sm transition-shadow"
+                                    className="flex items-stretch gap-4 p-4 bg-nexus-background rounded-lg hover:shadow-sm transition-shadow"
                                 >
                                     <div
-                                        className="w-1 h-full rounded-full"
-                                        style={{ backgroundColor: apt.color || '#DC4A60' }}
+                                        className="w-1.5 flex-shrink-0 rounded-full"
+                                        style={{ background: splitBarBackground(colors, 'to bottom') }}
                                     />
                                     <div className="flex-1 min-w-0">
                                         <h4 className="font-semibold text-body mb-1 break-words">
@@ -1023,7 +1040,8 @@ const Calendar: React.FC = () => {
                                         {(apt.family_members_data || []).length > 0 && apt.kind !== 'birthday' && (
                                             <div className="mt-2 flex flex-wrap gap-1">
                                                 {(apt.family_members_data || []).map((m) => (
-                                                    <Badge key={m.id} variant="primary">
+                                                    <Badge key={m.id} variant="primary" className="inline-flex items-center gap-1">
+                                                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: m.color }} />
                                                         {m.name}
                                                     </Badge>
                                                 ))}
@@ -1043,7 +1061,8 @@ const Calendar: React.FC = () => {
                                         )}
                                     </div>
                                 </div>
-                            ))}
+                                );
+                            })}
                         {appointments.filter((apt) => new Date(apt.start_time) >= new Date()).length === 0 && (
                             <p className="text-center text-muted-foreground py-8">
                                 {t('calendar:upcoming.empty')}
@@ -1548,7 +1567,9 @@ const Calendar: React.FC = () => {
                                     new Date(a.start_time).getTime() -
                                     new Date(b.start_time).getTime()
                             )
-                            .map((apt) => (
+                            .map((apt) => {
+                                const colors = getEventColors(apt);
+                                return (
                                 <button
                                     key={apt.occurrence_id || apt.id}
                                     type="button"
@@ -1560,7 +1581,7 @@ const Calendar: React.FC = () => {
                                 >
                                     <span
                                         className="mt-1 h-4 w-4 flex-shrink-0 rounded-full border border-border"
-                                        style={{ backgroundColor: apt.color || '#DC4A60' }}
+                                        style={{ background: splitDotBackground(colors) }}
                                     />
                                     <div className="min-w-0 flex-1">
                                         <div className="font-semibold text-body">
@@ -1579,9 +1600,20 @@ const Calendar: React.FC = () => {
                                                 {apt.description}
                                             </p>
                                         )}
+                                        {(apt.family_members_data || []).length > 0 && apt.kind !== 'birthday' && (
+                                            <div className="mt-2 flex flex-wrap gap-1">
+                                                {(apt.family_members_data || []).map((m) => (
+                                                    <Badge key={m.id} variant="primary" className="inline-flex items-center gap-1">
+                                                        <span className="h-2 w-2 rounded-full" style={{ backgroundColor: m.color }} />
+                                                        {m.name}
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
                                 </button>
-                            ))}
+                                );
+                            })}
 
                         <div className="flex flex-col gap-2 pt-2 sm:flex-row">
                             <Button
@@ -1686,7 +1718,10 @@ const Calendar: React.FC = () => {
                     <ExternalCalendars
                         members={familyMembers}
                         canManage={canBudgetEdit}
-                        onEventsChanged={() => loadAppointments()}
+                        onEventsChanged={() => {
+                            void loadAppointments();
+                            void loadAllAppointments();
+                        }}
                     />
                     <div className="border-t border-border pt-4">
                         <h3 className="text-body font-semibold text-foreground">{t('calendar:feed.title')}</h3>
@@ -1739,6 +1774,7 @@ const Calendar: React.FC = () => {
                     )}
                 </div>
             </Dialog>
+
         </div>
     );
 };

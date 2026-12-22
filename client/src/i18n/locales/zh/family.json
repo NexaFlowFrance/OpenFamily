@@ -94,6 +94,8 @@
     "role": "角色",
     "color": "颜色",
     "birthdate": "出生日期（可选）",
+    "matchAliases": "在其他日历中的昵称（可选，用逗号分隔）",
+    "matchAliasesPlaceholder": "例如：奶奶, 爸爸",
     "healthInfo": "健康信息",
     "allergies": "过敏项（用逗号分隔）",
     "allergiesPlaceholder": "例如：花生、乳糖",

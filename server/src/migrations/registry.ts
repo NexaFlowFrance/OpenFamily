@@ -478,4 +478,20 @@ export const coreMigrations: readonly Migration[] = [
             'CREATE UNIQUE INDEX idx_pantry_items_grocy ON pantry_items(user_id, grocy_product_id) WHERE grocy_product_id IS NOT NULL',
         ],
     },
+    {
+        // Events from another calendar given to the family members they name
+        // (lib/calendarMatching): nicknames to find each member by, a switch on
+        // each followed calendar, and a mark on an event whose people were
+        // chosen by hand, which a refresh then leaves alone.
+        id: 'core/0023-calendar-people',
+        statements: [
+            "ALTER TABLE family_members ADD COLUMN IF NOT EXISTS match_aliases JSONB NOT NULL DEFAULT '[]'::jsonb",
+            'ALTER TABLE calendar_subscriptions ADD COLUMN IF NOT EXISTS match_members BOOLEAN NOT NULL DEFAULT false',
+            'ALTER TABLE appointments ADD COLUMN IF NOT EXISTS members_set_by_hand BOOLEAN NOT NULL DEFAULT false',
+            // People changed on a followed event before this mark existed.
+            `UPDATE appointments a SET members_set_by_hand = true
+             FROM calendar_subscriptions s
+             WHERE a.subscription_id = s.id AND a.family_member_ids IS DISTINCT FROM s.family_member_ids`,
+        ],
+    },
 ];

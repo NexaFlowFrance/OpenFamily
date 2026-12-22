@@ -94,6 +94,8 @@
     "role": "役割",
     "color": "カラー",
     "birthdate": "生年月日（任意）",
+    "matchAliases": "他のカレンダーでのニックネーム（任意、カンマ区切り）",
+    "matchAliasesPlaceholder": "例：おばあちゃん, パパ",
     "healthInfo": "健康情報",
     "allergies": "アレルギー（カンマ区切り）",
     "allergiesPlaceholder": "例: ピーナッツ、乳糖",

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, Check, Edit2, Link2, Loader2, RefreshCw, Trash2, Upload } from 'lucide-react';
+import { AlertCircle, Check, Edit2, Link2, Loader2, RefreshCw, Trash2, Upload, Users } from 'lucide-react';
 import { Button, Input } from '../ui';
 import { api } from '../../lib/api';
 import { intlLocale } from '../../i18n/format';
@@ -11,6 +11,7 @@ export interface CalendarSubscription {
     url_host: string;
     color: string;
     family_member_ids: string[];
+    match_members?: boolean;
     last_synced_at: string | null;
     last_error: string | null;
     event_count: number;
@@ -20,8 +21,20 @@ interface ImportResult {
     created: number;
     updated: number;
     unchanged: number;
+    skipped?: number;
     total: number;
     truncated: boolean;
+}
+
+interface ImportPreview {
+    total: number;
+    to_add: number;
+    to_update: number;
+    already_there: number;
+    shared: number;
+    unmatched: number;
+    truncated: boolean;
+    by_member: Array<{ id: string; name: string; color: string; count: number }>;
 }
 
 interface Member {
@@ -72,6 +85,26 @@ const ColorChoice: React.FC<{ value: string; onChange: (c: string) => void; labe
     </div>
 );
 
+/** The switch that gives each event to the family members it names. */
+const MatchChoice: React.FC<{ checked: boolean; onChange: (on: boolean) => void; id: string }> = ({ checked, onChange, id }) => {
+    const { t } = useTranslation('calendar');
+    return (
+        <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-input border border-border bg-surface-1 p-3">
+            <input
+                id={id}
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => onChange(e.target.checked)}
+                className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-border text-primary focus:ring-primary"
+            />
+            <span className="min-w-0">
+                <span className="block text-body-sm font-medium text-foreground">{t('external.matchLabel')}</span>
+                <span className="block text-caption text-muted-foreground">{t('external.matchHint')}</span>
+            </span>
+        </label>
+    );
+};
+
 const MemberChoice: React.FC<{ members: Member[]; value: string[]; onChange: (ids: string[]) => void }> = ({ members, value, onChange }) => (
     <div className="flex flex-wrap gap-1.5">
         {members.map((m) => {
@@ -106,6 +139,7 @@ export const ExternalCalendars: React.FC<ExternalCalendarsProps> = ({ members, c
     const [name, setName] = useState('');
     const [color, setColor] = useState(COLORS[0]);
     const [memberIds, setMemberIds] = useState<string[]>([]);
+    const [matchMembers, setMatchMembers] = useState(false);
     const [saving, setSaving] = useState(false);
     const [formError, setFormError] = useState('');
 
@@ -116,6 +150,9 @@ export const ExternalCalendars: React.FC<ExternalCalendarsProps> = ({ members, c
     const fileInput = useRef<HTMLInputElement>(null);
     const [importing, setImporting] = useState(false);
     const [importMessage, setImportMessage] = useState<{ ok: boolean; text: string } | null>(null);
+    const [pending, setPending] = useState<{ name: string; text: string } | null>(null);
+    const [preview, setPreview] = useState<ImportPreview | null>(null);
+    const [importMatch, setImportMatch] = useState(members.length > 0);
 
     const errorText = (error: unknown) => {
         const code = error instanceof Error ? error.message : '';
@@ -143,6 +180,7 @@ export const ExternalCalendars: React.FC<ExternalCalendarsProps> = ({ members, c
         setName('');
         setColor(COLORS[subscriptions.length % COLORS.length]);
         setMemberIds([]);
+        setMatchMembers(false);
         setFormError('');
         setFormOpen(true);
     };
@@ -153,6 +191,7 @@ export const ExternalCalendars: React.FC<ExternalCalendarsProps> = ({ members, c
         setName(sub.name);
         setColor(sub.color);
         setMemberIds(sub.family_member_ids);
+        setMatchMembers(Boolean(sub.match_members));
         setFormError('');
         setFormOpen(true);
     };
@@ -163,9 +202,9 @@ export const ExternalCalendars: React.FC<ExternalCalendarsProps> = ({ members, c
         setFormError('');
         try {
             if (editingId) {
-                await api.put(`/api/calendar/subscriptions/${editingId}`, { name, color, family_member_ids: memberIds });
+                await api.put(`/api/calendar/subscriptions/${editingId}`, { name, color, family_member_ids: memberIds, match_members: matchMembers });
             } else {
-                await api.post('/api/calendar/subscriptions', { url, name, color, family_member_ids: memberIds });
+                await api.post('/api/calendar/subscriptions', { url, name, color, family_member_ids: memberIds, match_members: matchMembers });
             }
             setFormOpen(false);
             await load();
@@ -205,29 +244,78 @@ export const ExternalCalendars: React.FC<ExternalCalendarsProps> = ({ members, c
         }
     };
 
-    const importFile = async (file: File) => {
+    const importQuery = (match: boolean) => (match ? '?match=1' : '');
+
+    const resetFileInput = () => {
+        if (fileInput.current) fileInput.current.value = '';
+    };
+
+    // The file is read once, shown, and imported only when confirmed.
+    const loadPreview = async (text: string, match: boolean) => {
+        const res = await api.postText<{ success: boolean; data: ImportPreview }>(
+            `/api/calendar/import/preview${importQuery(match)}`,
+            text,
+            'text/calendar'
+        );
+        setPreview(res.data);
+    };
+
+    const chooseFile = async (file: File) => {
+        setImporting(true);
+        setImportMessage(null);
+        setPreview(null);
+        try {
+            const text = await file.text();
+            const match = members.length > 0 && importMatch;
+            await loadPreview(text, match);
+            setPending({ name: file.name, text });
+        } catch (error) {
+            setPending(null);
+            setImportMessage({ ok: false, text: errorText(error) });
+        } finally {
+            setImporting(false);
+            resetFileInput();
+        }
+    };
+
+    const changeImportMatch = async (on: boolean) => {
+        setImportMatch(on);
+        if (!pending) return;
+        try {
+            await loadPreview(pending.text, on);
+        } catch (error) {
+            setImportMessage({ ok: false, text: errorText(error) });
+        }
+    };
+
+    const confirmImport = async () => {
+        if (!pending) return;
         setImporting(true);
         setImportMessage(null);
         try {
-            const text = await file.text();
             const res = await api.postText<{ success: boolean; data: ImportResult }>(
-                '/api/calendar/import',
-                text,
+                `/api/calendar/import${importQuery(members.length > 0 && importMatch)}`,
+                pending.text,
                 'text/calendar'
             );
             const r = res.data;
-            setImportMessage({
-                ok: true,
-                text: t('calendar:external.importDone', { created: r.created, updated: r.updated, unchanged: r.unchanged })
-                    + (r.truncated ? ` ${t('calendar:external.importTruncated')}` : ''),
-            });
+            const parts = [t('calendar:external.importDone', { created: r.created, updated: r.updated, unchanged: r.unchanged })];
+            if (r.skipped) parts.push(t('calendar:external.importSkipped', { count: r.skipped }));
+            if (r.truncated) parts.push(t('calendar:external.importTruncated'));
+            setImportMessage({ ok: true, text: parts.join(' ') });
+            setPending(null);
+            setPreview(null);
             onEventsChanged();
         } catch (error) {
             setImportMessage({ ok: false, text: errorText(error) });
         } finally {
             setImporting(false);
-            if (fileInput.current) fileInput.current.value = '';
         }
+    };
+
+    const cancelImport = () => {
+        setPending(null);
+        setPreview(null);
     };
 
     return (
@@ -253,6 +341,12 @@ export const ExternalCalendars: React.FC<ExternalCalendarsProps> = ({ members, c
                                     <p className="text-micro text-muted-foreground">
                                         {sub.url_host} · {t('calendar:external.eventCount', { count: sub.event_count })}
                                     </p>
+                                    {sub.match_members && (
+                                        <p className="mt-0.5 flex items-center gap-1 text-micro text-muted-foreground">
+                                            <Users className="h-3 w-3 flex-shrink-0" aria-hidden="true" />
+                                            {t('calendar:external.matchOn')}
+                                        </p>
+                                    )}
                                     {sub.last_error ? (
                                         <p className="mt-0.5 flex items-start gap-1 text-micro text-danger">
                                             <AlertCircle className="mt-px h-3 w-3 flex-shrink-0" />
@@ -351,10 +445,15 @@ export const ExternalCalendars: React.FC<ExternalCalendarsProps> = ({ members, c
                             <ColorChoice value={color} onChange={setColor} label={t('calendar:external.colorLabel')} />
                         </div>
                         {members.length > 0 && (
-                            <div>
-                                <p className="mb-1.5 text-label font-medium text-foreground">{t('calendar:external.membersLabel')}</p>
-                                <MemberChoice members={members} value={memberIds} onChange={setMemberIds} />
-                            </div>
+                            <>
+                                <MatchChoice id="subscription-match" checked={matchMembers} onChange={setMatchMembers} />
+                                <div>
+                                    <p className="mb-1.5 text-label font-medium text-foreground">
+                                        {matchMembers ? t('calendar:external.membersWhenNobody') : t('calendar:external.membersLabel')}
+                                    </p>
+                                    <MemberChoice members={members} value={memberIds} onChange={setMemberIds} />
+                                </div>
+                            </>
                         )}
                         {formError && <p className="text-caption text-danger">{formError}</p>}
                         <div className="flex justify-end gap-2">
@@ -385,13 +484,60 @@ export const ExternalCalendars: React.FC<ExternalCalendarsProps> = ({ members, c
                         className="hidden"
                         onChange={(e) => {
                             const file = e.target.files?.[0];
-                            if (file) void importFile(file);
+                            if (file) void chooseFile(file);
                         }}
                     />
-                    <Button type="button" variant="secondary" size="sm" disabled={importing} onClick={() => fileInput.current?.click()}>
-                        {importing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-                        {t('calendar:external.importButton')}
-                    </Button>
+                    {!pending && (
+                        <Button type="button" variant="secondary" size="sm" disabled={importing} onClick={() => fileInput.current?.click()}>
+                            {importing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+                            {t('calendar:external.importButton')}
+                        </Button>
+                    )}
+                    {pending && preview && (
+                        <div className="space-y-3 rounded-input border border-border p-3">
+                            <p className="break-words text-body-sm font-medium text-foreground">{pending.name}</p>
+                            {members.length > 0 && (
+                                <MatchChoice id="import-match" checked={importMatch} onChange={(on) => void changeImportMatch(on)} />
+                            )}
+                            <ul className="space-y-1 text-caption text-foreground">
+                                <li>{t('calendar:external.previewToAdd', { count: preview.to_add })}</li>
+                                {preview.to_update > 0 && (
+                                    <li className="text-muted-foreground">{t('calendar:external.previewToUpdate', { count: preview.to_update })}</li>
+                                )}
+                                {preview.already_there > 0 && (
+                                    <li className="text-muted-foreground">{t('calendar:external.previewAlready', { count: preview.already_there })}</li>
+                                )}
+                                {preview.truncated && <li className="text-muted-foreground">{t('calendar:external.importTruncated')}</li>}
+                            </ul>
+                            {importMatch && preview.by_member.length > 0 && (
+                                <div className="space-y-1.5">
+                                    <div className="flex flex-wrap gap-1.5">
+                                        {preview.by_member.map((m) => (
+                                            <span key={m.id} className="inline-flex min-h-7 items-center gap-1.5 rounded-pill border border-border bg-card px-2.5 py-0.5 text-caption text-foreground">
+                                                <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ backgroundColor: m.color }} />
+                                                {m.name}
+                                                <span className="tabular-nums text-muted-foreground">{m.count}</span>
+                                            </span>
+                                        ))}
+                                    </div>
+                                    <p className="text-micro text-muted-foreground">
+                                        {t('calendar:external.previewShared', { count: preview.shared })}
+                                        {' · '}
+                                        {t('calendar:external.previewNobody', { count: preview.unmatched })}
+                                    </p>
+                                </div>
+                            )}
+                            <div className="flex flex-wrap justify-end gap-2">
+                                <Button type="button" variant="ghost" size="sm" onClick={cancelImport} disabled={importing}>
+                                    {t('common:actions.cancel')}
+                                </Button>
+                                <Button type="button" size="sm" onClick={() => void confirmImport()} disabled={importing || preview.to_add + preview.to_update === 0}>
+                                    {importing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    {t('calendar:external.importConfirm')}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
                     {importMessage && (
                         <p className={`text-caption ${importMessage.ok ? 'text-success' : 'text-danger'}`}>{importMessage.text}</p>
                     )}

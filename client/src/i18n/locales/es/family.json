@@ -94,6 +94,8 @@
     "role": "Rol",
     "color": "Color",
     "birthdate": "Fecha de nacimiento (opcional)",
+    "matchAliases": "Apodos en otros calendarios (opcional, separados por comas)",
+    "matchAliasesPlaceholder": "Ej.: Abu, Papá",
     "healthInfo": "Información de salud",
     "allergies": "Alergias (separadas por comas)",
     "allergiesPlaceholder": "p. ej. Cacahuetes, lactosa",

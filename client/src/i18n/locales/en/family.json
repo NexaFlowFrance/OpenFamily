@@ -94,6 +94,8 @@
     "role": "Role",
     "color": "Color",
     "birthdate": "Date of birth (optional)",
+    "matchAliases": "Nicknames in other calendars (optional, comma-separated)",
+    "matchAliasesPlaceholder": "e.g. Nan, Mum",
     "healthInfo": "Health information",
     "allergies": "Allergies (comma-separated)",
     "allergiesPlaceholder": "e.g. Peanuts, Lactose",

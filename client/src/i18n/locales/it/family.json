@@ -94,6 +94,8 @@
     "role": "Ruolo",
     "color": "Colore",
     "birthdate": "Data di nascita (facoltativa)",
+    "matchAliases": "Soprannomi in altri calendari (facoltativo, separati da virgole)",
+    "matchAliasesPlaceholder": "Es.: Nonna, Papà",
     "healthInfo": "Informazioni sanitarie",
     "allergies": "Allergie (separate da virgole)",
     "allergiesPlaceholder": "es. Arachidi, Lattosio",

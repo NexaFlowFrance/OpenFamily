@@ -531,7 +531,12 @@ export const buildOpenApiDocument = (): Record<string, unknown> => ({
             },
             FamilyMember: {
                 type: 'object',
-                properties: { id: uuid, name: { type: 'string' }, color: { type: 'string', examples: ['#16A34A'] } },
+                properties: {
+                    id: uuid,
+                    name: { type: 'string' },
+                    color: { type: 'string', examples: ['#16A34A'] },
+                    match_aliases: { type: 'array', items: { type: 'string' }, description: 'Nicknames this member is found by in the events of another calendar, besides the name.' },
+                },
             },
             PlanningEntry: {
                 type: 'object',

@@ -94,6 +94,8 @@
     "role": "Função",
     "color": "Cor",
     "birthdate": "Data de nascimento (opcional)",
+    "matchAliases": "Apelidos em outros calendários (opcional, separados por vírgulas)",
+    "matchAliasesPlaceholder": "Ex.: Vó, Pai",
     "healthInfo": "Informações de saúde",
     "allergies": "Alergias (separadas por vírgula)",
     "allergiesPlaceholder": "ex: Amendoim, Lactose",

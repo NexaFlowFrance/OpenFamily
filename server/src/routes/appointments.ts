@@ -15,6 +15,7 @@ import {
     expandRecurringAppointments,
     normalizeRecurrenceWeekdays,
 } from '../lib/appointmentRecurrence';
+import { mergeMemberIds, rowSignature } from '../lib/calendarMatching';
 import { normalizeReminderMinutes, applyLegacyReminderFlags, legacyReminderFlags } from '../lib/reminders';
 
 // Events copied from a followed calendar (Google, Outlook...) are refreshed
@@ -84,6 +85,24 @@ const enrichAppointmentsWithMembers = async (appointments: any[], userId: string
     });
 };
 
+// The same event in two followed calendars (two homes sharing one event, or a
+// feed listing it twice) is shown once, for the people of all its copies.
+// Nothing is deleted: unfollowing one calendar leaves the other copy. Only
+// followed events are folded, never one written in OpenFamily.
+const mergeFollowedTwins = (rows: any[]): any[] => {
+    const first = new Map<string, any>();
+    const kept: any[] = [];
+    for (const row of rows) {
+        if (!row.subscription_id) { kept.push(row); continue; }
+        const key = rowSignature(row);
+        const twin = first.get(key);
+        if (!twin) { first.set(key, row); kept.push(row); continue; }
+        const ids = Array.isArray(row.family_member_ids) ? row.family_member_ids : [];
+        twin.family_member_ids = mergeMemberIds(Array.isArray(twin.family_member_ids) ? twin.family_member_ids : [], ids);
+    }
+    return kept;
+};
+
 // The family's appointments with their members. Given a range, recurring
 // appointments are expanded into the occurrences that fall inside it. Shared
 // by the route below and by the display page (lib/displaySnapshot.ts).
@@ -131,6 +150,7 @@ export const listAppointments = async (userId: string, start_date?: unknown, end
     queryText += ' ORDER BY start_time ASC';
 
     const result = await query(queryText, params);
+    result.rows = mergeFollowedTwins(result.rows);
 
     const exceptionsByAppointment = new Map<string, Map<string, any>>();
 
@@ -392,6 +412,9 @@ router.put('/:id', async (req: AuthRequest, res) => {
             await ensureMembersBelongToUser(memberIds, req.userId!);
             values.push(JSON.stringify(memberIds));
             updates.push(`family_member_ids = $${values.length}::jsonb`);
+            // A refresh of a followed calendar no longer gives this event to the
+            // people it names (lib/calendarSources).
+            if (current.subscription_id) updates.push('members_set_by_hand = true');
         }
 
         if (reminder_minutes !== undefined || reminder_30min !== undefined || reminder_1hour !== undefined) {

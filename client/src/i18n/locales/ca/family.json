@@ -94,6 +94,8 @@
     "role": "Rol",
     "color": "Color",
     "birthdate": "Data de naixement (opcional)",
+    "matchAliases": "Sobrenoms en altres calendaris (opcional, separats per comes)",
+    "matchAliasesPlaceholder": "P. ex.: Iaia, Papa",
     "healthInfo": "Informació de salut",
     "allergies": "Al·lèrgies (separades per comes)",
     "allergiesPlaceholder": "p. ex., cacauets, lactosa",

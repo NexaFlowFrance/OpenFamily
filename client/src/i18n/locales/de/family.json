@@ -94,6 +94,8 @@
     "role": "Rolle",
     "color": "Farbe",
     "birthdate": "Geburtsdatum (optional)",
+    "matchAliases": "Spitznamen in anderen Kalendern (optional, durch Kommas getrennt)",
+    "matchAliasesPlaceholder": "z. B. Oma, Papa",
     "healthInfo": "Gesundheitsangaben",
     "allergies": "Allergien (durch Kommas getrennt)",
     "allergiesPlaceholder": "z. B. Erdnüsse, Laktose",

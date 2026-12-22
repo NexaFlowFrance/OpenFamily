@@ -53,6 +53,22 @@ const parseEmergencyContact = (
     return { name: null, phone: null };
 };
 
+const normalizeMatchAliases = (value: unknown): string[] => {
+    const raw = parseStringArray(value);
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const entry of raw) {
+        const cleaned = entry.trim().slice(0, 60);
+        if (!cleaned) continue;
+        const key = cleaned.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        result.push(cleaned);
+        if (result.length >= 20) break;
+    }
+    return result;
+};
+
 const mapFamilyMember = (row: any) => {
     const emergency = parseEmergencyContact(
         row.emergency_contact_name,
@@ -68,6 +84,7 @@ const mapFamilyMember = (row: any) => {
         birthdate: row.birth_date || null,
         allergies: parseStringArray(row.allergies),
         medications: parseStringArray(row.medications ?? row.vaccines),
+        match_aliases: normalizeMatchAliases(row.match_aliases),
         emergency_contact_name: emergency.name,
         emergency_contact_phone: emergency.phone,
         notes: row.notes ?? row.medical_notes ?? null,
@@ -122,6 +139,7 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
             color,
             allergies,
             medications,
+            match_aliases,
             emergency_contact_name,
             emergency_contact_phone,
             notes,
@@ -141,6 +159,7 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
         const birthDateValue = toNullIfEmpty(birthdate);
         const allergiesValue = serializeStringArray(allergies);
         const medicationsValue = serializeStringArray(medications);
+        const matchAliasesValue = JSON.stringify(normalizeMatchAliases(match_aliases));
         const emergencyName = toNullIfEmpty(emergency_contact_name) as string | null;
         const emergencyPhone = toNullIfEmpty(emergency_contact_phone) as string | null;
         const notesValue = toNullIfEmpty(notes);
@@ -155,6 +174,7 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
           allergies,
           medications,
           vaccines,
+          match_aliases,
           emergency_contact_name,
           emergency_contact_phone,
           emergency_contact,
@@ -169,11 +189,12 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
           $6,
           $7,
           $8,
-          $9,
+          $9::jsonb,
           $10,
           $11,
           $12,
-          $13
+          $13,
+          $14
         ) RETURNING *`,
             [
                 req.userId,
@@ -184,6 +205,7 @@ router.post('/', requireParent, async (req: AuthRequest, res) => {
                 allergiesValue,
                 medicationsValue,
                 medicationsValue,
+                matchAliasesValue,
                 emergencyName,
                 emergencyPhone,
                 serializeEmergencyContact(emergencyName, emergencyPhone),
@@ -211,6 +233,7 @@ router.put('/:id', requireParent, async (req: AuthRequest, res) => {
             color,
             allergies,
             medications,
+            match_aliases,
             emergency_contact_name,
             emergency_contact_phone,
             notes,
@@ -257,6 +280,11 @@ router.put('/:id', requireParent, async (req: AuthRequest, res) => {
             const medicationsValue = serializeStringArray(medications);
             pushUpdate('medications', medicationsValue);
             pushUpdate('vaccines', medicationsValue);
+        }
+
+        if (match_aliases !== undefined) {
+            values.push(JSON.stringify(normalizeMatchAliases(match_aliases)));
+            updates.push(`match_aliases = $${values.length}::jsonb`);
         }
 
         const emergencyName =

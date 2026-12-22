@@ -94,6 +94,8 @@
     "role": "Rôle",
     "color": "Couleur",
     "birthdate": "Date de naissance (facultatif)",
+    "matchAliases": "Surnoms dans les autres calendriers (facultatif, séparés par des virgules)",
+    "matchAliasesPlaceholder": "Ex : Mamie, Papa",
     "healthInfo": "Informations de santé",
     "allergies": "Allergies (séparées par des virgules)",
     "allergiesPlaceholder": "Ex : Arachides, Lactose",

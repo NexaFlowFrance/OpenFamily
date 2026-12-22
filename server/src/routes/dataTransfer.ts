@@ -34,7 +34,7 @@ const IMPORT_COLUMNS: Record<string, ReadonlySet<string>> = {
         'id', 'name', 'role', 'birth_date', 'color', 'blood_type', 'allergies',
         'medications', 'vaccines', 'emergency_contact_name',
         'emergency_contact_phone', 'emergency_contact', 'notes', 'medical_notes',
-        'avatar_url', 'monthly_income', 'linked_user_id', 'created_at', 'updated_at',
+        'avatar_url', 'monthly_income', 'linked_user_id', 'match_aliases', 'created_at', 'updated_at',
     ]),
     tasks: new Set([
         'id', 'title', 'description', 'is_completed', 'due_date', 'frequency',
@@ -121,6 +121,7 @@ const IMPORT_COLUMNS: Record<string, ReadonlySet<string>> = {
 // node-postgres serializes JavaScript arrays as PostgreSQL arrays. These columns
 // are JSONB, so explicitly JSON-encode them before binding.
 const JSONB_COLUMNS: Record<string, ReadonlySet<string>> = {
+    family_members: new Set(['match_aliases']),
     tasks: new Set(['assigned_to']),
     recipes: new Set(['ingredients', 'instructions', 'tags']),
     shopping_list_templates: new Set(['items']),

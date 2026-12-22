@@ -17,6 +17,7 @@ interface FamilyMember {
     birthdate?: string;
     allergies?: string[];
     medications?: string[];
+    match_aliases?: string[];
     emergency_contact_name?: string;
     emergency_contact_phone?: string;
     notes?: string;
@@ -94,6 +95,7 @@ const Family: React.FC = () => {
         birthdate: '',
         allergies: '',
         medications: '',
+        match_aliases: '',
         emergency_contact_name: '',
         emergency_contact_phone: '',
         notes: '',
@@ -312,6 +314,7 @@ const Family: React.FC = () => {
                 ...formData,
                 allergies: formData.allergies ? formData.allergies.split(',').map((a) => a.trim()).filter((a) => a) : [],
                 medications: formData.medications ? formData.medications.split(',').map((m) => m.trim()).filter((m) => m) : [],
+                match_aliases: formData.match_aliases ? formData.match_aliases.split(',').map((a) => a.trim()).filter((a) => a) : [],
                 birthdate: formData.birthdate || null,
                 emergency_contact_name: formData.emergency_contact_name || null,
                 emergency_contact_phone: formData.emergency_contact_phone || null,
@@ -358,6 +361,7 @@ const Family: React.FC = () => {
             birthdate: member.birthdate ? member.birthdate.split('T')[0] : '',
             allergies: member.allergies?.join(', ') || '',
             medications: member.medications?.join(', ') || '',
+            match_aliases: member.match_aliases?.join(', ') || '',
             emergency_contact_name: member.emergency_contact_name || '',
             emergency_contact_phone: member.emergency_contact_phone || '',
             notes: member.notes || '',
@@ -375,6 +379,7 @@ const Family: React.FC = () => {
             birthdate: '',
             allergies: '',
             medications: '',
+            match_aliases: '',
             emergency_contact_name: '',
             emergency_contact_phone: '',
             notes: '',
@@ -861,6 +866,12 @@ const Family: React.FC = () => {
                         type="date"
                         value={formData.birthdate}
                         onChange={(e) => setFormData({ ...formData, birthdate: e.target.value })}
+                    />
+                    <Input
+                        label={t('family:form.matchAliases')}
+                        value={formData.match_aliases}
+                        onChange={(e) => setFormData({ ...formData, match_aliases: e.target.value })}
+                        placeholder={t('family:form.matchAliasesPlaceholder')}
                     />
                     {/* Owner only: link this profile to one of the family's shared accounts */}
                     {editingMember && isOwner && sharedAccounts.length > 0 && (

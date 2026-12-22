@@ -184,6 +184,16 @@ can shift based on feedback: issues and discussions are welcome.
   recipes dragged onto the planner.
 - **Overlaps that warn** *(v2.5)*: two planning entries at the same time are
   saved, with a warning on both.
+- **Times on tasks** *(v2.6)*: a task can be due at a given time, and is
+  late once that time has passed.
+- **Compact density** *(v2.6)*: tighter spacing, by default on a phone.
+- **Integrations that sync by themselves** *(v2.6)*: every hour, every 6
+  hours or once a day; Grocy's stock in the pantry, Mealie's shopping lists
+  with amounts and units.
+- **Italian** *(v2.6)*, contributed by earendil741.
+- **Other calendars, for the right people** *(v2.6)*: events from a
+  followed calendar or an imported file go to the family members they name,
+  by name or nickname. Based on a contribution by miraclemerkle-gif.
 - **Google Calendar** *(v2.6)*: the appointments written in OpenFamily sent to
   a Google calendar, as they change. Works on a server that cannot be reached
   from the Internet.

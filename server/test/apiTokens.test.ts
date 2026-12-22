@@ -219,10 +219,14 @@ describe('using an API token', () => {
     it('records when it was last used', async () => {
         const token = await apiToken('read');
         expect((await shopping(token.token)).status).toBe(200);
-        // The timestamp is written after the response, without being awaited.
-        await new Promise((resolve) => setTimeout(resolve, 100));
-        const listed = await listTokens(parent.token);
-        expect(listed.body.data[0].last_used_at).not.toBeNull();
+        // The timestamp is written after the response, without being awaited:
+        // a busy machine takes longer than a fixed pause.
+        let lastUsed = null;
+        for (let i = 0; i < 40 && lastUsed === null; i++) {
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            lastUsed = (await listTokens(parent.token)).body.data[0].last_used_at;
+        }
+        expect(lastUsed).not.toBeNull();
     });
 
     it('is refused once revoked, and so is an unknown or malformed one', async () => {

@@ -307,7 +307,11 @@ router.post('/parse', async (req: AuthRequest, res) => {
         });
 
         const items = validateParsedItems(raw, members, familyCategories.shopping, familyCategories.budget);
-        res.json({ success: true, data: { items } });
+        // What the model sent but could not be used (no title, an appointment
+        // without a valid time...): the review screen says so rather than
+        // dropping it in silence.
+        const sent = Array.isArray(raw.items) ? Math.min(raw.items.length, 20) : 0;
+        res.json({ success: true, data: { items, skipped: Math.max(0, sent - items.length) } });
     } catch (error) {
         handleAiError(res, error, 'parse');
     }

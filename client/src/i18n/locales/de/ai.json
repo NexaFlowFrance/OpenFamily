@@ -9,6 +9,7 @@
     "nothingFound": "In dieser Notiz wurde nichts Umsetzbares gefunden. Versuche es mit einer anderen Formulierung.",
     "back": "Zurück",
     "reviewHint": "Prüfe die Vorschläge, entferne den Haken bei allem, was du nicht möchtest, und bestätige dann.",
+    "skipped": "{{count}} Element(e) konnten nicht gelesen werden und wurden ausgelassen. Formulieren Sie sie anders.",
     "confirm": "Hinzufügen ({{count}})",
     "confirming": "Wird hinzugefügt…",
     "successTitle": "Erledigt ✨",

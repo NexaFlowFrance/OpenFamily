@@ -211,6 +211,9 @@ export const MagicInputButton: React.FC = () => {
     const [text, setText] = useState('');
     const [parsing, setParsing] = useState(false);
     const [proposals, setProposals] = useState<AiProposal[] | null>(null);
+    // Items the model sent but that could not be read (no title, an
+    // appointment without a valid time): said on the review screen.
+    const [skipped, setSkipped] = useState(0);
     const [selected, setSelected] = useState<Set<number>>(new Set());
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState('');
@@ -231,6 +234,7 @@ export const MagicInputButton: React.FC = () => {
     const reset = () => {
         setText('');
         setProposals(null);
+        setSkipped(0);
         setSelected(new Set());
         setError('');
         setParsing(false);
@@ -252,12 +256,13 @@ export const MagicInputButton: React.FC = () => {
         setParsing(true);
         setError('');
         try {
-            const response = await api.post<{ success: boolean; data: { items: AiProposal[] } }>(
+            const response = await api.post<{ success: boolean; data: { items: AiProposal[]; skipped?: number } }>(
                 '/api/ai/parse',
                 { text: text.trim() }
             );
             const items = response.success ? response.data.items : [];
             setProposals(items);
+            setSkipped(response.success ? response.data.skipped ?? 0 : 0);
             setSelected(new Set(items.map((_, index) => index)));
         } catch (err) {
             setError(errorText(err));
@@ -372,6 +377,9 @@ export const MagicInputButton: React.FC = () => {
                         <div className="py-6 text-center">
                             <Sparkles className="mx-auto mb-3 h-10 w-10 text-muted-foreground/30" />
                             <p className="text-caption text-muted-foreground">{t('ai:magic.nothingFound')}</p>
+                            {skipped > 0 && (
+                                <p className="mt-2 text-micro text-muted-foreground">{t('ai:magic.skipped', { count: skipped })}</p>
+                            )}
                         </div>
                         <div className="flex justify-end">
                             <Button type="button" variant="secondary" onClick={() => setProposals(null)}>
@@ -382,6 +390,12 @@ export const MagicInputButton: React.FC = () => {
                 ) : (
                     <div className="space-y-4">
                         <p className="text-micro text-muted-foreground">{t('ai:magic.reviewHint')}</p>
+                        {skipped > 0 && (
+                            <p className="flex items-start gap-1 text-micro text-warning">
+                                <AlertCircle className="mt-px h-4 w-4 shrink-0" />
+                                {t('ai:magic.skipped', { count: skipped })}
+                            </p>
+                        )}
                         <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
                             {proposals.map((proposal, index) => (
                                 <ProposalCard

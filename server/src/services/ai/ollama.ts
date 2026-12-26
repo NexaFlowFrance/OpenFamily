@@ -28,7 +28,7 @@ export async function ollamaComplete(
         throw new AiError('AI_UNREACHABLE', e instanceof UnsafeUrlError ? e.message : 'URL invalide');
     }
 
-    const doRequest = (format: unknown) =>
+    const doRequest = (format: unknown, think: boolean | undefined) =>
         aiFetch(`${baseUrl}/api/chat`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -39,14 +39,20 @@ export async function ollamaComplete(
                     { role: 'user', content: request.user },
                 ],
                 stream: false,
+                think,
                 format,
             }),
         }, request.timeoutMs);
 
-    let response = await doRequest(request.jsonSchema);
+    // think: false. Thinking models (qwen3.5, the example in the docs) would
+    // reason first and run past the timeout on a modest server, for an answer
+    // that only fills a JSON schema. Models that do not think accept it, and
+    // Ollama versions older than the option ignore it.
+    let response = await doRequest(request.jsonSchema, false);
     if (response.status === 400) {
-        // Older Ollama versions only accept format: 'json' — retry once.
-        response = await doRequest('json');
+        // Older Ollama versions only accept format: 'json': retry once, with
+        // nothing they might not know.
+        response = await doRequest('json', undefined);
     }
 
     if (!response.ok) {

@@ -9,6 +9,7 @@
     "nothingFound": "Nenhuma ação identificada nesta nota. Tente reescrever.",
     "back": "Voltar",
     "reviewHint": "Revise as sugestões, desmarque o que não deseja e confirme.",
+    "skipped": "{{count}} item(ns) não puderam ser lidos e foram deixados de fora. Tente reformulá-los.",
     "confirm": "Adicionar ({{count}})",
     "confirming": "Adicionando…",
     "successTitle": "Concluído ✨",

@@ -9,6 +9,7 @@
     "nothingFound": "未在这条内容中找到可执行事项，请尝试换种说法。",
     "back": "返回",
     "reviewHint": "检查建议，取消勾选不需要的项目，然后确认。",
+    "skipped": "有 {{count}} 项无法识别，已被略过。请换一种说法再试。",
     "confirm": "添加（{{count}}）",
     "confirming": "正在添加……",
     "successTitle": "完成 ✨",

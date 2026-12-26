@@ -9,6 +9,7 @@
     "nothingFound": "No actionable items found in this note. Try rephrasing.",
     "back": "Back",
     "reviewHint": "Review the proposals, untick anything you don't want, then confirm.",
+    "skipped": "{{count}} item(s) could not be read and were left out. Try rephrasing them.",
     "confirm": "Add ({{count}})",
     "confirming": "Adding…",
     "successTitle": "Done ✨",

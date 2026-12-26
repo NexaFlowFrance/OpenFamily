@@ -9,6 +9,7 @@
     "nothingFound": "No se encontraron elementos accionables en esta nota. Prueba a reformularla.",
     "back": "Atrás",
     "reviewHint": "Revisa las propuestas, desmarca lo que no quieras y luego confirma.",
+    "skipped": "{{count}} elemento(s) no se pudieron leer y se han omitido. Prueba a reformularlos.",
     "confirm": "Añadir ({{count}})",
     "confirming": "Añadiendo…",
     "successTitle": "Hecho ✨",

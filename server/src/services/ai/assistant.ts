@@ -73,6 +73,21 @@ export function localToday(): { iso: string; weekday: string } {
     };
 }
 
+/**
+ * The seven days after today, one per line ("- jeudi 2026-12-31"). A small
+ * model given only today's date gets weekdays wrong more often than not; with
+ * the next seven days spelled out it reads "jeudi" off the list. Seven, not
+ * fourteen: with two of each weekday, models often took the second one.
+ */
+export function nextSevenDays(from: Date = new Date()): string[] {
+    const days: string[] = [];
+    for (let offset = 1; offset <= 7; offset += 1) {
+        const day = new Date(from.getFullYear(), from.getMonth(), from.getDate() + offset);
+        days.push(`- ${WEEKDAYS_FR[day.getDay()]} ${day.getFullYear()}-${pad2(day.getMonth() + 1)}-${pad2(day.getDate())}`);
+    }
+    return days;
+}
+
 export function buildParsePrompt(
     members: FamilyMemberRef[],
     // Families can customize their category lists (issue #68) — the AI must offer
@@ -89,6 +104,10 @@ export function buildParsePrompt(
         `Tu es l'assistant d'une application d'organisation familiale. L'utilisateur écrit une note en langage naturel (français ou anglais). Extrais-en un ou plusieurs éléments actionnables.`,
         ``,
         `Date du jour : ${iso} (${weekday}). Résous toutes les dates relatives ("demain", "jeudi soir", "next week"…) par rapport à cette date, vers le futur le plus proche.`,
+        ``,
+        `Les 7 prochains jours (un jour de la semaine cité seul, comme "jeudi", est celui de cette liste) :`,
+        ...nextSevenDays(),
+        `Une date donnée sans année ("le 3 mars") est la prochaine à venir.`,
         ``,
         `Membres de la famille (utilise exactement ces prénoms dans member_names) :`,
         memberList,

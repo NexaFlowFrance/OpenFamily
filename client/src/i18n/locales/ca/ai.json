@@ -9,6 +9,7 @@
     "nothingFound": "No s’ha trobat cap element que es pugui dur a terme en aquesta nota. Prova de reformular-la.",
     "back": "Enrere",
     "reviewHint": "Revisa les propostes, desmarca les que no vulguis i confirma-les.",
+    "skipped": "{{count}} element(s) no s'han pogut llegir i s'han deixat de banda. Proveu de reformular-los.",
     "confirm": "Afegeix-ne ({{count}})",
     "confirming": "Afegint…",
     "successTitle": "Fet ✨",

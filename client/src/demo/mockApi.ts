@@ -846,6 +846,7 @@ async function route(method: string, path: string, q: Record<string, string>, bo
                 { type: 'shopping_item', name: label, category: 'Alimentation', quantity: null, unit: null },
                 { type: 'task', title: `Rappel : ${label}`, description: null, due_date: tomorrowIso, priority: 'Moyenne', frequency: 'Une fois', assigned_to: ['m-kid1'], member_names: ['Mia'] },
             ],
+            skipped: 0,
         });
     }
     if (path === '/api/ai/suggest-meals' && method === 'POST') {

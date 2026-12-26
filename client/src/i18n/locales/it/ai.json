@@ -9,6 +9,7 @@
     "nothingFound": "In questa nota non c'è nulla da aggiungere. Prova a riformularla.",
     "back": "Indietro",
     "reviewHint": "Controlla le proposte, togli la spunta a ciò che non vuoi, poi conferma.",
+    "skipped": "{{count}} elemento/i non sono stati letti e sono stati tralasciati. Prova a riformularli.",
     "confirm": "Aggiungi ({{count}})",
     "confirming": "Aggiunta in corso…",
     "successTitle": "Fatto ✨",

@@ -48,9 +48,13 @@ export const Select: React.FC<SelectProps> = ({
                 {/* A popper has no height limit of its own: with a long list
                     (forty recipes) it ran off the screen and could not scroll.
                     Capped to the room left on screen and to 20rem, the
-                    viewport scrolls with the wheel, touch and the arrows. */}
+                    viewport scrolls with the wheel, touch and the arrows.
+                    The list opens in a portal at the end of the page, so it
+                    has to sit above every layer a select can live in: the
+                    dialogs (z-50), the full-screen sheets (z-60) and the
+                    first-run setup (z-70). Only the toasts (z-100) stay above. */}
                 <SelectPrimitive.Content
-                    className="z-50 max-h-[min(20rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card border border-border bg-popover shadow-surface-hover animate-fade-in"
+                    className="z-[80] max-h-[min(20rem,var(--radix-select-content-available-height))] min-w-[var(--radix-select-trigger-width)] overflow-hidden rounded-card border border-border bg-popover shadow-surface-hover animate-fade-in"
                     position="popper"
                     sideOffset={6}
                     collisionPadding={8}

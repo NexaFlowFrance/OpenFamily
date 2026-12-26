@@ -29,7 +29,9 @@ export const Dialog: React.FC<DialogProps> = ({
                 <DialogPrimitive.Content
                     className={cn(
                         'fixed inset-x-0 bottom-0 z-50 w-full border border-border bg-card shadow-surface-hover animate-slide-up',
-                        'max-h-[90vh] overflow-y-auto rounded-t-[20px] p-0',
+                        // On a phone the dialog rises from the bottom edge:
+                        // its last buttons stay above the navigation bar.
+                        'max-h-[90vh] overflow-y-auto rounded-t-[20px] p-0 pb-safe sm:pb-0',
                         'sm:left-1/2 sm:top-1/2 sm:bottom-auto sm:max-w-xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-card',
                         className
                     )}

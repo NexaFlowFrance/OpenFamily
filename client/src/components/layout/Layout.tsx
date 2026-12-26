@@ -240,7 +240,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
             <div className={cn(!dock && 'md:pl-20 lg:pl-72', dock && dockSide === 'left' && 'md:pl-28', dock && dockSide === 'right' && 'md:pr-28')}>
                 <DemoBanner />
-                <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
+                {/* pt-safe: drawn edge to edge, the page starts under the
+                    status bar, whose clock would otherwise cover the title. */}
+                <header className="pt-safe sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur-md">
                     {/* The page takes the width of the screen up to a limit past
                         which lines get too long to read: nothing is gained by
                         leaving half of a wide screen empty. */}
@@ -325,9 +327,15 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                         setQuickActionsOpen((open) => !open);
                     }}
                     className={cn(
-                        'fixed bottom-24 right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-surface-hover transition-all duration-fast ease-soft hover:bg-primary-hover active:scale-[0.98]',
+                        // Every bottom offset counts the navigation bar of the
+                        // phone, which the page may be drawn under.
+                        'fixed bottom-[calc(6rem+var(--safe-bottom))] right-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-surface-hover transition-all duration-fast ease-soft hover:bg-primary-hover active:scale-[0.98]',
                         // Beside the bar when it is on the right, never under it.
-                        !dock ? 'md:bottom-6 lg:hidden' : dockSide === 'right' ? 'md:bottom-8 md:right-32' : 'md:bottom-8 md:right-8'
+                        !dock
+                            ? 'md:bottom-[calc(1.5rem+var(--safe-bottom))] lg:hidden'
+                            : dockSide === 'right'
+                              ? 'md:bottom-[calc(2rem+var(--safe-bottom))] md:right-32'
+                              : 'md:bottom-[calc(2rem+var(--safe-bottom))] md:right-8'
                     )}
                     aria-label={t('quickActions.title')}
                 >
@@ -337,9 +345,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
             <div
                 className={cn(
-                    'fixed inset-x-4 bottom-44 z-50 rounded-card border border-border bg-card p-4 shadow-surface-hover md:inset-x-auto md:bottom-24 md:right-4 md:w-72',
+                    'fixed inset-x-4 bottom-[calc(11rem+var(--safe-bottom))] z-50 rounded-card border border-border bg-card p-4 shadow-surface-hover md:inset-x-auto md:bottom-[calc(6rem+var(--safe-bottom))] md:right-4 md:w-72',
                     'transition-all duration-base ease-soft',
-                    !dock ? 'lg:hidden' : dockSide === 'right' ? 'md:bottom-28 md:right-32' : 'md:bottom-28 md:right-8',
+                    !dock
+                        ? 'lg:hidden'
+                        : dockSide === 'right'
+                          ? 'md:bottom-[calc(7rem+var(--safe-bottom))] md:right-32'
+                          : 'md:bottom-[calc(7rem+var(--safe-bottom))] md:right-8',
                     quickActionsOpen
                         ? 'pointer-events-auto translate-y-0 opacity-100'
                         : 'pointer-events-none translate-y-3 opacity-0'
@@ -372,7 +384,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     'fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-safe backdrop-blur',
                     !dock && 'md:hidden',
                     dock && 'md:rounded-[1.4rem] md:border md:bg-card/95 md:pb-0 md:shadow-surface-hover',
-                    dock && dockSide === 'bottom' && 'md:inset-x-auto md:bottom-5 md:left-1/2 md:w-[34rem] md:max-w-[calc(100vw-8rem)] md:-translate-x-1/2',
+                    dock && dockSide === 'bottom' && 'md:inset-x-auto md:bottom-[calc(1.25rem+var(--safe-bottom))] md:left-1/2 md:w-[34rem] md:max-w-[calc(100vw-8rem)] md:-translate-x-1/2',
                     dock && dockSide === 'left' && 'md:inset-x-auto md:bottom-auto md:left-5 md:top-1/2 md:w-[5.5rem] md:-translate-y-1/2',
                     dock && dockSide === 'right' && 'md:inset-x-auto md:bottom-auto md:right-5 md:top-1/2 md:w-[5.5rem] md:-translate-y-1/2',
                 )}

@@ -70,6 +70,19 @@
     min-height: 100%;
   }
 
+  /* The room the system bars take at the top and the bottom of the screen,
+     when the page is drawn under them (edge to edge on Android 15 and later,
+     a notch on iOS). Two sources, never both at once:
+       - env(safe-area-inset-*): the browser's own, set only with
+         viewport-fit=cover;
+       - var(--safe-area-inset-*): set by Capacitor's SystemBars in the
+         Android app, the only reliable one in the Android WebView.
+     max() takes whichever is there, and 0 when neither is. */
+  :root {
+    --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: 'rlig' 1, 'calt' 1;
@@ -197,7 +210,11 @@
   }
 
   .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .pt-safe {
+    padding-top: var(--safe-top);
   }
 }
 

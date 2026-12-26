@@ -11,7 +11,7 @@ export const Sheet: React.FC<{ open: boolean; onClose: () => void; title: string
         <div className="fixed inset-0 z-[60] flex flex-col justify-end" onClick={onClose}>
             <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
             <div
-                className="relative bg-background rounded-t-2xl shadow-2xl max-h-[90vh] overflow-y-auto"
+                className="relative bg-background rounded-t-2xl shadow-2xl max-h-[90vh] overflow-y-auto pb-safe"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between p-4 border-b border-border">

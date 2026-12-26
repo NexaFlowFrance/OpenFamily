@@ -128,7 +128,7 @@ const WelcomeSetup: React.FC = () => {
         setPeople((prev) => prev.map((person, i) => (i === index ? { ...person, ...change } : person)));
 
     return (
-        <div className="fixed inset-0 z-[70] overflow-y-auto bg-background/95 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+        <div className="fixed inset-0 z-[70] overflow-y-auto bg-background/95 pb-safe pt-safe backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="setup-title">
             <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center px-4 py-8">
                 <div className="rounded-card border border-border bg-card p-6 shadow-surface-hover sm:p-8">
                     <div className="mb-6 flex items-center justify-between gap-4">

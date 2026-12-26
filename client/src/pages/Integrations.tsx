@@ -502,9 +502,9 @@ const Integrations: React.FC = () => {
                 const item = CATALOG.find((c) => c.id === activeModal)!;
                 const canSubmit = item.fields.filter((f) => !f.optional).every((f) => formValues[f.key]);
                 return (
-                    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                    <div className="fixed inset-0 z-[60] flex items-center justify-center px-4 pb-[calc(1rem+var(--safe-bottom))] pt-[calc(1rem+var(--safe-top))]">
                         <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={closeModal} />
-                        <Card className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-lg" hover={false}>
+                        <Card className="relative w-full max-w-md max-h-[calc(100dvh-2rem-var(--safe-top)-var(--safe-bottom))] overflow-y-auto shadow-lg" hover={false}>
                             <CardHeader className="pb-4">
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="flex items-center gap-3">

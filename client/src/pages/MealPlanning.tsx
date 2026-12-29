@@ -45,6 +45,9 @@ interface IngredientLine {
 }
 
 const MEAL_TYPES = ['Petit-déjeuner', 'Déjeuner', 'Dîner', 'Snack'];
+// The meals the assistant can fill, one of them or both.
+const SUGGEST_CHOICES = [['Déjeuner'], ['Dîner'], ['Déjeuner', 'Dîner']];
+const proposalKey = (p: { date: string; meal_type: string }) => `${p.date}|${p.meal_type}`;
 
 // How many weeks the planner shows at once, kept on the device (issue #174):
 // a family that plans a month on one evening sees it all, another keeps one.
@@ -131,6 +134,7 @@ const MealPlanning: React.FC = () => {
     const [aiDialogOpen, setAiDialogOpen] = useState(false);
     const [aiLoading, setAiLoading] = useState(false);
     const [aiError, setAiError] = useState('');
+    const [aiMealTypes, setAiMealTypes] = useState<string[]>(['Dîner']);
     const [aiProposals, setAiProposals] = useState<MealProposal[]>([]);
     const [selectedProposals, setSelectedProposals] = useState<Set<string>>(new Set());
     const [creatingMeals, setCreatingMeals] = useState(false);
@@ -474,7 +478,8 @@ const MealPlanning: React.FC = () => {
     };
 
     // ── AI menu suggestions ("Proposer un menu ✨") ───────────────────────────
-    const handleSuggestMeals = async () => {
+    const handleSuggestMeals = async (mealTypes: string[] = aiMealTypes) => {
+        setAiMealTypes(mealTypes);
         setAiLoading(true);
         setAiError('');
         setAiProposals([]);
@@ -484,11 +489,11 @@ const MealPlanning: React.FC = () => {
             const start = startOfWeek(currentWeek, { weekStartsOn: weekStartsOn() });
             const response = await api.post<{ success: boolean; data: { proposals: MealProposal[] } }>(
                 '/api/ai/suggest-meals',
-                { week_start: format(start, 'yyyy-MM-dd') }
+                { week_start: format(start, 'yyyy-MM-dd'), meal_types: mealTypes }
             );
             const proposals = response.success ? response.data.proposals : [];
             setAiProposals(proposals);
-            setSelectedProposals(new Set(proposals.map((p) => p.date)));
+            setSelectedProposals(new Set(proposals.map(proposalKey)));
         } catch (error) {
             const key = aiErrorKey(error);
             setAiError(key ? t(`ai:errors.${key}`) : error instanceof Error ? error.message : t('ai:errors.AI_PROVIDER_ERROR'));
@@ -497,17 +502,17 @@ const MealPlanning: React.FC = () => {
         }
     };
 
-    const toggleProposal = (date: string) => {
+    const toggleProposal = (key: string) => {
         setSelectedProposals((prev) => {
             const next = new Set(prev);
-            if (next.has(date)) next.delete(date);
-            else next.add(date);
+            if (next.has(key)) next.delete(key);
+            else next.add(key);
             return next;
         });
     };
 
     const handleConfirmProposals = async () => {
-        const chosen = aiProposals.filter((p) => selectedProposals.has(p.date));
+        const chosen = aiProposals.filter((p) => selectedProposals.has(proposalKey(p)));
         if (chosen.length === 0) return;
         setCreatingMeals(true);
         let added = 0;
@@ -1117,7 +1122,7 @@ const MealPlanning: React.FC = () => {
                     )}
                 </div>
             </Dialog>
-            {/* AI dinner suggestions dialog */}
+            {/* AI meal suggestions dialog */}
             <Dialog
                 open={aiDialogOpen}
                 onOpenChange={setAiDialogOpen}
@@ -1127,6 +1132,21 @@ const MealPlanning: React.FC = () => {
                     end: format(weekEnd, datePattern('dd MMM'), { locale: dateLocale() }),
                 })}
             >
+                <div className="flex flex-wrap gap-2 pb-3">
+                    {SUGGEST_CHOICES.map((choice) => (
+                        <Button
+                            key={choice.join()}
+                            type="button"
+                            size="sm"
+                            variant={choice.join() === aiMealTypes.join() ? 'primary' : 'secondary'}
+                            aria-pressed={choice.join() === aiMealTypes.join()}
+                            disabled={aiLoading || creatingMeals}
+                            onClick={() => void handleSuggestMeals(choice)}
+                        >
+                            {choice.length > 1 ? t('ai:meals.both') : mealTypeLabel(choice[0])}
+                        </Button>
+                    ))}
+                </div>
                 {aiLoading ? (
                     <div className="flex items-center justify-center gap-3 py-10 text-muted-foreground">
                         <Loader2 className="h-5 w-5 animate-spin" />
@@ -1145,13 +1165,13 @@ const MealPlanning: React.FC = () => {
                     <div className="max-h-72 space-y-1 overflow-y-auto rounded-input border border-border p-3">
                         {aiProposals.map((proposal) => (
                             <label
-                                key={proposal.date}
+                                key={proposalKey(proposal)}
                                 className="flex cursor-pointer items-start gap-2 rounded px-1 py-1.5 hover:bg-surface-2"
                             >
                                 <input
                                     type="checkbox"
-                                    checked={selectedProposals.has(proposal.date)}
-                                    onChange={() => toggleProposal(proposal.date)}
+                                    checked={selectedProposals.has(proposalKey(proposal))}
+                                    onChange={() => toggleProposal(proposalKey(proposal))}
                                     className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary"
                                 />
                                 <span className="min-w-0 flex-1">

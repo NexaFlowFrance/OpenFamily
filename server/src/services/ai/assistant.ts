@@ -331,9 +331,10 @@ export const MEALS_SCHEMA: Record<string, unknown> = {
             items: {
                 type: 'object',
                 additionalProperties: false,
-                required: ['date', 'recipe_id'],
+                required: ['date', 'meal_type', 'recipe_id'],
                 properties: {
                     date: { type: 'string' },
+                    meal_type: { type: 'string', enum: ['Déjeuner', 'Dîner'] },
                     recipe_id: { type: 'string' },
                 },
             },
@@ -347,34 +348,42 @@ export interface RecipeRef {
     category: string | null;
 }
 
+export const SUGGESTED_MEAL_TYPES = ['Déjeuner', 'Dîner'] as const;
+export type SuggestedMealType = (typeof SUGGESTED_MEAL_TYPES)[number];
+
+export interface MealSlot {
+    date: string;
+    meal_type: SuggestedMealType;
+}
+
 export function buildMealsPrompt(args: {
     recipes: RecipeRef[];
-    missingDates: string[];
-    plannedDinners: Array<{ date: string; name: string }>;
+    missingSlots: MealSlot[];
+    plannedMeals: Array<MealSlot & { name: string }>;
     recentRecipeIds: string[];
 }): { system: string; user: string } {
     const recipeList = args.recipes
         .map((r) => `- id: ${r.id} | ${r.name}${r.category ? ` (${r.category})` : ''}`)
         .join('\n');
     const recentList = args.recentRecipeIds.length > 0 ? args.recentRecipeIds.join(', ') : '(aucune)';
-    const plannedList = args.plannedDinners.length > 0
-        ? args.plannedDinners.map((p) => `- ${p.date} : ${p.name}`).join('\n')
+    const plannedList = args.plannedMeals.length > 0
+        ? args.plannedMeals.map((p) => `- ${p.date} ${p.meal_type} : ${p.name}`).join('\n')
         : '(aucun)';
 
     const system = [
         `Tu es l'assistant repas d'une application d'organisation familiale.`,
-        `Propose un dîner pour chacune des dates demandées, en choisissant UNIQUEMENT parmi les recettes fournies (réutilise leurs id exacts).`,
+        `Propose un repas pour chacun des créneaux demandés (Déjeuner = repas de midi, Dîner = repas du soir), en choisissant UNIQUEMENT parmi les recettes fournies (réutilise leurs id exacts).`,
         `Varie les recettes et les catégories sur la semaine, et évite les recettes utilisées les 2 dernières semaines (ids listés) sauf si c'est inévitable.`,
-        `Réponds UNIQUEMENT avec un objet JSON {"meals":[{"date":"YYYY-MM-DD","recipe_id":"..."}]}, une entrée par date demandée, sans texte autour.`,
+        `Réponds UNIQUEMENT avec un objet JSON {"meals":[{"date":"YYYY-MM-DD","meal_type":"Déjeuner|Dîner","recipe_id":"..."}]}, une entrée par créneau demandé, sans texte autour.`,
     ].join('\n');
 
     const user = [
         `Recettes disponibles :`,
         recipeList,
         ``,
-        `Dates à compléter (dîners manquants) : ${args.missingDates.join(', ')}`,
+        `Créneaux à compléter : ${args.missingSlots.map((s) => `${s.date} ${s.meal_type}`).join(', ')}`,
         ``,
-        `Dîners déjà planifiés cette semaine :`,
+        `Repas déjà planifiés cette semaine :`,
         plannedList,
         ``,
         `Recettes utilisées les 2 dernières semaines (à éviter) : ${recentList}`,
@@ -383,38 +392,39 @@ export function buildMealsPrompt(args: {
     return { system, user };
 }
 
-export interface MealProposal {
-    date: string;
-    meal_type: 'Dîner';
+export interface MealProposal extends MealSlot {
     recipe_id: string;
     recipe_name: string;
 }
 
-/** Keep only proposals targeting a missing day with a known recipe id (one per day). */
+/** Keep only proposals targeting a missing slot with a known recipe id (one per slot). */
 export function validateMealProposals(
     raw: Record<string, unknown>,
-    missingDates: string[],
+    missingSlots: MealSlot[],
     recipes: RecipeRef[]
 ): MealProposal[] {
-    const meals = Array.isArray(raw.meals) ? (raw.meals as Array<{ date?: unknown; recipe_id?: unknown }>) : [];
+    const meals = Array.isArray(raw.meals) ? (raw.meals as Array<{ date?: unknown; meal_type?: unknown; recipe_id?: unknown }>) : [];
     const recipesById = new Map(recipes.map((r) => [r.id, r]));
-    const allowedDates = new Set(missingDates);
-    const seenDates = new Set<string>();
+    const open = new Map(missingSlots.map((s) => [`${s.date}|${s.meal_type}`, s]));
+    // With a single meal type asked for, a model that leaves it out is still understood.
+    const types = [...new Set(missingSlots.map((s) => s.meal_type))];
     const proposals: MealProposal[] = [];
 
     for (const meal of meals) {
         if (!meal || typeof meal !== 'object') continue;
         const date = typeof meal.date === 'string' ? meal.date.trim() : '';
+        const mealType = typeof meal.meal_type === 'string' ? meal.meal_type.trim() : types.length === 1 ? types[0] : '';
         const recipeId = typeof meal.recipe_id === 'string' ? meal.recipe_id.trim() : '';
-        if (!allowedDates.has(date) || seenDates.has(date)) continue;
+        const slot = open.get(`${date}|${mealType}`);
         const recipe = recipesById.get(recipeId);
-        if (!recipe) continue;
-        seenDates.add(date);
-        proposals.push({ date, meal_type: 'Dîner', recipe_id: recipe.id, recipe_name: recipe.name });
+        if (!slot || !recipe) continue;
+        open.delete(`${date}|${mealType}`);
+        proposals.push({ ...slot, recipe_id: recipe.id, recipe_name: recipe.name });
     }
 
-    // Keep the calendar order.
-    return proposals.sort((a, b) => a.date.localeCompare(b.date));
+    // Calendar order, lunch before dinner.
+    const order = (p: MealSlot) => `${p.date}|${SUGGESTED_MEAL_TYPES.indexOf(p.meal_type)}`;
+    return proposals.sort((a, b) => order(a).localeCompare(order(b)));
 }
 
 // ── Recipe refinement ─────────────────────────────────────────────────────────

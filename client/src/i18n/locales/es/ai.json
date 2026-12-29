@@ -26,13 +26,14 @@
   },
   "meals": {
     "button": "Sugerir un menú ✨",
-    "dialogTitle": "Sugerencias para la cena",
+    "both": "Ambas",
+    "dialogTitle": "Sugerencias de comidas",
     "dialogDescription": "Semana del {{start}} al {{end}}, basada en tus propias recetas.",
     "loading": "El asistente está preparando el menú…",
-    "empty": "Todas las cenas de esta semana ya están planificadas.",
+    "empty": "Estas comidas ya están planificadas para toda la semana.",
     "confirm": "Añadir al plan ({{count}})",
     "successTitle": "Menú añadido ✨",
-    "successDescription": "{{count}} cena(s) planificada(s).",
+    "successDescription": "{{count}} comida(s) planificada(s).",
     "partialTitle": "Añadido parcialmente",
     "partialDescription": "{{added}} añadidas, {{failed}} fallidas."
   },

@@ -26,10 +26,11 @@
   },
   "meals": {
     "button": "Sugerir cardápio ✨",
-    "dialogTitle": "Sugestões para o jantar",
+    "both": "Ambas",
+    "dialogTitle": "Sugestões de refeições",
     "dialogDescription": "Semana de {{start}} a {{end}}, com base no seu próprio livro de receitas.",
     "loading": "O assistente está montando o cardápio…",
-    "empty": "Todas as refeições desta semana já estão planejadas.",
+    "empty": "Estas refeições já estão planejadas para a semana toda.",
     "confirm": "Adicionar ao planejamento ({{count}})",
     "successTitle": "Cardápio adicionado ✨",
     "successDescription": "{{count}} refeição(ões) planejada(s).",

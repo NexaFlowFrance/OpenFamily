@@ -26,13 +26,14 @@
   },
   "meals": {
     "button": "Suggerisci un menu ✨",
-    "dialogTitle": "Idee per la cena",
+    "both": "Entrambi",
+    "dialogTitle": "Idee per i pasti",
     "dialogDescription": "Settimana dal {{start}} al {{end}}, in base alle tue ricette.",
     "loading": "L'assistente sta componendo il menu…",
-    "empty": "Le cene di questa settimana sono già tutte pianificate.",
+    "empty": "Questi pasti sono già pianificati per tutta la settimana.",
     "confirm": "Aggiungi al piano ({{count}})",
     "successTitle": "Menu aggiunto ✨",
-    "successDescription": "Cene pianificate: {{count}}.",
+    "successDescription": "Pasti pianificati: {{count}}.",
     "partialTitle": "Aggiunto solo in parte",
     "partialDescription": "Aggiunte: {{added}}, non riuscite: {{failed}}."
   },

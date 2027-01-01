@@ -197,6 +197,12 @@ can shift based on feedback: issues and discussions are welcome.
 - **Google Calendar** *(v2.6)*: the appointments written in OpenFamily sent to
   a Google calendar, as they change. Works on a server that cannot be reached
   from the Internet.
+- **Lunch in the meal suggestions** *(v2.7)*: the assistant fills lunches,
+  dinners or both from the family's recipes. Contributed by holzcloud.
+- **The assistant with small local models** *(v2.7)*: the days of the week
+  spelled out for the quick add, Ollama asked to answer without thinking
+  first, room for long recipe lists, and the provider's own words when
+  something goes wrong.
 
 ## Under consideration
 

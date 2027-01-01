@@ -4,7 +4,7 @@ name: OpenFamily
 tagline: The family organizer you host yourself
 icon: https://raw.githubusercontent.com/NexaFlowFrance/OpenFamily/main/client/public/icon-512.png
 category: files
-version: "2.6.0"
+version: "2.7.0"
 port: 8480
 description: >-
   OpenFamily keeps the whole household organized from your own server: a shared calendar with reminders, tasks and chores with a rewards system for kids, shopping lists updated live on every phone, meal planning with a recipe book, a family budget and a kiosk mode for a wall tablet.
@@ -27,7 +27,7 @@ gallery:
   - https://raw.githubusercontent.com/NexaFlowFrance/OpenFamily/main/docs/screenshots/shopping.png
   - https://raw.githubusercontent.com/NexaFlowFrance/OpenFamily/main/docs/screenshots/meals.png
 releaseNotes: >-
-  Appointments sent to a Google calendar, even from a server that cannot be reached from the Internet. Events from other calendars go to the people they name. Italian. Integrations sync by themselves, with Grocy stock in the pantry and Mealie shopping lists. Tasks can have a time. A compact density on phones. A security fix.
+  Meal suggestions for lunch as well as dinner. The assistant reads dates better and answers faster with local Ollama models, even with a long recipe list. Moved occurrences show on their new dates, appointments linked to the budget keep their times, dialogs stay above the Android navigation bar, and ingredient names keep their first letters. Security updates.
 dependencies: []
 path: ""
 defaultUsername: ""

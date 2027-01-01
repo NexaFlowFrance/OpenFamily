@@ -8,7 +8,7 @@ export interface CleanedIngredient {
 const MEASURE_TERMS = [
     // Spoons & Cups
     'colheres?\\s+de\\s+(?:sopa|chá|sobremesa|café)',
-    'colheres?', 'colher(?:es)?', 'colh\\.?', 'c\\.\\s*à\\s*[sc]\\.?',
+    'colheres?', 'colher(?:es)?', 'colh\\.?', 'c\\.?\\s*à\\.?\\s*(?:soupe|café|[sc]\\.?)',
     'tablespoons?', 'teaspoons?', 'dessertspoons?', 'tbsp', 'tsp', 'tbs',
     'cuillères?\\s+à\\s+(?:soupe|café)', 'cuillères?',
     'xícaras?', 'xic\\.?', 'copos?', 'canecas?', 'taças?',
@@ -51,9 +51,10 @@ export function cleanIngredientForShopping(raw: string): CleanedIngredient {
     // 3. Multi-language culinary & packaging measurement terms (MEASURE_TERMS)
     const measureTerms = MEASURE_TERMS;
 
-    // Matches optional numeric quantity + measurement term + preposition (de/da/do/des/d'/of)
+    // Matches optional numeric quantity + measurement term + preposition (de/da/do/des/d'/of).
+    // Both have to be whole words, or "garlic" loses its "g" and "dates" its "da".
     const unitRegex = new RegExp(
-        `^(?:(?:\\d+[\\s\\/\\.,\\d]*|\\d+\\/\\d+|\\d+\\s+(?:e|and|et)\\s+\\d+\\/\\d+)?\\s*(?:${measureTerms})\\s*(?:\\(?\\s*(?:sopa|chá|sobremesa|café)\\s*\\)?)?\\s*(?:de|da|do|des|d'|of)?\\s*)`,
+        `^(?:(?:\\d+[\\s\\/\\.,\\d]*|\\d+\\/\\d+|\\d+\\s+(?:e|and|et)\\s+\\d+\\/\\d+)?\\s*(?:${measureTerms})(?=[\\s.,(]|$)\\s*(?:\\(?\\s*(?:sopa|chá|sobremesa|café)\\s*\\)?)?\\s*(?:(?:de|da|do|des|of)\\s+|d')?)`,
         'i'
     );
 

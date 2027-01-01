@@ -478,6 +478,12 @@ const MealPlanning: React.FC = () => {
     };
 
     // ── AI menu suggestions ("Proposer un menu ✨") ───────────────────────────
+    // Only days that are not over get suggestions, so the dialog names the week
+    // from today on, and a past week has nothing to suggest.
+    const today = new Date();
+    const suggestStart = today > weekStart && today <= weekEnd ? today : weekStart;
+    const weekIsOver = format(weekEnd, 'yyyy-MM-dd') < format(today, 'yyyy-MM-dd');
+
     const handleSuggestMeals = async (mealTypes: string[] = aiMealTypes) => {
         setAiMealTypes(mealTypes);
         setAiLoading(true);
@@ -734,7 +740,7 @@ const MealPlanning: React.FC = () => {
                         </Button>
                     )}
                     {aiEnabled && isModuleEnabled('ai') && (
-                        <Button size="sm" variant="secondary" onClick={() => void handleSuggestMeals()}>
+                        <Button size="sm" variant="secondary" disabled={weekIsOver} onClick={() => void handleSuggestMeals()}>
                             <Sparkles className="w-4 h-4 mr-2 text-primary" />
                             {t('ai:meals.button')}
                         </Button>
@@ -1127,7 +1133,7 @@ const MealPlanning: React.FC = () => {
                 onOpenChange={setAiDialogOpen}
                 title={t('ai:meals.dialogTitle')}
                 description={t('ai:meals.dialogDescription', {
-                    start: format(weekStart, datePattern('dd MMM'), { locale: dateLocale() }),
+                    start: format(suggestStart, datePattern('dd MMM'), { locale: dateLocale() }),
                     end: format(weekEnd, datePattern('dd MMM'), { locale: dateLocale() }),
                 })}
             >

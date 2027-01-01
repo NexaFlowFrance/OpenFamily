@@ -863,6 +863,8 @@ async function route(method: string, path: string, q: Record<string, string>, bo
             const d = new Date(weekStartDate);
             d.setDate(d.getDate() + i);
             const iso = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+            const now = new Date();
+            if (iso < `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`) continue;
             for (const mealType of mealTypes) {
                 if (taken.has(`${iso}|${mealType}`)) continue;
                 const recipe = recipePool[proposals.length % recipePool.length];

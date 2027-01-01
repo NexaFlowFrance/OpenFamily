@@ -12,6 +12,8 @@ import {
     MEALS_SCHEMA,
     buildParsePrompt,
     buildMealsPrompt,
+    openMealSlots,
+    localToday,
     validateParsedItems,
     validateMealProposals,
     SUGGESTED_MEAL_TYPES,
@@ -319,7 +321,7 @@ router.post('/parse', async (req: AuthRequest, res) => {
 });
 
 // POST /api/ai/suggest-meals — any member: propose lunches and/or dinners for the week's empty
-// 'Dîner' slots, using only the family's own recipes. Nothing is saved.
+// slots from today on, using only the family's own recipes. Nothing is saved.
 router.post('/suggest-meals', async (req: AuthRequest, res) => {
     try {
         const settings = await requireConfiguredAi(req, res);
@@ -374,10 +376,7 @@ router.post('/suggest-meals', async (req: AuthRequest, res) => {
             meal_type: r.meal_type as (typeof mealTypes)[number],
             name: (r.recipe_name as string) || (r.custom_meal as string) || '-',
         }));
-        const taken = new Set(plannedMeals.map((p) => `${p.date}|${p.meal_type}`));
-        const missingSlots = weekDates
-            .flatMap((date) => mealTypes.map((meal_type) => ({ date, meal_type })))
-            .filter((slot) => !taken.has(`${slot.date}|${slot.meal_type}`));
+        const missingSlots = openMealSlots(weekDates, mealTypes, plannedMeals, localToday().iso);
         if (missingSlots.length === 0) {
             return res.json({ success: true, data: { proposals: [] } });
         }

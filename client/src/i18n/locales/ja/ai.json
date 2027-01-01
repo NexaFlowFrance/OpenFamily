@@ -30,7 +30,7 @@
     "dialogTitle": "食事の提案",
     "dialogDescription": "{{start}}から{{end}}の週。あなたのレシピをもとに提案します。",
     "loading": "アシスタントが献立を作成中…",
-    "empty": "今週のこの食事はすべて予定済みです。",
+    "empty": "今週、これらの食事で計画するものはもうありません。",
     "confirm": "献立に追加（{{count}}）",
     "successTitle": "献立を追加しました ✨",
     "successDescription": "{{count}}件の食事を予定しました。",

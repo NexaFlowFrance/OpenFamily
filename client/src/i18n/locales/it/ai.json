@@ -30,7 +30,7 @@
     "dialogTitle": "Idee per i pasti",
     "dialogDescription": "Settimana dal {{start}} al {{end}}, in base alle tue ricette.",
     "loading": "L'assistente sta componendo il menu…",
-    "empty": "Questi pasti sono già pianificati per tutta la settimana.",
+    "empty": "Non resta nulla da pianificare per questi pasti questa settimana.",
     "confirm": "Aggiungi al piano ({{count}})",
     "successTitle": "Menu aggiunto ✨",
     "successDescription": "Pasti pianificati: {{count}}.",

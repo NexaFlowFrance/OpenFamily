@@ -30,7 +30,7 @@
     "dialogTitle": "Sugerencias de comidas",
     "dialogDescription": "Semana del {{start}} al {{end}}, basada en tus propias recetas.",
     "loading": "El asistente está preparando el menú…",
-    "empty": "Estas comidas ya están planificadas para toda la semana.",
+    "empty": "No queda nada por planificar para estas comidas esta semana.",
     "confirm": "Añadir al plan ({{count}})",
     "successTitle": "Menú añadido ✨",
     "successDescription": "{{count}} comida(s) planificada(s).",

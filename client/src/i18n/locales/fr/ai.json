@@ -30,7 +30,7 @@
     "dialogTitle": "Suggestions de repas",
     "dialogDescription": "Semaine du {{start}} au {{end}}, à partir de vos propres recettes.",
     "loading": "L'assistant compose le menu…",
-    "empty": "Ces repas sont déjà planifiés pour toute la semaine.",
+    "empty": "Il n'y a plus rien à planifier pour ces repas cette semaine.",
     "confirm": "Ajouter au planning ({{count}})",
     "successTitle": "Menu ajouté ✨",
     "successDescription": "{{count}} repas planifié(s).",

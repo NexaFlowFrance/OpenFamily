@@ -26,13 +26,14 @@
   },
   "meals": {
     "button": "Предложить меню ✨",
-    "dialogTitle": "Варианты ужинов",
+    "both": "Оба",
+    "dialogTitle": "Варианты блюд",
     "dialogDescription": "Неделя с {{start}} по {{end}} — на основе ваших рецептов.",
     "loading": "Помощник составляет меню…",
-    "empty": "Все ужины на этой неделе уже запланированы.",
+    "empty": "Эти приёмы пищи уже запланированы на всю неделю.",
     "confirm": "Добавить в план ({{count}})",
     "successTitle": "Меню добавлено ✨",
-    "successDescription": "Запланировано ужинов: {{count}}.",
+    "successDescription": "Запланировано блюд: {{count}}.",
     "partialTitle": "Добавлено частично",
     "partialDescription": "Добавлено: {{added}}, с ошибкой: {{failed}}."
   },

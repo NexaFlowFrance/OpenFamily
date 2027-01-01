@@ -850,23 +850,24 @@ async function route(method: string, path: string, q: Record<string, string>, bo
         });
     }
     if (path === '/api/ai/suggest-meals' && method === 'POST') {
-        // Assign the seeded recipes round-robin to the week's dinner-less days.
+        // Assign the seeded recipes round-robin to the week's empty lunch and dinner slots.
         await new Promise((resolve) => setTimeout(resolve, 900));
         const weekStartIso = String(body.week_start || '').slice(0, 10);
         const weekStartDate = new Date(`${weekStartIso}T12:00:00`);
         const recipePool = store.recipes as Json[];
         if (Number.isNaN(weekStartDate.getTime()) || recipePool.length === 0) return ok({ proposals: [] });
-        const plannedDinners = new Set(
-            (store.mealPlans as Json[]).filter((mp) => mp.meal_type === 'Dîner').map((mp) => mp.date as string)
-        );
+        const mealTypes = Array.isArray(body.meal_types) ? (body.meal_types as string[]) : ['Dîner'];
+        const taken = new Set((store.mealPlans as Json[]).map((mp) => `${mp.date}|${mp.meal_type}`));
         const proposals: Json[] = [];
         for (let i = 0; i < 7; i++) {
             const d = new Date(weekStartDate);
             d.setDate(d.getDate() + i);
             const iso = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-            if (plannedDinners.has(iso)) continue;
-            const recipe = recipePool[proposals.length % recipePool.length];
-            proposals.push({ date: iso, meal_type: 'Dîner', recipe_id: recipe.id, recipe_name: recipe.name });
+            for (const mealType of mealTypes) {
+                if (taken.has(`${iso}|${mealType}`)) continue;
+                const recipe = recipePool[proposals.length % recipePool.length];
+                proposals.push({ date: iso, meal_type: mealType, recipe_id: recipe.id, recipe_name: recipe.name });
+            }
         }
         return ok({ proposals });
     }

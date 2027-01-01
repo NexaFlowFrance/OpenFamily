@@ -26,13 +26,14 @@
   },
   "meals": {
     "button": "Suggereix un menú ✨",
-    "dialogTitle": "Suggeriments per sopar",
+    "both": "Tots dos",
+    "dialogTitle": "Suggeriments de menjars",
     "dialogDescription": "Setmana del {{start}} al {{end}}, basat en les teves receptes.",
     "loading": "L'assistent està preparant el menú…",
-    "empty": "Ja hi ha tots els sopars d'aquesta setmana planificats.",
+    "empty": "Ja hi ha tots aquests àpats de la setmana planificats.",
     "confirm": "Afegeix al pla ({{count}})",
     "successTitle": "Menú afegit ✨",
-    "successDescription": "S'han planificat {{count}} sopars.",
+    "successDescription": "S'han planificat {{count}} àpats.",
     "partialTitle": "Afegit parcialment",
     "partialDescription": "S’han afegit {{added}} i n’han fallat {{failed}}."
   },

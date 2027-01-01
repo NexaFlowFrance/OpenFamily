@@ -26,13 +26,14 @@
   },
   "meals": {
     "button": "Proposer un menu ✨",
-    "dialogTitle": "Suggestions de dîners",
+    "both": "Les deux",
+    "dialogTitle": "Suggestions de repas",
     "dialogDescription": "Semaine du {{start}} au {{end}}, à partir de vos propres recettes.",
     "loading": "L'assistant compose le menu…",
-    "empty": "Tous les dîners de la semaine sont déjà planifiés.",
+    "empty": "Ces repas sont déjà planifiés pour toute la semaine.",
     "confirm": "Ajouter au planning ({{count}})",
     "successTitle": "Menu ajouté ✨",
-    "successDescription": "{{count}} dîner(s) planifié(s).",
+    "successDescription": "{{count}} repas planifié(s).",
     "partialTitle": "Ajout partiel",
     "partialDescription": "{{added}} ajouté(s), {{failed}} en échec."
   },

@@ -26,13 +26,14 @@
   },
   "meals": {
     "button": "推荐菜单 ✨",
-    "dialogTitle": "晚餐建议",
+    "both": "两餐",
+    "dialogTitle": "餐食建议",
     "dialogDescription": "{{start}} 至 {{end}} 这一周，根据你的食谱推荐。",
     "loading": "助手正在编排菜单……",
-    "empty": "本周所有晚餐都已安排。",
+    "empty": "本周这些餐次都已安排。",
     "confirm": "添加到计划（{{count}}）",
     "successTitle": "菜单已添加 ✨",
-    "successDescription": "已安排 {{count}} 顿晚餐。",
+    "successDescription": "已安排 {{count}} 顿饭。",
     "partialTitle": "部分添加成功",
     "partialDescription": "已添加 {{added}} 个，{{failed}} 个失败。"
   },

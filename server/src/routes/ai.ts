@@ -14,6 +14,7 @@ import {
     buildMealsPrompt,
     validateParsedItems,
     validateMealProposals,
+    SUGGESTED_MEAL_TYPES,
     REFINE_RECIPE_SCHEMA,
     buildRefineRecipePrompt,
     validateRefinedRecipe,
@@ -317,7 +318,7 @@ router.post('/parse', async (req: AuthRequest, res) => {
     }
 });
 
-// POST /api/ai/suggest-meals — any member: propose dinners for the week's empty
+// POST /api/ai/suggest-meals — any member: propose lunches and/or dinners for the week's empty
 // 'Dîner' slots, using only the family's own recipes. Nothing is saved.
 router.post('/suggest-meals', async (req: AuthRequest, res) => {
     try {
@@ -353,21 +354,31 @@ router.post('/suggest-meals', async (req: AuthRequest, res) => {
         }
         const weekEnd = weekDates[6];
 
-        // Dinners already planned that week (any slot with a recipe or custom meal counts).
+        // Which meals to fill; dinners only when the request does not say.
+        const asked: unknown[] = Array.isArray(req.body?.meal_types) ? req.body.meal_types : ['Dîner'];
+        const mealTypes = SUGGESTED_MEAL_TYPES.filter((type) => asked.includes(type));
+        if (mealTypes.length === 0) {
+            return res.status(400).json({ success: false, error: 'meal_types invalide' });
+        }
+
+        // Meals already planned that week (any slot with a recipe or custom meal counts).
         const plannedResult = await query(
-            `SELECT mp.date, mp.recipe_id, mp.custom_meal, r.name AS recipe_name
+            `SELECT mp.date, mp.meal_type, mp.recipe_id, mp.custom_meal, r.name AS recipe_name
              FROM meal_plans mp
              LEFT JOIN recipes r ON mp.recipe_id = r.id
-             WHERE mp.user_id = $1 AND mp.meal_type = 'Dîner' AND mp.date >= $2 AND mp.date <= $3`,
-            [req.userId, weekStart, weekEnd]
+             WHERE mp.user_id = $1 AND mp.meal_type = ANY($2) AND mp.date >= $3 AND mp.date <= $4`,
+            [req.userId, mealTypes, weekStart, weekEnd]
         );
-        const plannedDates = new Set(plannedResult.rows.map((r: any) => r.date as string));
-        const plannedDinners = plannedResult.rows.map((r: any) => ({
+        const plannedMeals = plannedResult.rows.map((r: any) => ({
             date: r.date as string,
+            meal_type: r.meal_type as (typeof mealTypes)[number],
             name: (r.recipe_name as string) || (r.custom_meal as string) || '-',
         }));
-        const missingDates = weekDates.filter((d) => !plannedDates.has(d));
-        if (missingDates.length === 0) {
+        const taken = new Set(plannedMeals.map((p) => `${p.date}|${p.meal_type}`));
+        const missingSlots = weekDates
+            .flatMap((date) => mealTypes.map((meal_type) => ({ date, meal_type })))
+            .filter((slot) => !taken.has(`${slot.date}|${slot.meal_type}`));
+        if (missingSlots.length === 0) {
             return res.json({ success: true, data: { proposals: [] } });
         }
 
@@ -383,10 +394,12 @@ router.post('/suggest-meals', async (req: AuthRequest, res) => {
         );
         const recentRecipeIds = recentResult.rows.map((r: any) => r.recipe_id as string);
 
-        const { system, user } = buildMealsPrompt({ recipes, missingDates, plannedDinners, recentRecipeIds });
-        const raw = await aiComplete(settings, { system, user, jsonSchema: MEALS_SCHEMA });
+        const { system, user } = buildMealsPrompt({ recipes, missingSlots, plannedMeals, recentRecipeIds });
+        // Lunch and dinner are twice the answer: give a local model the time for it.
+        const timeoutMs = mealTypes.length > 1 ? AI_TEST_TIMEOUT_MS : undefined;
+        const raw = await aiComplete(settings, { system, user, jsonSchema: MEALS_SCHEMA, timeoutMs });
 
-        const proposals = validateMealProposals(raw, missingDates, recipes);
+        const proposals = validateMealProposals(raw, missingSlots, recipes);
         res.json({ success: true, data: { proposals } });
     } catch (error) {
         handleAiError(res, error, 'suggest_meals');

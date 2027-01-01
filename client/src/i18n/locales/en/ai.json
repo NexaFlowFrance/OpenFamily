@@ -26,13 +26,14 @@
   },
   "meals": {
     "button": "Suggest a menu ✨",
-    "dialogTitle": "Dinner suggestions",
+    "both": "Both",
+    "dialogTitle": "Meal suggestions",
     "dialogDescription": "Week of {{start}} to {{end}}, based on your own recipes.",
     "loading": "The assistant is composing the menu…",
-    "empty": "Every dinner this week is already planned.",
+    "empty": "These meals are already planned for the whole week.",
     "confirm": "Add to plan ({{count}})",
     "successTitle": "Menu added ✨",
-    "successDescription": "{{count}} dinner(s) planned.",
+    "successDescription": "{{count}} meal(s) planned.",
     "partialTitle": "Partially added",
     "partialDescription": "{{added}} added, {{failed}} failed."
   },

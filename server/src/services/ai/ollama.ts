@@ -14,6 +14,21 @@ import {
     type TokenUsage,
 } from './index';
 
+/**
+ * The context window to ask Ollama for, or undefined to keep the model's own.
+ * Ollama gives most models 4096 tokens and answers 400 past it: a family with
+ * a long recipe list (180 recipes in issue #194) overflowed it when asking
+ * for meal suggestions. Two characters per token is a cautious guess, since
+ * the recipe ids cut into many tokens, and the answer needs room too. Only a
+ * prompt that needs more asks for more, rounded up and capped, so a small
+ * model on a small card keeps its usual memory use.
+ */
+export const ollamaContextFor = (system: string, user: string): number | undefined => {
+    const needed = Math.ceil((system.length + user.length) / 2) + 2048;
+    if (needed <= 4096) return undefined;
+    return Math.min(32768, Math.ceil(needed / 2048) * 2048);
+};
+
 export async function ollamaComplete(
     settings: AiSettings,
     request: AiCompletionRequest
@@ -28,6 +43,7 @@ export async function ollamaComplete(
         throw new AiError('AI_UNREACHABLE', e instanceof UnsafeUrlError ? e.message : 'URL invalide');
     }
 
+    const numCtx = ollamaContextFor(request.system, request.user);
     const doRequest = (format: unknown, think: boolean | undefined) =>
         aiFetch(`${baseUrl}/api/chat`, {
             method: 'POST',
@@ -41,6 +57,7 @@ export async function ollamaComplete(
                 stream: false,
                 think,
                 format,
+                ...(numCtx ? { options: { num_ctx: numCtx } } : {}),
             }),
         }, request.timeoutMs);
 

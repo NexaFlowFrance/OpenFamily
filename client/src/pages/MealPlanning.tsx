@@ -10,7 +10,7 @@ import { parseIngredientForShopping } from '../lib/ingredientParser';
 import { foldText } from '../lib/textSearch';
 import { useAiEnabled } from '../lib/aiStatus';
 import { useAuth } from '../contexts/AuthContext';
-import { aiErrorKey } from '../components/app/MagicInput';
+import { aiErrorMessage } from '../components/app/MagicInput';
 
 interface MealPlan {
     id: string;
@@ -495,8 +495,7 @@ const MealPlanning: React.FC = () => {
             setAiProposals(proposals);
             setSelectedProposals(new Set(proposals.map(proposalKey)));
         } catch (error) {
-            const key = aiErrorKey(error);
-            setAiError(key ? t(`ai:errors.${key}`) : error instanceof Error ? error.message : t('ai:errors.AI_PROVIDER_ERROR'));
+            setAiError(aiErrorMessage(error, t));
         } finally {
             setAiLoading(false);
         }
@@ -1186,7 +1185,9 @@ const MealPlanning: React.FC = () => {
                         ))}
                     </div>
                 )}
-                <div className="flex justify-end gap-3 pt-4">
+                {/* Wraps rather than runs off the left edge: "Zum Plan hinzufügen (11)"
+                    and "Abbrechen" do not fit side by side at 360 px. */}
+                <div className="flex flex-wrap justify-end gap-3 pt-4">
                     <Button type="button" variant="secondary" onClick={() => setAiDialogOpen(false)}>
                         {t('common:actions.cancel')}
                     </Button>

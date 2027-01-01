@@ -12,7 +12,7 @@ import {
     Users,
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { api } from '../../lib/api';
+import { api, ApiError } from '../../lib/api';
 import { useAiEnabled } from '../../lib/aiStatus';
 import { useAuth } from '../../contexts/AuthContext';
 import { dateLocale, formatTime, datePattern } from '../../i18n/format';
@@ -73,6 +73,19 @@ const AI_ERROR_CODES = [
 export const aiErrorKey = (error: unknown): string | null => {
     const message = error instanceof Error ? error.message : String(error);
     return AI_ERROR_CODES.includes(message) ? message : null;
+};
+
+/**
+ * The message to show for a failed AI request: the localized one, followed by
+ * what the provider itself said when the server passed it on ("the prompt is
+ * longer than the context", an Ollama 400). Without it, every provider error
+ * read the same and gave nothing to act on.
+ */
+export const aiErrorMessage = (err: unknown, t: (key: string) => string): string => {
+    const key = aiErrorKey(err);
+    const base = key ? t(`ai:errors.${key}`) : err instanceof Error ? err.message : t('ai:errors.AI_PROVIDER_ERROR');
+    const detail = err instanceof ApiError ? err.detail?.trim() : undefined;
+    return detail && detail !== base ? `${base} (${detail})` : base;
 };
 
 const TYPE_META = {
@@ -243,8 +256,7 @@ export const MagicInputButton: React.FC = () => {
 
     const errorText = useMemo(
         () => (err: unknown) => {
-            const key = aiErrorKey(err);
-            return key ? t(`ai:errors.${key}`) : err instanceof Error ? err.message : t('ai:errors.AI_PROVIDER_ERROR');
+            return aiErrorMessage(err, t);
         },
         [t]
     );

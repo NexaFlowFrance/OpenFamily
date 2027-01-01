@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { app, registerWithPassword, resetState, startSuite, stopSuite } from './helpers';
 import { nextSevenDays } from '../src/services/ai/assistant';
+import { ollamaContextFor } from '../src/services/ai/ollama';
 
 // The quick add (issue #186): the dates a small model is given, the request
 // sent to Ollama, and what the review screen is told about unusable items.
@@ -84,6 +85,18 @@ describe('the quick add prompt', () => {
         const system = (bodies[0].messages as Array<{ role: string; content: string }>)[0].content;
         for (const line of nextSevenDays()) expect(system).toContain(line);
         expect(system).toContain('sans année');
+        // A short prompt keeps the model's own context window.
+        expect(bodies[0].options).toBeUndefined();
+    });
+
+    it("asks for a larger context only when the prompt outgrows Ollama's default", () => {
+        expect(ollamaContextFor('a'.repeat(2000), 'b'.repeat(2000))).toBeUndefined();
+        // 180 recipes of about 65 characters each, as in issue #194.
+        const recipes = Array.from({ length: 180 }, (_, i) => `- id: 0f8fad5b-d9cb-469f-a165-70867728${String(i).padStart(4, '0')} | Recipe ${i} (Plat)`).join('\n');
+        const context = ollamaContextFor('x'.repeat(900), recipes)!;
+        expect(context).toBeGreaterThan(4096);
+        expect(context % 2048).toBe(0);
+        expect(ollamaContextFor('', 'c'.repeat(200000))).toBe(32768);
     });
 
     it('falls back to the plain JSON mode, without think, when Ollama refuses the request', async () => {

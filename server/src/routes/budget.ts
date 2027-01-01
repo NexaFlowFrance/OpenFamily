@@ -70,7 +70,9 @@ const calendarDayTimes = (dateValue: unknown) => {
     };
 };
 
-// Keep a one-time Budget entry linked to one all-day Calendar Event.
+// Only new calendar events default to all-day. For an existing appointment,
+// keep each timestamp's offset from midnight on the original start date.
+// This also preserves overnight spans and a missing end time.
 // enabled === undefined means "sync it if it is already linked, but don't
 // create a new Calendar Event".
 const syncBudgetEntryCalendar = async (
@@ -106,32 +108,25 @@ const syncBudgetEntryCalendar = async (
         return;
     }
 
-    const times = calendarDayTimes(entry.date);
     const title =
         String(entry.description || '').trim() ||
         String(entry.category || 'Budget');
-    const defaultColor = entry.is_expense === false ? '#10B981' : '#DC4A60';
 
     if (alreadyLinked) {
         await query(
             `UPDATE appointments
              SET title = $1,
-                 start_time = $2,
-                 end_time = $3,
-                 is_all_day = true,
+                 start_time = $2::date + start_time::time,
+                 end_time = $2::date + (end_time - start_time::date),
                  recurrence_frequency = 'none',
                  recurrence_interval = 1,
                  recurrence_until = NULL
-             WHERE id = $4 AND user_id = $5`,
-            [
-                title,
-                times.start,
-                times.end,
-                existing.rows[0].id,
-                userId,
-            ]
+             WHERE id = $3 AND user_id = $4`,
+            [title, dateOnlyValue(entry.date), existing.rows[0].id, userId]
         );
     } else {
+        const times = calendarDayTimes(entry.date);
+        const defaultColor = entry.is_expense === false ? '#10B981' : '#DC4A60';
         await query(
             `INSERT INTO appointments (
                 user_id,
@@ -167,7 +162,7 @@ const syncBudgetEntryCalendar = async (
     });
 };
 
-// Keep a recurring Budget transaction linked to an all-day recurring Calendar Event.
+// Recurring transactions follow the same date-only sync as one-time entries.
 const syncRecurringTransactionCalendar = async (
     userId: string,
     recurring: any,
@@ -201,7 +196,6 @@ const syncRecurringTransactionCalendar = async (
         return;
     }
 
-    const times = calendarDayTimes(recurring.start_date);
     const frequency =
         normalizeRecurringFrequency(recurring.recurrence_frequency);
     const interval =
@@ -209,23 +203,20 @@ const syncRecurringTransactionCalendar = async (
     const untilValue = recurring.recurrence_until
         ? dateOnlyValue(recurring.recurrence_until)
         : null;
-    const defaultColor = recurring.is_expense === false ? '#10B981' : '#DC4A60';
 
     if (alreadyLinked) {
         await query(
             `UPDATE appointments
              SET title = $1,
-                 start_time = $2,
-                 end_time = $3,
-                 is_all_day = true,
-                 recurrence_frequency = $4,
-                 recurrence_interval = $5,
-                 recurrence_until = $6::date
-             WHERE id = $7 AND user_id = $8`,
+                 start_time = $2::date + start_time::time,
+                 end_time = $2::date + (end_time - start_time::date),
+                 recurrence_frequency = $3,
+                 recurrence_interval = $4,
+                 recurrence_until = $5::date
+             WHERE id = $6 AND user_id = $7`,
             [
                 recurring.label,
-                times.start,
-                times.end,
+                dateOnlyValue(recurring.start_date),
                 frequency,
                 interval,
                 untilValue,
@@ -234,6 +225,8 @@ const syncRecurringTransactionCalendar = async (
             ]
         );
     } else {
+        const times = calendarDayTimes(recurring.start_date);
+        const defaultColor = recurring.is_expense === false ? '#10B981' : '#DC4A60';
         await query(
             `INSERT INTO appointments (
                 user_id,

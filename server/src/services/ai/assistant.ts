@@ -356,6 +356,23 @@ export interface MealSlot {
     meal_type: SuggestedMealType;
 }
 
+/**
+ * The meals still to fill: every asked type on every day from `today` on that
+ * has nothing planned. A day that is over is not planned after the fact.
+ */
+export function openMealSlots(
+    dates: string[],
+    mealTypes: SuggestedMealType[],
+    planned: MealSlot[],
+    today: string
+): MealSlot[] {
+    const taken = new Set(planned.map((p) => `${p.date}|${p.meal_type}`));
+    return dates
+        .filter((date) => date >= today)
+        .flatMap((date) => mealTypes.map((meal_type) => ({ date, meal_type })))
+        .filter((slot) => !taken.has(`${slot.date}|${slot.meal_type}`));
+}
+
 export function buildMealsPrompt(args: {
     recipes: RecipeRef[];
     missingSlots: MealSlot[];

@@ -30,7 +30,7 @@
     "dialogTitle": "餐食建议",
     "dialogDescription": "{{start}} 至 {{end}} 这一周，根据你的食谱推荐。",
     "loading": "助手正在编排菜单……",
-    "empty": "本周这些餐次都已安排。",
+    "empty": "本周这些餐次已无需安排。",
     "confirm": "添加到计划（{{count}}）",
     "successTitle": "菜单已添加 ✨",
     "successDescription": "已安排 {{count}} 顿饭。",

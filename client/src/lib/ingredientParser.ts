@@ -8,7 +8,7 @@ export interface CleanedIngredient {
 const MEASURE_TERMS = [
     // Spoons & Cups
     'colheres?\\s+de\\s+(?:sopa|chá|sobremesa|café)',
-    'colheres?', 'colher(?:es)?', 'colh\\.?', 'c\\.\\s*à\\s*[sc]\\.?',
+    'colheres?', 'colher(?:es)?', 'colh\\.?', 'c\\.?\\s*à\\.?\\s*(?:soupe|café|[sc]\\.?)',
     'tablespoons?', 'teaspoons?', 'dessertspoons?', 'tbsp', 'tsp', 'tbs',
     'cuillères?\\s+à\\s+(?:soupe|café)', 'cuillères?',
     'xícaras?', 'xic\\.?', 'copos?', 'canecas?', 'taças?',

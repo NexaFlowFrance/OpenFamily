@@ -208,7 +208,7 @@ describe('Google Calendar push', () => {
         const moved = `${year}-03-18`;
         expect((await request(app).delete(`/api/appointments/${swim}/occurrences/${skipped}`).set(auth())).status).toBe(200);
         expect((await request(app).put(`/api/appointments/${swim}/occurrences/${moved}`).set(auth())
-            .send({ title: 'Swim (gym B)', start_time: `${moved}T19:00:00`, end_time: `${moved}T20:00:00` })).status).toBe(200);
+            .send({ title: 'Swim (gym B)', start_time: `${year}-04-02T19:00:00`, end_time: `${year}-04-02T20:00:00` })).status).toBe(200);
         // Not the family's own, or long past: not sent.
         const imported = await addAppointment({ title: 'Imported', start_time: `${year}-02-11T09:00:00` });
         await query("UPDATE appointments SET caldav_uid = 'nextcloud-1' WHERE id = $1", [imported]);
@@ -240,7 +240,7 @@ describe('Google Calendar push', () => {
         });
         expect(sentEvent(swim, moved)).toMatchObject({
             summary: 'Swim (gym B)',
-            start: { dateTime: `${moved}T19:00:00`, timeZone: 'Europe/Paris' },
+            start: { dateTime: `${year}-04-02T19:00:00`, timeZone: 'Europe/Paris' },
         });
         expect(sentEvent(imported)).toBeUndefined();
         expect(sentEvent(old)).toBeUndefined();

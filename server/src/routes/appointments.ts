@@ -1,6 +1,7 @@
 import { birthdayAppointments, isBirthdayId } from '../lib/birthdays';
 import { Router } from 'express';
 import { query } from '../db';
+import { appointmentExceptionsInRange } from '../lib/appointmentExceptions';
 import { authMiddleware, AuthRequest } from '../middleware/auth';
 import { toNullIfEmpty } from '../lib/normalize';
 import { broadcast } from '../lib/broadcaster';
@@ -133,7 +134,16 @@ export const listAppointments = async (userId: string, start_date?: unknown, end
         recurringConditions.push(`start_time <= ${parameter}`);
     }
 
+    const exceptionsByAppointment = start_date && end_date
+        ? await appointmentExceptionsInRange(String(start_date), String(end_date), { userId })
+        : new Map();
+
     if (nonRecurringConditions.length > 0) {
+        let recurring = recurringConditions.join(' AND ');
+        if (exceptionsByAppointment.size > 0) {
+            params.push([...exceptionsByAppointment.keys()]);
+            recurring = `(${recurring}) OR id = ANY($${params.length}::uuid[])`;
+        }
         queryText += ` AND (
             (
                 recurrence_frequency = 'none'
@@ -142,7 +152,7 @@ export const listAppointments = async (userId: string, start_date?: unknown, end
             OR
             (
                 recurrence_frequency <> 'none'
-                AND ${recurringConditions.join(' AND ')}
+                AND (${recurring})
             )
         )`;
     }
@@ -151,41 +161,6 @@ export const listAppointments = async (userId: string, start_date?: unknown, end
 
     const result = await query(queryText, params);
     result.rows = mergeFollowedTwins(result.rows);
-
-    const exceptionsByAppointment = new Map<string, Map<string, any>>();
-
-    if (start_date && end_date && result.rows.length > 0) {
-        const recurringIds = result.rows
-            .filter((row: any) => row.recurrence_frequency !== 'none')
-            .map((row: any) => row.id);
-
-        if (recurringIds.length > 0) {
-            const exceptionResult = await query(
-                `SELECT appointment_id, occurrence_date, exception_type, override_data
-                 FROM appointment_recurrence_exceptions
-                 WHERE appointment_id = ANY($1::uuid[])
-                   AND occurrence_date BETWEEN ($2)::date AND ($3)::date`,
-                [
-                    recurringIds,
-                    String(start_date).slice(0, 10),
-                    String(end_date).slice(0, 10),
-                ]
-            );
-
-            for (const exception of exceptionResult.rows) {
-                const appointmentId = String(exception.appointment_id);
-                const occurrenceDate = String(exception.occurrence_date).slice(0, 10);
-
-                if (!exceptionsByAppointment.has(appointmentId)) {
-                    exceptionsByAppointment.set(appointmentId, new Map());
-                }
-
-                exceptionsByAppointment
-                    .get(appointmentId)!
-                    .set(occurrenceDate, exception);
-            }
-        }
-    }
 
     const rows =
         start_date && end_date

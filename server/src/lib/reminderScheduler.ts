@@ -1,6 +1,7 @@
 import cron from 'node-cron';
 import { format } from 'date-fns';
 import { query } from '../db';
+import { appointmentExceptionsInRange } from './appointmentExceptions';
 import { sendPushToUser } from './pushService';
 import logger from './logger';
 import { expandRecurringAppointments } from './appointmentRecurrence';
@@ -124,49 +125,23 @@ export async function checkReminders(now: Date = new Date()): Promise<void> {
     const toNaive = toLocalNaive(to);
 
     try {
+        const exceptions = await appointmentExceptionsInRange(fromNaive, toNaive, 'reminders');
         const { rows } = await query(
             `SELECT a.id, a.user_id, a.title, a.start_time, a.end_time, a.location, a.is_all_day,
                     a.reminder_minutes, a.recurrence_frequency, a.recurrence_interval, a.recurrence_until, a.recurrence_weekdays,
                     COALESCE(u.language, 'fr') AS language, u.timezone AS timezone
              FROM appointments a
              JOIN users u ON u.id = a.user_id
-             WHERE a.start_time <= $2
-               AND (
-                    (a.recurrence_frequency = 'none' AND a.start_time >= $1 AND cardinality(a.reminder_minutes) > 0)
-                    OR (
-                        a.recurrence_frequency <> 'none'
-                        AND (a.recurrence_until IS NULL OR a.recurrence_until >= ($1)::date)
-                        AND (
-                            cardinality(a.reminder_minutes) > 0
-                            OR EXISTS (
-                                SELECT 1 FROM appointment_recurrence_exceptions e
-                                WHERE e.appointment_id = a.id
-                                  AND e.occurrence_date >= ($1)::date
-                                  AND e.override_data ? 'reminder_minutes'
-                            )
-                        )
-                    )
-               )`,
-            [fromNaive, toNaive]
+             WHERE (
+                 a.start_time <= $2 AND cardinality(a.reminder_minutes) > 0
+                 AND (
+                     (a.recurrence_frequency = 'none' AND a.start_time >= $1)
+                     OR (a.recurrence_frequency <> 'none' AND (a.recurrence_until IS NULL OR a.recurrence_until >= ($1)::date))
+                 )
+             ) OR (a.recurrence_frequency <> 'none' AND a.id = ANY($3::uuid[]))`,
+            [fromNaive, toNaive, [...exceptions.keys()]]
         );
         if (rows.length === 0) return;
-
-        const recurringIds = rows.filter((r: any) => r.recurrence_frequency !== 'none').map((r: any) => r.id);
-        const exceptions = new Map<string, Map<string, any>>();
-        if (recurringIds.length > 0) {
-            const ex = await query(
-                `SELECT appointment_id, occurrence_date, exception_type, override_data
-                 FROM appointment_recurrence_exceptions
-                 WHERE appointment_id = ANY($1::uuid[])
-                   AND occurrence_date BETWEEN ($2)::date AND ($3)::date`,
-                [recurringIds, fromNaive.slice(0, 10), toNaive.slice(0, 10)]
-            );
-            for (const row of ex.rows) {
-                const key = String(row.appointment_id);
-                if (!exceptions.has(key)) exceptions.set(key, new Map());
-                exceptions.get(key)!.set(String(row.occurrence_date).slice(0, 10), row);
-            }
-        }
 
         const occurrences = expandRecurringAppointments(rows, fromNaive, toNaive, exceptions) as Occurrence[];
         for (const occurrence of occurrences) {

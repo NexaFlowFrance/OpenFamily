@@ -4,7 +4,7 @@ import { decryptCredentials } from '../../utils/crypto';
 import { safeFetch } from '../../lib/safeFetch';
 import { addDays, dayInZone, familyTimeZone, instantInZone } from '../../lib/timeZone';
 import {
-    expandRecurringAppointments, formatNaiveDateTime, normalizeRecurrenceFrequency, normalizeRecurrenceInterval,
+    resolveAppointmentOverride, formatNaiveDateTime, normalizeRecurrenceFrequency, normalizeRecurrenceInterval,
     normalizeRecurrenceWeekdays, parseNaiveDateTime, weeklySeriesStarts,
 } from '../../lib/appointmentRecurrence';
 
@@ -382,8 +382,7 @@ const wantedEvents = async (familyId: string, zone: string, since: string): Prom
         // An old one too, since the series leaves its date out.
         for (const [date, exception] of byDate) {
             if (exception.exception_type !== 'override') continue;
-            const occurrence = expandRecurringAppointments([row], `${date}T00:00:00`, `${date}T23:59:59`, new Map([[row.id, byDate]]))
-                .find((item) => item.occurrence_date === date);
+            const occurrence = resolveAppointmentOverride(row, date, exception.override_data);
             const body = occurrence ? eventOf(occurrence as AppointmentRow, zone) : null;
             if (body) events.set(googleEventId(row.id, date), { appointmentId: row.id, body });
         }

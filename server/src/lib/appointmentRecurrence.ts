@@ -205,6 +205,64 @@ export const estimateOccurrenceIndex = (
     return 0;
 };
 
+// Iterate the original schedule. An exception is keyed by this date even when
+// its replacement falls outside the series or the requested range.
+function* scheduledStarts(appointment: any, base: Date, from: Date, to: Date): Generator<Date> {
+    const frequency = normalizeRecurrenceFrequency(appointment.recurrence_frequency);
+    const interval = normalizeRecurrenceInterval(appointment.recurrence_interval);
+    const until = appointment.recurrence_until ? String(appointment.recurrence_until).slice(0, 10) : null;
+    const seriesStarts = frequency === 'weekly'
+        ? weeklySeriesStarts(base, interval, normalizeRecurrenceWeekdays(appointment.recurrence_weekdays))
+        : [base];
+
+    for (const seriesStart of seriesStarts) {
+        let index = estimateOccurrenceIndex(seriesStart, from, frequency, interval);
+        for (let safety = 0; safety < 10000; safety++, index++) {
+            const start = getOccurrenceDate(seriesStart, frequency, interval, index);
+            if (!start) continue; // A missing day in a short month or a non-leap year.
+            if (start > to || (until && formatDateOnly(start) > until)) break;
+            if (start >= from) yield start;
+        }
+    }
+}
+
+const durationOf = (appointment: any, base: Date): number => {
+    const end = appointment.end_time ? parseNaiveDateTime(String(appointment.end_time)) : null;
+    return end ? Math.max(0, end.getTime() - base.getTime()) : 0;
+};
+
+const occurrenceOf = (appointment: any, original: Date, duration: number, data: Record<string, unknown> = {}) => {
+    const date = formatDateOnly(original);
+    const start = typeof data.start_time === 'string' ? data.start_time : formatNaiveDateTime(original);
+    const effectiveStart = parseNaiveDateTime(start) ?? original;
+    return {
+        ...appointment,
+        ...data,
+        id: appointment.id,
+        series_id: appointment.id,
+        occurrence_id: `${appointment.id}:${date}`,
+        occurrence_date: date,
+        is_recurring_occurrence: true,
+        series_start_time: appointment.start_time,
+        series_end_time: appointment.end_time,
+        start_time: start,
+        end_time: data.end_time !== undefined
+            ? data.end_time
+            : appointment.end_time ? formatNaiveDateTime(new Date(effectiveStart.getTime() + duration)) : null,
+    };
+};
+
+// A series edit may leave exceptions for dates that no longer occur. Check
+// the original day only, without walking the distance to the new date.
+export const resolveAppointmentOverride = (appointment: any, date: string, data: Record<string, unknown> | null) => {
+    const base = parseNaiveDateTime(String(appointment.start_time));
+    const from = parseNaiveDateTime(`${date}T00:00:00`);
+    const to = parseNaiveDateTime(`${date}T23:59:59`);
+    if (!base || !from || !to) return null;
+    const [original] = scheduledStarts(appointment, base, from, to);
+    return original ? occurrenceOf(appointment, original, durationOf(appointment, base), data ?? {}) : null;
+};
+
 export const expandRecurringAppointments = (
     appointments: any[],
     rangeStartValue: string,
@@ -213,133 +271,34 @@ export const expandRecurringAppointments = (
 ): any[] => {
     const rangeStart = parseNaiveDateTime(rangeStartValue);
     const rangeEnd = parseNaiveDateTime(rangeEndValue);
-
-    if (!rangeStart || !rangeEnd) {
-        return appointments;
-    }
+    if (!rangeStart || !rangeEnd) return appointments;
 
     const expanded: any[] = [];
-
     for (const appointment of appointments) {
-        const frequency = normalizeRecurrenceFrequency(appointment.recurrence_frequency);
-
-        if (frequency === 'none') {
+        const base = parseNaiveDateTime(String(appointment.start_time));
+        if (!base || normalizeRecurrenceFrequency(appointment.recurrence_frequency) === 'none') {
             expanded.push(appointment);
             continue;
         }
 
-        const baseStart = parseNaiveDateTime(String(appointment.start_time));
-        if (!baseStart) {
-            expanded.push(appointment);
-            continue;
+        const exceptions = exceptionsByAppointment.get(String(appointment.id));
+        const duration = durationOf(appointment, base);
+        const searchStart = new Date(rangeStart.getTime() - duration);
+        for (const start of scheduledStarts(appointment, base, searchStart, rangeEnd)) {
+            if (exceptions?.has(formatDateOnly(start))) continue;
+            expanded.push(occurrenceOf(appointment, start, duration));
         }
 
-        const baseEnd = appointment.end_time
-            ? parseNaiveDateTime(String(appointment.end_time))
-            : null;
-
-        const durationMs = baseEnd
-            ? Math.max(0, baseEnd.getTime() - baseStart.getTime())
-            : 0;
-
-        const interval = normalizeRecurrenceInterval(appointment.recurrence_interval);
-        const recurrenceUntil = appointment.recurrence_until
-            ? String(appointment.recurrence_until).slice(0, 10)
-            : null;
-
-        // Look back by the event duration so an occurrence beginning before
-        // the requested range but ending inside it is still included.
-        const searchStart = new Date(rangeStart.getTime() - durationMs);
-        // A weekly series on several weekdays is one series per weekday.
-        const seriesStarts = frequency === 'weekly'
-            ? weeklySeriesStarts(baseStart, interval, normalizeRecurrenceWeekdays(appointment.recurrence_weekdays))
-            : [baseStart];
-
-        for (const seriesStart of seriesStarts) {
-        let occurrenceIndex = estimateOccurrenceIndex(
-            seriesStart,
-            searchStart,
-            frequency,
-            interval
-        );
-
-        // The estimate places us close to the requested range, avoiding a
-        // potentially huge loop for old daily/weekly recurring events.
-        for (let safety = 0; safety < 10000; safety++, occurrenceIndex++) {
-            const occurrenceStart = getOccurrenceDate(
-                seriesStart,
-                frequency,
-                interval,
-                occurrenceIndex
-            );
-
-            // Invalid monthly/yearly dates are intentionally skipped.
-            if (!occurrenceStart) {
-                continue;
-            }
-
-            if (occurrenceStart.getTime() > rangeEnd.getTime()) {
-                break;
-            }
-
-            const occurrenceDate = formatDateOnly(occurrenceStart);
-
-            if (recurrenceUntil && occurrenceDate > recurrenceUntil) {
-                break;
-            }
-
-            const exception =
-                exceptionsByAppointment
-                    .get(String(appointment.id))
-                    ?.get(occurrenceDate);
-
-            if (exception?.exception_type === 'skip') {
-                continue;
-            }
-
-            const occurrenceEnd = new Date(
-                occurrenceStart.getTime() + durationMs
-            );
-
-            if (
-                occurrenceEnd.getTime() < rangeStart.getTime() ||
-                occurrenceStart.getTime() > rangeEnd.getTime()
-            ) {
-                continue;
-            }
-
-            const overrideData =
-                exception?.override_data &&
-                typeof exception.override_data === 'object' &&
-                !Array.isArray(exception.override_data)
-                    ? exception.override_data
-                    : {};
-
-            expanded.push({
-                ...appointment,
-                ...overrideData,
-
-                id: appointment.id,
-                series_id: appointment.id,
-                occurrence_id: `${appointment.id}:${occurrenceDate}`,
-                occurrence_date: occurrenceDate,
-                is_recurring_occurrence: true,
-                series_start_time: appointment.start_time,
-                series_end_time: appointment.end_time,
-
-                start_time:
-                    typeof overrideData.start_time === 'string'
-                        ? overrideData.start_time
-                        : formatNaiveDateTime(occurrenceStart),
-
-                end_time:
-                    overrideData.end_time !== undefined
-                        ? overrideData.end_time
-                        : appointment.end_time
-                            ? formatNaiveDateTime(occurrenceEnd)
-                            : null,
-            });
-        }
+        // Skips and replacements both suppress the original. Only a replacement
+        // that overlaps the window at its effective time belongs in the result.
+        if (!exceptions) continue;
+        for (const [date, exception] of exceptions) {
+            if (exception.exception_type !== 'override') continue;
+            const item = resolveAppointmentOverride(appointment, date, exception.override_data);
+            if (!item) continue;
+            const start = parseNaiveDateTime(item.start_time);
+            const end = item.end_time ? parseNaiveDateTime(String(item.end_time)) : start;
+            if (start && end && start <= rangeEnd && end >= rangeStart) expanded.push(item);
         }
     }
 

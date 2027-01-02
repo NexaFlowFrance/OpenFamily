@@ -416,7 +416,7 @@ router.put('/entries/:id', requireParent, async (req: AuthRequest, res) => {
            description = COALESCE($3, description),
            date = COALESCE($4, date),
            is_expense = COALESCE($5, is_expense),
-           assigned_to = $6,
+           assigned_to = CASE WHEN $11::boolean THEN $6::uuid ELSE assigned_to END,
            account_id = CASE WHEN $9::boolean THEN $10::uuid ELSE account_id END
        WHERE id = $7 AND user_id = $8 RETURNING *`,
             [
@@ -430,6 +430,7 @@ router.put('/entries/:id', requireParent, async (req: AuthRequest, res) => {
                 req.userId,
                 account !== undefined,
                 account ?? null,
+                assignedToValue !== undefined,
             ]
         );
 

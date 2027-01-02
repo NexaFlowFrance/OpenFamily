@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { query } from '../db';
+import { query, Transaction, withTransaction } from '../db';
 import { authMiddleware, AuthRequest, isParentAccount, requireParent } from '../middleware/auth';
 import { broadcast } from '../lib/broadcaster';
 
@@ -15,6 +15,23 @@ const ensureMemberBelongsToUser = async (memberId: unknown, userId: string): Pro
         [memberId, userId]
     );
     return result.rows.length > 0;
+};
+
+/**
+ * A pay-out reads the balance and then writes against it. Two pay-outs for the
+ * same member at the same moment would both read the balance before either has
+ * written, and both would pass. Locking the member's row makes the second one
+ * wait for the first to commit, so it sees the balance that is really left.
+ * NO KEY UPDATE is enough for that, and leaves alone the lines other routes add
+ * for this member (a finished task, for instance).
+ */
+const lockMemberAndReadBalance = async (tx: Transaction, memberId: string, userId: string): Promise<number> => {
+    await tx.query('SELECT id FROM family_members WHERE id = $1 AND user_id = $2 FOR NO KEY UPDATE', [memberId, userId]);
+    const balanceResult = await tx.query(
+        'SELECT COALESCE(SUM(points), 0) AS balance FROM reward_transactions WHERE user_id = $1 AND member_id = $2',
+        [userId, memberId]
+    );
+    return parseInt(balanceResult.rows[0].balance, 10) || 0;
 };
 
 const getPointsValue = async (userId: string): Promise<number> => {
@@ -224,23 +241,22 @@ router.post('/redeem', requireParent, async (req: AuthRequest, res) => {
             return res.status(400).json({ success: false, error: 'Points must be a positive integer' });
         }
 
-        const balanceResult = await query(
-            'SELECT COALESCE(SUM(points), 0) AS balance FROM reward_transactions WHERE user_id = $1 AND member_id = $2',
-            [req.userId, member_id]
-        );
-        const balance = parseInt(balanceResult.rows[0].balance, 10) || 0;
-        if (amount > balance) {
+        const paid = await withTransaction(async (tx) => {
+            const balance = await lockMemberAndReadBalance(tx, member_id, req.userId!);
+            if (amount > balance) return null;
+            const result = await tx.query(
+                `INSERT INTO reward_transactions (user_id, member_id, points, type, note)
+                 VALUES ($1, $2, $3, 'redeem', $4) RETURNING *`,
+                [req.userId, member_id, -amount, typeof note === 'string' && note.trim() ? note.trim() : null]
+            );
+            return result.rows[0];
+        });
+        if (!paid) {
             return res.status(400).json({ success: false, error: 'Not enough points' });
         }
 
-        const result = await query(
-            `INSERT INTO reward_transactions (user_id, member_id, points, type, note)
-             VALUES ($1, $2, $3, 'redeem', $4) RETURNING *`,
-            [req.userId, member_id, -amount, typeof note === 'string' && note.trim() ? note.trim() : null]
-        );
-
         broadcast(req.userId!, { type: 'update', entity: 'rewards', action: 'created' });
-        res.json({ success: true, data: result.rows[0] });
+        res.json({ success: true, data: paid });
     } catch (error) {
         console.error('Redeem reward points error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
@@ -418,41 +434,41 @@ router.put('/goals/:id', async (req: AuthRequest, res) => {
 // points (target ÷ point value, capped at the member's balance), note = goal title.
 router.post('/goals/:id/achieve', requireParent, async (req: AuthRequest, res) => {
     try {
-        const goalResult = await query(
-            "SELECT * FROM reward_goals WHERE id = $1 AND user_id = $2 AND status = 'active'",
-            [req.params.id, req.userId]
-        );
-        if (goalResult.rows.length === 0) {
-            return res.status(404).json({ success: false, error: 'Goal not found' });
-        }
-        const goal = goalResult.rows[0];
-
-        const result = await query(
-            "UPDATE reward_goals SET status = 'achieved', achieved_at = NOW() WHERE id = $1 RETURNING *",
-            [goal.id]
-        );
-
-        // Same semantics as POST /redeem, capped at the available balance.
         const pointsValue = await getPointsValue(req.userId!);
-        const balanceResult = await query(
-            'SELECT COALESCE(SUM(points), 0) AS balance FROM reward_transactions WHERE user_id = $1 AND member_id = $2',
-            [req.userId, goal.member_id]
-        );
-        const balance = parseInt(balanceResult.rows[0].balance, 10) || 0;
-        const targetPoints = pointsValue > 0 ? Math.round(parseFloat(goal.target_amount) / pointsValue) : 0;
-        const redeemPoints = Math.min(Math.max(targetPoints, 0), Math.max(balance, 0));
 
-        if (redeemPoints > 0) {
-            const note = goal.emoji ? `${goal.emoji} ${goal.title}` : goal.title;
-            await query(
-                `INSERT INTO reward_transactions (user_id, member_id, points, type, note)
-                 VALUES ($1, $2, $3, 'redeem', $4)`,
-                [req.userId, goal.member_id, -redeemPoints, note]
+        const achieved = await withTransaction(async (tx) => {
+            // Only an active goal changes state here, so of two requests for the
+            // same goal one updates the row and the other finds nothing to do:
+            // the goal is paid out once.
+            const result = await tx.query(
+                `UPDATE reward_goals SET status = 'achieved', achieved_at = NOW()
+                 WHERE id = $1 AND user_id = $2 AND status = 'active' RETURNING *`,
+                [req.params.id, req.userId]
             );
+            if (result.rows.length === 0) return null;
+            const goal = result.rows[0];
+
+            // Same semantics as POST /redeem, capped at the available balance.
+            const balance = await lockMemberAndReadBalance(tx, goal.member_id, req.userId!);
+            const targetPoints = pointsValue > 0 ? Math.round(parseFloat(goal.target_amount) / pointsValue) : 0;
+            const redeemPoints = Math.min(Math.max(targetPoints, 0), Math.max(balance, 0));
+
+            if (redeemPoints > 0) {
+                const note = goal.emoji ? `${goal.emoji} ${goal.title}` : goal.title;
+                await tx.query(
+                    `INSERT INTO reward_transactions (user_id, member_id, points, type, note)
+                     VALUES ($1, $2, $3, 'redeem', $4)`,
+                    [req.userId, goal.member_id, -redeemPoints, note]
+                );
+            }
+            return { goal, redeemPoints };
+        });
+        if (!achieved) {
+            return res.status(404).json({ success: false, error: 'Goal not found' });
         }
 
         broadcast(req.userId!, { type: 'update', entity: 'rewards', action: 'updated' });
-        res.json({ success: true, data: { ...mapGoal(result.rows[0]), redeemed_points: redeemPoints } });
+        res.json({ success: true, data: { ...mapGoal(achieved.goal), redeemed_points: achieved.redeemPoints } });
     } catch (error) {
         console.error('Achieve reward goal error:', error);
         res.status(500).json({ success: false, error: 'Internal server error' });
